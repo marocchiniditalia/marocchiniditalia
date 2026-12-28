@@ -51,7 +51,11 @@ def _wiki_get(url, params):
 UNSUITABLE = re.compile(r"\b(woman|women|girl|girls|man|men|boy|lady|model|models|fashion|beauty|sexy|erotic|"
                         r"body|bikini|swimsuit|swimwear|lingerie|underwear|nude|naked|bath|bathtub|shower|"
                         r"portrait|pose|posing|glamour|seductive|legs|selfie|couple|wedding|bride|"
-                        r"donna|ragazza|modella|nudo|intimo)\b", re.I)
+                        r"donna|ragazza|modella|nudo|intimo|"
+                        # animali e soggetti "da cartolina" che non c'entrano con una notizia
+                        r"dog|dogs|puppy|cat|cats|kitten|pet|pets|animal|animals|bird|horse|cute|funny|"
+                        r"child|children|kid|kids|baby|toy|cartoon|illustration|halloween|christmas|"
+                        r"cane|gatto|animale|bambino|bambini)\b", re.I)
 
 
 def _suitable(*texts):
