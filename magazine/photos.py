@@ -46,13 +46,25 @@ def _wiki_get(url, params):
     raise RuntimeError("Wikimedia non disponibile in questo momento")
 
 
+# Foto di repertorio da scartare: persone in posa, moda, corpi, intimo. In un giornale una foto generica
+# con una persona sembrerebbe ritrarre chi è coinvolto nella notizia, e alcune non sono adatte.
+UNSUITABLE = re.compile(r"\b(woman|women|girl|girls|man|men|boy|lady|model|models|fashion|beauty|sexy|erotic|"
+                        r"body|bikini|swimsuit|swimwear|lingerie|underwear|nude|naked|bath|bathtub|shower|"
+                        r"portrait|pose|posing|glamour|seductive|legs|selfie|couple|wedding|bride|"
+                        r"donna|ragazza|modella|nudo|intimo)\b", re.I)
+
+
+def _suitable(*texts):
+    return not UNSUITABLE.search(" ".join(t or "" for t in texts))
+
+
 def _pixabay(query, n):
     r = requests.get("https://pixabay.com/api/", params={
         "key": PIXABAY_KEY, "q": query[:100], "image_type": "photo", "safesearch": "true",
-        "orientation": "vertical", "per_page": max(3, n), "order": "popular"}, timeout=30)
+        "orientation": "vertical", "per_page": max(20, n * 5), "order": "popular"}, timeout=30)
     r.raise_for_status()
-    return [{"url": h["largeImageURL"], "credit": f"{h.get('user', 'Pixabay')} / Pixabay"}
-            for h in r.json().get("hits", [])[:n]]
+    hits = [h for h in r.json().get("hits", []) if _suitable(h.get("tags"))]
+    return [{"url": h["largeImageURL"], "credit": f"{h.get('user', 'Pixabay')} / Pixabay"} for h in hits[:n]]
 
 
 def _openverse(query, n):
@@ -62,7 +74,7 @@ def _openverse(query, n):
     r.raise_for_status()
     out = []
     for h in r.json().get("results", []):
-        if not h.get("url"):
+        if not h.get("url") or not _suitable(h.get("title"), " ".join(t.get("name", "") for t in h.get("tags") or [])):
             continue
         lic = f"CC {h.get('license', '').upper()} {h.get('license_version', '')}".strip()
         if h.get("license") in ("cc0", "pdm"):
