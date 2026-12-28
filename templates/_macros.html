@@ -48,26 +48,21 @@
 {% endfor %}</ul>{% endif %}
 {% endmacro %}
 
+{# Riquadro newsletter: compare solo quando in config.py c'è NEWSLETTER_URL (indirizzo del modulo del servizio scelto) #}
 {% macro newsletter(newsletter_url, t, id="nl") %}
+{% if newsletter_url %}
 <section class="newsletter" aria-labelledby="{{ id }}-title">
   <div>
     <h2 id="{{ id }}-title">{{ t.newsletter }}</h2>
     <p>{{ t.newsletter_txt }}</p>
   </div>
-  {% if newsletter_url %}
   <form action="{{ newsletter_url }}" method="post" target="_blank" class="nl-form">
     <label class="sr-only" for="{{ id }}-email">{{ t.email_ph }}</label>
     <input id="{{ id }}-email" type="email" name="email" placeholder="{{ t.email_ph }}" required>
     <button type="submit">{{ t.subscribe }}</button>
   </form>
-  {% else %}
-  <form class="nl-form" aria-disabled="true" onsubmit="return false">
-    <label class="sr-only" for="{{ id }}-email">{{ t.email_ph }}</label>
-    <input id="{{ id }}-email" type="email" placeholder="{{ t.email_ph }}" disabled>
-    <button type="button" disabled>{{ t.newsletter_soon }}</button>
-  </form>
-  {% endif %}
 </section>
+{% endif %}
 {% endmacro %}
 
 {# Modulo di contatto: il messaggio arriva all'email della redazione tramite il servizio gratuito FormSubmit #}
