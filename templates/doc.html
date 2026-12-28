@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import contact_form %}
+{% from "_macros.html" import contact_form, follow_us %}
 {# Guide pratiche e pagine editoriali (Chi siamo, Privacy...), scritte in content/ #}
 {% block jsonld %}{% if is_guide %}<script type="application/ld+json">{{ {"@context": "https://schema.org", "@type": "Article",
  "headline": doc.titolo, "description": doc.sommario, "dateModified": doc.aggiornato, "inLanguage": "it",
@@ -25,6 +25,7 @@
     {% endif %}
   </div>
 </article>
+{% if is_guide %}{{ follow_us() }}{% endif %}
 {% if is_guide and guides|length > 1 %}
 <section class="block related" aria-labelledby="g-title">
   <header class="block-head"><h2 id="g-title">{{ t.all_guides }}</h2></header>

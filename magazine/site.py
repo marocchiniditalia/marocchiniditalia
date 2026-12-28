@@ -259,6 +259,7 @@ def build_site(articles: list):
     env.filters.update(data_it=data_it, data_ora_it=data_ora_it, data_ar=data_ar, catslug=catslug,
                        cover=cover_url, thumb=thumb_url, reading_time=reading_time, pub_time=pub_time)
     env.globals["cat_colors"] = config.CATEGORIES
+    env.globals["social_urls"] = config.SOCIAL
     env.globals["article_body"] = lambda p: Markup(article_body(p))
 
     out = config.OUTPUT_DIR

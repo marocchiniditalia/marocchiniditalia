@@ -8,7 +8,7 @@ fonti:
 - FormSubmit (servizio usato dal modulo di contatto) | https://formsubmit.co
 - Garante per la protezione dei dati personali | https://www.garanteprivacy.it
 ---
-> [DA COMPLETARE E FAR VERIFICARE A UN PROFESSIONISTA] Nome del titolare del trattamento. Contatto: marocchiniditalia04@gmail.com
+Contatto: [marocchiniditalia04@gmail.com](mailto:marocchiniditalia04@gmail.com)
 
 ## Dati raccolti dal sito
 Marocchini d'Italia è un sito statico. **Non usiamo strumenti di statistica, pubblicità o profilazione** e non ci sono registrazioni.

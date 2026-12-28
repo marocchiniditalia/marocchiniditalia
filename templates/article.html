@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import card, icon, newsletter %}
+{% from "_macros.html" import card, icon, newsletter, follow_us %}
 {% set url = a|cover %}
 {% set when = a|pub_time %}
 {% block og %}<meta property="og:type" content="article">
@@ -63,6 +63,7 @@
     </div>
   </div>
 </article>
+{{ follow_us() }}
 
 {% if related %}
 <section class="block related" aria-labelledby="rel-title">

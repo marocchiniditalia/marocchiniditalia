@@ -50,19 +50,19 @@
 
   <nav class="mainnav" aria-label="{{ t.sections }}">
     <div class="wrap nav-in">
-      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-list">{{ icon("menu") }}<span>{{ t.menu }}</span></button>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-list"><span class="burger" aria-hidden="true"><i></i><i></i><i></i></span><span>{{ t.menu }}</span></button>
       <ul id="nav-list" class="nav-list">
         {% if lang == "ar" %}
         <li><a href="{{ root }}/ar/index.html" aria-current="page">{{ t.home }}</a></li>
         {% for cat in categories %}<li><a href="{{ root }}/categoria/{{ cat|catslug }}.html" lang="it" title="{{ cat }}">{{ category_info[cat][1] }}</a></li>{% endfor %}
         <li><a href="{{ root }}/guide/index.html" lang="it">{{ guides_info[1] }}</a></li>
         {% else %}
-        <li><a href="{{ root }}/index.html"{% if page_path == 'index.html' %} aria-current="page"{% endif %}>{{ t.home }}</a></li>
+        <li style="--cat: var(--gold); --i: 0"><a href="{{ root }}/index.html"{% if page_path == 'index.html' %} aria-current="page"{% endif %}><span class="nav-name">{{ t.home }}</span><span class="nav-desc">Le notizie di oggi</span></a></li>
         {% for cat in categories %}
         {% set href = "categoria/" ~ (cat|catslug) ~ ".html" %}
-        <li><a href="{{ root }}/{{ href }}"{% if page_path == href or (a is defined and a.categoria == cat) %} aria-current="page"{% endif %}>{{ cat }}</a></li>
+        <li style="--cat: {{ cat_colors[cat] }}; --i: {{ loop.index }}"><a href="{{ root }}/{{ href }}"{% if page_path == href or (a is defined and a.categoria == cat) %} aria-current="page"{% endif %}><span class="nav-name">{{ cat }}</span><span class="nav-desc">{{ category_info[cat][0] }}</span></a></li>
         {% endfor %}
-        <li><a class="nav-guides" href="{{ root }}/guide/index.html"{% if page_path.startswith('guide/') %} aria-current="page"{% endif %}>{{ guides_name }}</a></li>
+        <li class="nav-guides-li" style="--cat: var(--gold); --i: {{ categories|length + 1 }}"><a class="nav-guides" href="{{ root }}/guide/index.html"{% if page_path.startswith('guide/') %} aria-current="page"{% endif %}><span class="nav-name">{{ guides_name }}</span><span class="nav-desc">Cittadinanza, permessi, documenti: passo per passo</span></a></li>
         {% endif %}
       </ul>
       <a class="nav-search" href="{{ root }}/cerca.html" aria-label="{{ t.search }}">{{ icon("search") }}<span>{{ t.search }}</span></a>
