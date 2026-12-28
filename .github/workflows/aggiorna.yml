@@ -3,8 +3,9 @@ name: Aggiorna magazine
 on:
   schedule:
     - cron: "30 * * * *"   # ogni ora: raccoglie le notizie nuove (gratis, senza AI)
-    - cron: "0 11 * * *"   # 12:00 in Marocco: pubblica l'articolo più importante
-    - cron: "0 18 * * *"   # 19:00 in Marocco: pubblica l'articolo più importante
+    # GitHub avvia gli orari automatici spesso con 20-40 minuti di ritardo: partiamo prima
+    - cron: "35 10 * * *"  # verso le 12:00 (ora italiana e marocchina): pubblicazione
+    - cron: "35 17 * * *"  # verso le 19:00: pubblicazione
   workflow_dispatch:        # avvio manuale dal tab Actions = pubblicazione
 
 permissions:
@@ -82,7 +83,11 @@ jobs:
       - name: Chiedi conferma per le bozze (cronaca)
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python -m magazine.review open
+        run: |
+          python -m magazine.review open
+          git add -A data/
+          git diff --cached --quiet || git commit -m "Richieste di conferma aperte"
+          git push
 
       - uses: actions/upload-pages-artifact@v3
         with:

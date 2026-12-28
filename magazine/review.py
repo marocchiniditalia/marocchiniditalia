@@ -68,9 +68,14 @@ Foto attuale: {crediti}
 def open_requests():
     slugs = _load(config.NEW_DRAFTS_FILE, [])
     drafts = {d["slug"]: d for d in _load(config.DRAFTS_FILE, [])}
-    for slug in slugs:
+    # bozze che hanno già una richiesta aperta: non la riapriamo
+    r = requests.get(f"{API}/repos/{REPO}/issues", headers=HEAD, timeout=30,
+                     params={"labels": "bozza", "state": "open", "per_page": 100})
+    already = set(re.findall(r"<!-- bozza:([\w-]+) -->", " ".join(i.get("body") or "" for i in r.json()))) \
+        if r.ok else set()
+    for slug in dict.fromkeys(slugs):
         a = drafts.get(slug)
-        if not a:
+        if not a or slug in already:
             continue
         r = requests.post(f"{API}/repos/{REPO}/issues", headers=HEAD, timeout=30, json={
             "title": f"[Da confermare] {a['titolo']}", "body": _issue_body(a), "labels": ["bozza"]})
