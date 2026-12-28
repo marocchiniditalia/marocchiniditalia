@@ -258,6 +258,7 @@ def build_site(articles: list):
     env = Environment(loader=FileSystemLoader(config.TEMPLATES_DIR), autoescape=select_autoescape())
     env.filters.update(data_it=data_it, data_ora_it=data_ora_it, data_ar=data_ar, catslug=catslug,
                        cover=cover_url, thumb=thumb_url, reading_time=reading_time, pub_time=pub_time)
+    env.globals["cat_colors"] = config.CATEGORIES
     env.globals["article_body"] = lambda p: Markup(article_body(p))
 
     out = config.OUTPUT_DIR

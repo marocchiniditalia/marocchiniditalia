@@ -1,6 +1,6 @@
 {# Elementi riutilizzati in tutte le pagine #}
 
-{% macro picture(a, root, sizes="(max-width: 760px) 100vw, 33vw", eager=False) %}
+{% macro picture(a, root, sizes="(max-width: 760px) 100vw, 33vw", eager=False, tag=True) %}
 {%- set big = a|cover %}{% set small = a|thumb %}
 <a href="{{ root }}/articoli/{{ a.slug }}.html" class="cover" tabindex="-1" aria-hidden="true">
 {%- if big %}
@@ -9,17 +9,20 @@
 {%- else %}
   <span class="cover-empty"><img src="{{ root }}/static/logo.png" alt="" width="96" height="96" loading="lazy"></span>
 {%- endif %}
+{%- if tag and a.categoria %}
+  <span class="cover-tag" style="--cat: {{ cat_colors.get(a.categoria, '#e0ba73') }}">{{ a.categoria }}</span>
+{%- endif %}
 </a>
 {%- endmacro %}
 
-{% macro kicker(a, root) -%}
-<span class="kicker"><a href="{{ root }}/categoria/{{ a.categoria|catslug }}.html">{{ a.categoria }}</a><time datetime="{{ a|pub_time }}">{{ (a|pub_time)|data_it }}</time></span>
+{% macro kicker(a, root, cat=True) -%}
+<span class="kicker">{% if cat %}<a href="{{ root }}/categoria/{{ a.categoria|catslug }}.html">{{ a.categoria }}</a>{% endif %}<time datetime="{{ a|pub_time }}">{{ (a|pub_time)|data_it }}</time></span>
 {%- endmacro %}
 
 {% macro card(a, root, cls="", summary=True, image=True, sizes="(max-width: 760px) 100vw, 33vw") %}
 <article class="card {{ cls }}">
   {% if image %}{{ picture(a, root, sizes) }}{% endif %}
-  {{ kicker(a, root) }}
+  {{ kicker(a, root, cat=not image) }}
   <h3><a href="{{ root }}/articoli/{{ a.slug }}.html">{{ a.titolo }}</a></h3>
   {% if summary %}<p>{{ a.sommario }}</p>{% endif %}
 </article>

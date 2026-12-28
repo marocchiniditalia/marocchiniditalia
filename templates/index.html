@@ -12,7 +12,7 @@
   <article class="lead">
     {{ picture(lead, root, "(max-width: 900px) 100vw, 66vw", eager=True) }}
     <div class="lead-text">
-      {{ kicker(lead, root) }}
+      {{ kicker(lead, root, cat=False) }}
       <h2><a href="{{ root }}/articoli/{{ lead.slug }}.html">{{ lead.titolo }}</a></h2>
       <p>{{ lead.sommario }}</p>
     </div>

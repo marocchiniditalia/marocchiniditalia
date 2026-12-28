@@ -76,9 +76,18 @@ main { padding-block: 32px 56px; }
 .kicker a:hover { color: var(--gold-soft); }
 .kicker time { color: var(--muted); font-weight: 600; letter-spacing: .04em; }
 .kicker time::before { content: "·"; margin-inline-end: 10px; color: var(--line); }
-.cover { display: block; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; margin-bottom: 14px; background: radial-gradient(ellipse at center, #1d1812, var(--card)); border: 1px solid var(--line); }
+.kicker time:first-child::before { content: none; }
+.cover { position: relative; display: block; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; margin-bottom: 14px; background: radial-gradient(ellipse at center, #1d1812, var(--card)); border: 1px solid var(--line); }
 .cover img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
 .cover:hover img { transform: scale(1.03); }
+/* Banner della categoria sulla foto: nero del brand, testo oro, filo nel colore della sezione */
+.cover-tag { position: absolute; inset-inline-start: 0; inset-block-end: 0; max-width: calc(100% - 12px);
+  background: rgba(10, 10, 12, .92); color: var(--gold); border-inline-start: 4px solid var(--cat, var(--gold));
+  border-block-start: 1px solid rgba(224, 186, 115, .35); border-start-end-radius: 8px;
+  padding: 8px 14px 8px 12px; font-family: var(--sans); font-size: .8rem; font-weight: 800;
+  letter-spacing: .08em; text-transform: uppercase; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lead .cover-tag { font-size: .95rem; padding: 10px 20px 10px 14px; border-inline-start-width: 6px; }
+.card-h .cover-tag { font-size: .64rem; padding: 5px 8px; letter-spacing: .04em; border-inline-start-width: 3px; white-space: normal; }
 .cover-empty { display: grid; place-items: center; width: 100%; height: 100%; }
 .cover-empty img { width: 26%; max-width: 110px; height: auto; border-radius: 50%; border: 3px solid var(--gold); opacity: .85; }
 .card h3 { font-family: var(--serif); font-size: 1.22rem; line-height: 1.25; margin: 0 0 8px; }
