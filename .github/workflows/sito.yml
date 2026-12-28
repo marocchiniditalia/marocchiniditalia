@@ -8,6 +8,7 @@ on:
       - "templates/**"
       - "static/**"
       - "magazine/site.py"
+      - "content/**"
       - ".github/workflows/sito.yml"
   workflow_dispatch:
 

@@ -36,6 +36,15 @@ Stile:
 - Al massimo una breve citazione tra virgolette, attribuita. Riporta solo fatti presenti nella fonte:
   non inventare dati, nomi o dichiarazioni.
 - Tono giornalistico, chiaro, sobrio. Paragrafi brevi. Corpo di 250-450 parole.
+- Se l'articolo supera i 4 paragrafi, aggiungi 1-2 intertitoli brevi: un elemento di "paragrafi"
+  che inizia con "## " (es. "## Cosa cambia per chi vive in Italia") è un intertitolo.
+
+Categorie: Marocco (politica, società, attualità e cronaca dal Marocco); Italia (politica e attualità
+italiana); Comunità (iniziative, associazioni, eventi, storie dei marocchini in Italia); Diritti e documenti
+(cittadinanza, permessi, ricongiungimento, immigrazione, normativa); Economia e lavoro; Sport; Cultura.
+
+"cronaca": true se la notizia è di cronaca nera o giudiziaria (reati, violenze, incidenti mortali,
+arresti, processi), altrimenti false. Le notizie di cronaca vengono controllate da un redattore.
 
 {ETICA}
 
@@ -70,11 +79,12 @@ SCHEMA = {
         },
         "foto_query": {"type": "string"},
         "luogo": {"type": "string"},
+        "cronaca": {"type": "boolean"},
         "social_didascalia": {"type": "string", "description": "Didascalia del post: 2-4 frasi"},
         "hashtag": {"type": "array", "items": {"type": "string"}, "description": "4-6 hashtag senza #"},
     },
     "required": ["pubblicare", "titolo", "sommario", "paragrafi", "categoria", "tag", "social_titolo",
-                 "social_sommario", "carosello_frasi", "foto_query", "luogo", "social_didascalia", "hashtag"],
+                 "social_sommario", "carosello_frasi", "foto_query", "luogo", "cronaca", "social_didascalia", "hashtag"],
     "additionalProperties": False,
 }
 

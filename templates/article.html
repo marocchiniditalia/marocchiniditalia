@@ -1,35 +1,74 @@
 {% extends "base.html" %}
-{% block description %}{{ a.sommario }}{% endblock %}
-{% block og %}<meta property="og:title" content="{{ a.titolo }}">
-<meta property="og:description" content="{{ a.sommario }}">
-<meta property="og:image" content="{{ site_url }}/{{ (a|cover) or 'static/logo.png' }}">{% endblock %}
+{% from "_macros.html" import card, icon, newsletter %}
+{% set url = a|cover %}
+{% set when = a|pub_time %}
+{% block og %}<meta property="og:type" content="article">
+<meta property="og:image" content="{{ site_url }}/{{ url or 'static/logo.png' }}">
+{% if url %}<meta property="og:image:width" content="1200"><meta property="og:image:height" content="675">{% endif %}
+<meta property="article:published_time" content="{{ when }}">
+<meta property="article:section" content="{{ a.categoria }}">{% endblock %}
+{% block alternates %}{% if has_ar %}<link rel="alternate" hreflang="it" href="{{ canonical }}">
+<link rel="alternate" hreflang="ar" href="{{ site_url }}/ar/articoli/{{ a.slug }}.html">{% endif %}{% endblock %}
+{% block langswitch %}<a class="lang" href="{{ root }}/ar/{{ ('articoli/' ~ a.slug ~ '.html') if has_ar else 'index.html' }}" hreflang="ar" lang="ar">{{ t.lang_switch }}</a>{% endblock %}
+{% block jsonld %}<script type="application/ld+json">{{ {
+ "@context": "https://schema.org", "@type": "NewsArticle", "headline": a.titolo, "description": a.sommario,
+ "image": [site_url ~ "/" ~ (url or "static/logo.png")], "datePublished": when, "dateModified": when,
+ "articleSection": a.categoria, "inLanguage": "it", "mainEntityOfPage": canonical,
+ "author": {"@type": "Organization", "name": "Redazione " ~ site_name, "url": site_url ~ "/pagine/redazione.html"},
+ "publisher": {"@type": "Organization", "name": site_name, "logo": {"@type": "ImageObject", "url": site_url ~ "/static/logo.png"}},
+ "isBasedOn": a.source_url}|tojson }}</script>{% endblock %}
 {% block content %}
 <article class="article">
-  <nav class="crumbs"><a href="{{ root }}/index.html">Home</a> › <a href="{{ root }}/categoria/{{ a.categoria|catslug }}.html">{{ a.categoria }}</a></nav>
-  <span class="kicker">{{ a.categoria }} · {{ a.published|data_it }}</span>
-  <h1>{{ a.titolo }}</h1>
-  <p class="standfirst">{{ a.sommario }}</p>
-  {% set url = a|cover %}
+  <nav class="crumbs" aria-label="Percorso"><a href="{{ root }}/index.html">{{ t.home }}</a><span aria-hidden="true">›</span><a href="{{ root }}/categoria/{{ a.categoria|catslug }}.html">{{ a.categoria }}</a></nav>
+  <header class="article-head">
+    <a class="kicker" href="{{ root }}/categoria/{{ a.categoria|catslug }}.html">{{ a.categoria }}</a>
+    <h1>{{ a.titolo }}</h1>
+    <p class="standfirst">{{ a.sommario }}</p>
+    <p class="byline">
+      <span class="author">{{ t.by }}</span>
+      <time datetime="{{ when }}">{{ when|data_ora_it }}</time>
+      <span>{{ a|reading_time }} {{ t.read_time }}</span>
+    </p>
+  </header>
   {% if url %}
-  <figure class="hero"><img src="{{ root }}/{{ url }}" alt="">{% if a.cover_credit %}<figcaption>Foto: {{ a.cover_credit }}</figcaption>{% endif %}</figure>
+  <figure class="hero">
+    <img src="{{ root }}/{{ url }}" width="1200" height="675" alt="{{ a.get('luogo') or '' }}" fetchpriority="high" decoding="async">
+    {% if a.cover_credit %}<figcaption>{{ t.photo }}: {{ a.cover_credit }}</figcaption>{% endif %}
+  </figure>
   {% endif %}
-  <div class="body">
-    {% for p in a.paragrafi %}<p>{{ p }}</p>{% endfor %}
+
+  {% set share_url = site_url ~ "/articoli/" ~ a.slug ~ ".html" %}
+  <div class="article-grid">
+    <aside class="share" aria-label="{{ t.share }}">
+      <span class="share-label">{{ t.share }}</span>
+      <a class="sh-wa" href="https://wa.me/?text={{ (a.titolo ~ ' ' ~ share_url)|urlencode }}" target="_blank" rel="noopener" aria-label="WhatsApp">{{ icon("whatsapp") }}<span>WhatsApp</span></a>
+      <a href="https://www.facebook.com/sharer/sharer.php?u={{ share_url|urlencode }}" target="_blank" rel="noopener" aria-label="Facebook">{{ icon("facebook") }}<span>Facebook</span></a>
+      <a href="https://x.com/intent/post?text={{ a.titolo|urlencode }}&amp;url={{ share_url|urlencode }}" target="_blank" rel="noopener" aria-label="X">{{ icon("x") }}<span>X</span></a>
+      <a href="https://t.me/share/url?url={{ share_url|urlencode }}&amp;text={{ a.titolo|urlencode }}" target="_blank" rel="noopener" aria-label="Telegram">{{ icon("telegram") }}<span>Telegram</span></a>
+      <button type="button" data-copy="{{ share_url }}" data-copied="{{ t.copied }}" aria-label="{{ t.copy }}">{{ icon("link") }}<span>{{ t.copy }}</span></button>
+    </aside>
+
+    <div class="body">
+      {% if a.get("cronaca") %}<p class="review-note">{{ t.review_note }}</p>{% endif %}
+      {{ article_body(a.paragrafi) }}
+
+      <section class="sources">
+        <h2>{{ t.sources }}</h2>
+        <ul>
+          <li><a href="{{ a.source_url }}" rel="nofollow noopener" target="_blank">{{ a.source_name }} – {{ a.source_title }}</a></li>
+        </ul>
+        <p class="sources-note">Articolo originale della redazione basato sulla fonte indicata. Hai notato un errore? <a href="{{ root }}/pagine/fonti-e-rettifiche.html">Chiedi una rettifica</a>.</p>
+      </section>
+      {% if a.tag %}<p class="tags">{% for tg in a.tag %}<span>{{ tg }}</span>{% endfor %}</p>{% endif %}
+    </div>
   </div>
-  <p class="source">Fonte: <a href="{{ a.source_url }}" rel="nofollow noopener" target="_blank">{{ a.source_name }} – {{ a.source_title }}</a></p>
-  {% if a.tag %}<p class="tags">{% for t in a.tag %}<span>{{ t }}</span>{% endfor %}</p>{% endif %}
 </article>
+
 {% if related %}
-<section class="related">
-  <h2>Altro in {{ a.categoria }}</h2>
-  <div class="grid">
-  {% for r in related %}
-    <article class="card">
-      <span class="kicker">{{ r.published|data_it }}</span>
-      <h3><a href="{{ root }}/articoli/{{ r.slug }}.html">{{ r.titolo }}</a></h3>
-    </article>
-  {% endfor %}
-  </div>
+<section class="block related" aria-labelledby="rel-title">
+  <header class="block-head"><h2 id="rel-title">{{ t.related }}</h2></header>
+  <div class="grid">{% for r in related %}{{ card(r, root, summary=False) }}{% endfor %}</div>
 </section>
 {% endif %}
+{{ newsletter(newsletter_url, t) }}
 {% endblock %}

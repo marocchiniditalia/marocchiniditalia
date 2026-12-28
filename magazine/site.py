@@ -1,24 +1,82 @@
-"""Genera il sito statico (HTML) dall'archivio degli articoli."""
+"""Genera il sito statico (HTML) dall'archivio degli articoli, dalle guide e dalle pagine editoriali.
+
+Struttura del sito pubblicato (cartella public/):
+    index.html                    home
+    categoria/<sezione>.html      pagine di sezione
+    articoli/<slug>.html          articoli
+    guide/index.html, guide/<slug>.html     Guide pratiche (da content/guide/*.md)
+    pagine/<slug>.html            Chi siamo, Redazione, Privacy... (da content/pagine/*.md)
+    cerca.html + search.json      ricerca interna
+    ar/...                        versione araba (solo per i contenuti che hanno una traduzione)
+    feed.xml, sitemap.xml, robots.txt
+"""
+import html
+import json
 import os
 import re
 import shutil
 import unicodedata
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from email.utils import format_datetime
 from xml.sax.saxutils import escape
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
+from markupsafe import Markup
 
 from . import config
 
+CONTENT_DIR = os.path.join(config.ROOT, "content")
 MESI = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio",
         "agosto", "settembre", "ottobre", "novembre", "dicembre"]
+MESI_AR = ["يناير", "فبراير", "مارس", "أبريل", "ماي", "يونيو", "يوليوز", "غشت", "شتنبر", "أكتوبر", "نونبر", "دجنبر"]
+
+try:
+    from zoneinfo import ZoneInfo
+    ROME = ZoneInfo("Europe/Rome")
+except Exception:  # Windows senza il pacchetto tzdata
+    ROME = timezone(timedelta(hours=1))
+
+# Testi dell'interfaccia nelle due lingue
+STRINGS = {
+    "it": {
+        "home": "Home", "latest": "Ultime notizie", "all_news": "Tutte le notizie", "search": "Cerca",
+        "search_ph": "Cerca tra gli articoli…", "menu": "Menu", "sections": "Sezioni",
+        "read_time": "min di lettura", "by": "Redazione Marocchini d'Italia", "photo": "Foto",
+        "source": "Fonte", "sources": "Fonti e riferimenti", "share": "Condividi", "copy": "Copia link",
+        "copied": "Link copiato", "related": "Leggi anche", "updated": "Ultimo aggiornamento",
+        "guides_cta": "Le guide della redazione", "all_guides": "Tutte le guide",
+        "newsletter": "Newsletter", "newsletter_txt": "Le notizie più importanti della settimana, ogni venerdì nella tua email.",
+        "newsletter_soon": "In arrivo", "email_ph": "La tua email", "subscribe": "Iscriviti",
+        "editorial": "La redazione", "legal": "Informazioni", "follow": "Seguici",
+        "no_articles": "Ancora nessun articolo in questa sezione.", "first_soon": "Le prime notizie arrivano a breve.",
+        "rights": "Tutti i diritti riservati", "lang_switch": "العربية", "lang_switch_code": "ar",
+        "review_note": "Articolo di cronaca verificato dalla redazione prima della pubblicazione.",
+        "recommended": "Approfondimenti", "guide_warning": "Le norme cambiano spesso: prima di presentare una domanda verifica sempre sulle fonti ufficiali indicate in fondo alla guida.",
+        "results": "risultati", "no_results": "Nessun articolo trovato.", "published": "Pubblicato il",
+        "skip": "Vai al contenuto",
+    },
+    "ar": {
+        "home": "الرئيسية", "latest": "آخر الأخبار", "all_news": "كل الأخبار", "search": "بحث",
+        "search_ph": "ابحث في المقالات…", "menu": "القائمة", "sections": "الأقسام",
+        "read_time": "دقائق للقراءة", "by": "هيئة تحرير مغاربة إيطاليا", "photo": "صورة",
+        "source": "المصدر", "sources": "المصادر والمراجع", "share": "شارك", "copy": "نسخ الرابط",
+        "copied": "تم نسخ الرابط", "related": "اقرأ أيضا", "updated": "آخر تحديث",
+        "guides_cta": "أدلة التحرير", "all_guides": "كل الأدلة",
+        "newsletter": "النشرة البريدية", "newsletter_txt": "أهم أخبار الأسبوع كل يوم جمعة في بريدك.",
+        "newsletter_soon": "قريبا", "email_ph": "بريدك الإلكتروني", "subscribe": "اشترك",
+        "editorial": "هيئة التحرير", "legal": "معلومات", "follow": "تابعونا",
+        "no_articles": "لا توجد مقالات بعد.", "first_soon": "النسخة العربية قيد الإعداد. ستُنشر هنا المقالات المترجمة.",
+        "rights": "جميع الحقوق محفوظة", "lang_switch": "Italiano", "lang_switch_code": "it",
+        "review_note": "", "recommended": "ملفات", "guide_warning": "", "results": "نتائج",
+        "no_results": "لا توجد نتائج.", "published": "نُشر في", "skip": "انتقل إلى المحتوى",
+    },
+}
+
+SOCIAL_LABELS = {"instagram": "Instagram", "tiktok": "TikTok", "facebook": "Facebook",
+                 "whatsapp": "WhatsApp", "youtube": "YouTube", "x": "X"}
 
 
-def data_it(iso: str) -> str:
-    d = datetime.fromisoformat(iso)
-    return f"{d.day} {MESI[d.month - 1]} {d.year}"
-
+# ------------------------------------------------------------------ utilità
 
 def _write(path, content):
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -30,68 +88,288 @@ def catslug(cat: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", unicodedata.normalize("NFKD", cat.lower()).encode("ascii", "ignore").decode()).strip("-")
 
 
+def _dt(iso: str) -> datetime:
+    d = datetime.fromisoformat(iso)
+    if d.tzinfo is None:
+        d = d.replace(tzinfo=timezone.utc)
+    return d.astimezone(ROME)
+
+
+def data_it(iso: str) -> str:
+    d = _dt(iso)
+    return f"{d.day} {MESI[d.month - 1]} {d.year}"
+
+
+def data_ora_it(iso: str) -> str:
+    d = _dt(iso)
+    return f"{d.day} {MESI[d.month - 1]} {d.year}, ore {d:%H:%M}"
+
+
+def data_ar(iso: str) -> str:
+    d = _dt(iso)
+    return f"{d.day} {MESI_AR[d.month - 1]} {d.year}"
+
+
+def pub_time(a: dict) -> str:
+    """Momento in cui l'articolo è uscito sul nostro sito (o, per gli articoli vecchi, quello della fonte)."""
+    return a.get("created") or a["published"]
+
+
 def cover_url(article: dict):
     """Percorso della copertina salvata in static/covers, o None."""
     return article.get("cover")
 
 
+def thumb_url(article: dict):
+    c = article.get("cover")
+    return f"static/covers/640/{os.path.basename(c)}" if c else None
+
+
+def reading_time(a: dict) -> int:
+    words = sum(len(p.split()) for p in a.get("paragrafi", []))
+    return max(1, round(words / 200))
+
+
+def inline_md(text: str) -> str:
+    """Testo -> HTML sicuro, con **grassetto** e [link](url)."""
+    t = html.escape(text, quote=False)
+    t = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", t)
+    t = re.sub(r"\[([^\]]+)\]\((https?://[^\s)]+|/[^\s)]*|[\w./#-]+)\)",
+               lambda m: f'<a href="{html.escape(m.group(2))}"'
+                         + (' rel="noopener" target="_blank"' if m.group(2).startswith("http") else "")
+                         + f">{m.group(1)}</a>", t)
+    return t
+
+
+def markdown(text: str) -> str:
+    """Markdown essenziale: ## e ### titoli, elenchi con "- " o "1. ", > riquadro, paragrafi."""
+    out, para, lst, lst_tag = [], [], [], None
+
+    def flush():
+        nonlocal para, lst, lst_tag
+        if para:
+            out.append(f"<p>{inline_md(' '.join(para))}</p>")
+            para = []
+        if lst:
+            out.append(f"<{lst_tag}>" + "".join(f"<li>{inline_md(i)}</li>" for i in lst) + f"</{lst_tag}>")
+            lst, lst_tag = [], None
+
+    for raw in text.splitlines():
+        line = raw.strip()
+        if not line:
+            flush()
+        elif line.startswith("### "):
+            flush(); out.append(f"<h3>{inline_md(line[4:])}</h3>")
+        elif line.startswith("## "):
+            flush(); out.append(f"<h2>{inline_md(line[3:])}</h2>")
+        elif line.startswith("> "):
+            flush(); out.append(f'<div class="note">{inline_md(line[2:])}</div>')
+        elif re.match(r"^(-|\d+\.) ", line):
+            tag = "ol" if line[0].isdigit() else "ul"
+            if para or (lst and lst_tag != tag):
+                flush()
+            lst_tag = tag
+            lst.append(re.sub(r"^(-|\d+\.) ", "", line))
+        else:
+            if lst:
+                flush()
+            para.append(line)
+    flush()
+    return "\n".join(out)
+
+
+def article_body(paragrafi: list) -> str:
+    """Paragrafi dell'articolo; quelli che iniziano con "## " sono intertitoli."""
+    parts = []
+    for p in paragrafi:
+        p = p.strip()
+        if p.startswith("## "):
+            parts.append(f"<h2>{html.escape(p[3:])}</h2>")
+        elif p:
+            parts.append(f"<p>{html.escape(p)}</p>")
+    return "\n".join(parts)
+
+
+def load_docs(folder: str) -> list:
+    """Legge i file .md con intestazione:
+    ---
+    titolo: ...
+    sommario: ...
+    aggiornato: 2026-12-28
+    ordine: 1
+    fonti:
+    - Nome della fonte | https://...
+    ---
+    testo in markdown
+    """
+    path = os.path.join(CONTENT_DIR, folder)
+    docs = []
+    if not os.path.isdir(path):
+        return docs
+    for name in sorted(os.listdir(path)):
+        if not name.endswith(".md"):
+            continue
+        with open(os.path.join(path, name), encoding="utf-8") as f:
+            raw = f.read()
+        meta, body = {"fonti": []}, raw
+        m = re.match(r"^---\s*\n(.*?)\n---\s*\n(.*)$", raw, re.S)
+        if m:
+            body = m.group(2)
+            key = None
+            for line in m.group(1).splitlines():
+                if line.startswith("- ") and key == "fonti":
+                    nome, _, url = line[2:].partition("|")
+                    meta["fonti"].append({"nome": nome.strip(), "url": url.strip()})
+                elif ":" in line:
+                    key, _, val = line.partition(":")
+                    key = key.strip()
+                    if val.strip():
+                        meta[key] = val.strip()
+        meta["slug"] = name[:-3]
+        meta["html"] = Markup(markdown(body))
+        meta["ordine"] = int(meta.get("ordine", 99))
+        docs.append(meta)
+    return sorted(docs, key=lambda d: (d["ordine"], d.get("titolo", "")))
+
+
+def _thumbs(articles, out):
+    """Miniature 640px delle copertine per le schede (pagine più leggere)."""
+    from PIL import Image
+    tdir = os.path.join(out, "static", "covers", "640")
+    os.makedirs(tdir, exist_ok=True)
+    for a in articles:
+        c = a.get("cover")
+        if not c:
+            continue
+        src, dst = os.path.join(config.ROOT, c), os.path.join(tdir, os.path.basename(c))
+        if os.path.exists(dst) or not os.path.exists(src):
+            continue
+        try:
+            img = Image.open(src).convert("RGB")
+            img.thumbnail((640, 360))
+            img.save(dst, "JPEG", quality=78, optimize=True, progressive=True)
+        except Exception as e:
+            print(f"[sito] miniatura non creata per {c}: {e}")
+
+
+# ------------------------------------------------------------------ costruzione
+
 def build_site(articles: list):
     env = Environment(loader=FileSystemLoader(config.TEMPLATES_DIR), autoescape=select_autoescape())
-    env.filters["data_it"] = data_it
-    env.filters["catslug"] = catslug
-    env.filters["cover"] = cover_url
-    common = {
-        "site_name": config.SITE_NAME,
-        "tagline": config.SITE_TAGLINE,
-        "site_url": config.SITE_URL,
-        "categories": config.CATEGORIES,
-        "year": datetime.now().year,
-    }
+    env.filters.update(data_it=data_it, data_ora_it=data_ora_it, data_ar=data_ar, catslug=catslug,
+                       cover=cover_url, thumb=thumb_url, reading_time=reading_time, pub_time=pub_time)
+    env.globals["article_body"] = lambda p: Markup(article_body(p))
+
     out = config.OUTPUT_DIR
     os.makedirs(out, exist_ok=True)
     if os.path.isdir(config.STATIC_DIR):
         shutil.copytree(config.STATIC_DIR, os.path.join(out, "static"), dirs_exist_ok=True)
+    _thumbs(articles, out)
 
-    # Home
-    # Home: notizia principale + ultime notizie + una sezione per categoria (le categorie vuote non appaiono)
-    lead_slug = articles[0]["slug"] if articles else None
+    pages = load_docs("pagine")
+    guides = load_docs("guide")
+    social = {k: (SOCIAL_LABELS[k], v) for k, v in config.SOCIAL.items() if v}
+    now = datetime.now(ROME)
+    cats = list(config.CATEGORIES)
+    common = {
+        "site_name": config.SITE_NAME, "tagline": config.SITE_TAGLINE, "site_url": config.SITE_URL,
+        "categories": cats, "category_info": config.CATEGORY_INFO,
+        "guides_name": config.GUIDES_NAME, "guides_info": config.GUIDES_INFO,
+        "pages": {p["slug"]: p for p in pages}, "guides": guides, "social": social,
+        "newsletter_url": config.NEWSLETTER_URL, "year": now.year,
+        "build_date": f"{now.day} {MESI[now.month - 1]} {now.year}",
+    }
+    ar_articles = [a for a in articles if a.get("traduzioni", {}).get("ar")]
+
+    def render(tpl, path, lang="it", **ctx):
+        depth = path.count("/")
+        root = "/".join([".."] * depth) or "."
+        t = STRINGS[lang]
+        _write(os.path.join(out, *path.split("/")), env.get_template(tpl).render(
+            **common, **ctx, root=root, lang=lang, dir="rtl" if lang == "ar" else "ltr", t=t,
+            page_path=path, canonical=f"{config.SITE_URL}/{'' if path == 'index.html' else path}"))
+
+    # --- Home: apertura + 3 notizie secondarie + ultime + sezioni + guide (ogni articolo una volta sola)
+    shown = set()
+    lead = articles[0] if articles else None
+    secondary = articles[1:4]
+    latest = articles[4:10]
+    for a in articles[:10]:
+        shown.add(a["slug"])
     sections = []
-    for cat in config.CATEGORIES:
-        items = [a for a in articles if a["categoria"] == cat and a["slug"] != lead_slug][:4]
+    for cat in cats:
+        items = [a for a in articles if a["categoria"] == cat and a["slug"] not in shown][:4]
         if items:
             sections.append((cat, items))
-    _write(os.path.join(out, "index.html"), env.get_template("index.html").render(
-        **common, articles=articles, sections=sections, title=None, root="."))
+            shown.update(a["slug"] for a in items)
+    render("index.html", "index.html", lead=lead, secondary=secondary, latest=latest, sections=sections,
+           title=None, description=config.SITE_TAGLINE)
 
-    # Pagine categoria
-    for cat in config.CATEGORIES:
+    # --- Sezioni
+    for cat in cats:
         items = [a for a in articles if a["categoria"] == cat]
-        _write(os.path.join(out, "categoria", f"{catslug(cat)}.html"), env.get_template("category.html").render(
-            **common, articles=items[:60], title=cat, root=".."))
+        render("category.html", f"categoria/{catslug(cat)}.html", articles=items[:60], category=cat,
+               title=cat, description=config.CATEGORY_INFO[cat][0])
 
-    # Articoli
-    tpl = env.get_template("article.html")
+    # --- Articoli
     for a in articles:
-        related = [r for r in articles if r["categoria"] == a["categoria"] and r["slug"] != a["slug"]][:3]
-        _write(os.path.join(out, "articoli", f"{a['slug']}.html"),
-               tpl.render(**common, a=a, related=related, title=a["titolo"], root=".."))
+        same = [r for r in articles if r["categoria"] == a["categoria"] and r["slug"] != a["slug"]]
+        other = [r for r in articles if r["categoria"] != a["categoria"] and r["slug"] != a["slug"]]
+        render("article.html", f"articoli/{a['slug']}.html", a=a, related=(same + other)[:3],
+               title=a["titolo"], description=a["sommario"], has_ar=a in ar_articles)
 
-    # Feed RSS del magazine
+    # --- Guide pratiche
+    render("guides.html", "guide/index.html", title=config.GUIDES_NAME, description=config.GUIDES_INFO[0])
+    for g in guides:
+        render("doc.html", f"guide/{g['slug']}.html", doc=g, is_guide=True,
+               title=g.get("titolo", g["slug"]), description=g.get("sommario", ""))
+
+    # --- Pagine editoriali
+    for p in pages:
+        render("doc.html", f"pagine/{p['slug']}.html", doc=p, is_guide=False,
+               title=p.get("titolo", p["slug"]), description=p.get("sommario", ""))
+
+    # --- Ricerca interna
+    index = [{"t": a["titolo"], "s": a["sommario"], "c": a["categoria"], "d": data_it(pub_time(a)),
+              "u": f"articoli/{a['slug']}.html", "i": thumb_url(a) or "",
+              "k": " ".join(a.get("tag", []))} for a in articles]
+    index += [{"t": g.get("titolo", ""), "s": g.get("sommario", ""), "c": config.GUIDES_NAME,
+               "d": g.get("aggiornato", ""), "u": f"guide/{g['slug']}.html", "i": "", "k": ""} for g in guides]
+    _write(os.path.join(out, "search.json"), json.dumps(index, ensure_ascii=False, separators=(",", ":")))
+    render("search.html", "cerca.html", title="Cerca", description="Cerca tra gli articoli di " + config.SITE_NAME)
+
+    # --- Versione araba: struttura pronta, mostra solo i contenuti tradotti
+    render("index_ar.html", "ar/index.html", lang="ar", items=ar_articles, title=None,
+           description="مغاربة إيطاليا: الأخبار التي تهم المغاربة في إيطاليا")
+    for a in ar_articles:
+        tr = a["traduzioni"]["ar"]
+        render("article_ar.html", f"ar/articoli/{a['slug']}.html", lang="ar", a=a, tr=tr,
+               title=tr["titolo"], description=tr.get("sommario", ""))
+
+    # --- Feed RSS, sitemap, robots
     rss_items = "".join(
         f"<item><title>{escape(a['titolo'])}</title>"
         f"<link>{config.SITE_URL}/articoli/{a['slug']}.html</link>"
         f"<guid>{config.SITE_URL}/articoli/{a['slug']}.html</guid>"
-        f"<pubDate>{format_datetime(datetime.fromisoformat(a['published']))}</pubDate>"
+        f"<category>{escape(a['categoria'])}</category>"
+        f"<pubDate>{format_datetime(_dt(pub_time(a)))}</pubDate>"
         f"<description>{escape(a['sommario'])}</description></item>"
-        for a in articles[:30]
-    )
+        for a in articles[:30])
     _write(os.path.join(out, "feed.xml"),
            f'<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel>'
-           f"<title>{escape(config.SITE_NAME)}</title><link>{config.SITE_URL}</link>"
+           f"<title>{escape(config.SITE_NAME)}</title><link>{config.SITE_URL}/</link>"
            f"<description>{escape(config.SITE_TAGLINE)}</description><language>it</language>"
            f"{rss_items}</channel></rss>")
+    urls = ["", "guide/index.html", "cerca.html"] + [f"categoria/{catslug(c)}.html" for c in cats]
+    urls += [f"guide/{g['slug']}.html" for g in guides] + [f"pagine/{p['slug']}.html" for p in pages]
+    urls += [f"articoli/{a['slug']}.html" for a in articles]
+    urls += ["ar/index.html"] + [f"ar/articoli/{a['slug']}.html" for a in ar_articles]
+    _write(os.path.join(out, "sitemap.xml"),
+           '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+           + "".join(f"<url><loc>{config.SITE_URL}/{u}</loc></url>" for u in urls) + "</urlset>")
+    _write(os.path.join(out, "robots.txt"), f"User-agent: *\nAllow: /\nSitemap: {config.SITE_URL}/sitemap.xml\n")
     _write(os.path.join(out, ".nojekyll"), "")
     host = config.SITE_URL.split("://")[-1].split("/")[0]
     if host and "github.io" not in host and "localhost" not in host:
         _write(os.path.join(out, "CNAME"), host)  # dominio personalizzato su GitHub Pages
-    print(f"[sito] generato con {len(articles)} articoli in {out}")
+    print(f"[sito] generato con {len(articles)} articoli, {len(guides)} guide, {len(pages)} pagine in {out}")

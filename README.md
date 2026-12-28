@@ -16,7 +16,7 @@ presunzione di innocenza, nazionalità solo se rilevante, niente generalizzazion
 
 ## Cronaca: conferma prima di uscire
 
-Le notizie di **Cronaca** (lista in `REVIEW_CATEGORIES`, `magazine/config.py`) non escono da sole.
+Le notizie di **cronaca** (reati, incidenti, processi: le riconosce Claude) non escono da sole.
 Il bot usa una foto vera del luogo (Wikipedia/Wikimedia Commons, licenza libera) e apre una **issue** su GitHub
 (ti arriva per email e nell'app GitHub) con anteprima di storia, carosello e testo. Rispondi nella issue:
 
@@ -25,6 +25,22 @@ Il bot usa una foto vera del luogo (Wikipedia/Wikimedia Commons, licenza libera)
 - **scarta** → eliminata
 
 Solo il proprietario del repository può confermare.
+
+## Il sito: sezioni, guide e pagine
+
+- **Sezioni** (in `magazine/config.py`, `CATEGORIES`): Marocco, Italia, Comunità, Diritti e documenti,
+  Economia e lavoro, Sport, Cultura + **Guide pratiche**.
+- **Guide pratiche**: un file per guida in `content/guide/` (es. `cittadinanza-italiana.md`). In alto ci sono
+  titolo, sommario, data di aggiornamento, ordine e fonti ufficiali; sotto il testo. Per aggiornarla
+  basta modificare il file su GitHub (matita ✏️) e salvare: il sito si aggiorna da solo in un minuto.
+- **Pagine della redazione** (Chi siamo, Missione, Redazione, Contatti, Politica editoriale, Fonti e
+  rettifiche, Privacy, Cookie): `content/pagine/`. Le parti da completare sono segnate con **[DA COMPLETARE]**.
+- **Social e newsletter**: in `magazine/config.py` scrivi i link in `SOCIAL` e l'indirizzo del modulo in
+  `NEWSLETTER_URL`. Quelli vuoti non vengono mostrati.
+- **Versione araba** (`/ar/`): pronta, da destra a sinistra. Mostra solo gli articoli che hanno una traduzione:
+  aggiungi all'articolo in `data/articles.json` il campo `"traduzioni": {"ar": {"titolo": ..., "sommario": ..., "paragrafi": [...]}}`.
+- Ricerca interna (`cerca.html`), condivisione su WhatsApp/Facebook/X/Telegram, sitemap, Open Graph e dati
+  strutturati per Google vengono generati in automatico.
 
 ## Struttura
 

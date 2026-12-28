@@ -1,12 +1,19 @@
 {% extends "base.html" %}
 {% from "_macros.html" import card %}
 {% block content %}
-<h1 class="section-title">{{ title }}</h1>
+<header class="page-head">
+  <nav class="crumbs" aria-label="Percorso"><a href="{{ root }}/index.html">{{ t.home }}</a><span aria-hidden="true">›</span><span>{{ category }}</span></nav>
+  <h1>{{ category }}</h1>
+  <p>{{ category_info[category][0] }}</p>
+</header>
 {% if not articles %}
-<p class="empty">Ancora nessun articolo in questa sezione.</p>
+<p class="empty">{{ t.no_articles }} <a href="{{ root }}/index.html">{{ t.home }} →</a></p>
 {% else %}
+{{ card(articles[0], root, "card-wide", sizes="(max-width: 900px) 100vw, 60vw") }}
+{% if articles|length > 1 %}
 <div class="grid">
-  {% for a in articles %}{{ card(a, root) }}{% endfor %}
+  {% for a in articles[1:] %}{{ card(a, root) }}{% endfor %}
 </div>
+{% endif %}
 {% endif %}
 {% endblock %}

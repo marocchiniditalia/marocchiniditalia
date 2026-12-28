@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{# Versione araba: mostra solo gli articoli che hanno una traduzione (campo "traduzioni" -> "ar") #}
+{% block langswitch %}<a class="lang" href="{{ root }}/index.html" hreflang="it" lang="it">{{ t.lang_switch }}</a>{% endblock %}
+{% block alternates %}<link rel="alternate" hreflang="it" href="{{ site_url }}/">
+<link rel="alternate" hreflang="ar" href="{{ canonical }}">{% endblock %}
+{% block content %}
+<header class="page-head">
+  <h1>مغاربة إيطاليا</h1>
+  <p>الأخبار التي تهم المغاربة في إيطاليا</p>
+</header>
+{% if not items %}
+<div class="placeholder">
+  <p>{{ t.first_soon }}</p>
+  <p dir="ltr"><a href="{{ root }}/index.html" lang="it">Leggi le notizie in italiano →</a></p>
+</div>
+{% else %}
+<div class="grid">
+  {% for a in items %}{% set tr = a.traduzioni.ar %}
+  <article class="card">
+    <span class="kicker"><span>{{ category_info[a.categoria][1] }}</span><time datetime="{{ a|pub_time }}">{{ (a|pub_time)|data_ar }}</time></span>
+    <h3><a href="{{ root }}/ar/articoli/{{ a.slug }}.html">{{ tr.titolo }}</a></h3>
+    {% if tr.sommario %}<p>{{ tr.sommario }}</p>{% endif %}
+  </article>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

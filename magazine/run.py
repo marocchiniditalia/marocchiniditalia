@@ -106,14 +106,14 @@ def write_articles(archive):
 DEMO_TITLES = [
     ("Marocco", "[ESEMPIO] Rabat presenta il piano per i treni veloci verso il sud"),
     ("Italia", "[ESEMPIO] Decreto flussi, cosa cambia per le domande del 2027"),
-    ("Documenti e diritti", "[ESEMPIO] Cittadinanza: i tempi medi di attesa nelle prefetture"),
+    ("Diritti e documenti", "[ESEMPIO] Cittadinanza: i tempi medi di attesa nelle prefetture"),
     ("Comunità", "[ESEMPIO] A Torino una festa di quartiere per Yennayer"),
-    ("Economia", "[ESEMPIO] Rimesse verso il Marocco, nuovo record annuale"),
+    ("Economia e lavoro", "[ESEMPIO] Rimesse verso il Marocco, nuovo record annuale"),
     ("Sport", "[ESEMPIO] Leoni dell'Atlante, le convocazioni per le amichevoli"),
     ("Cultura", "[ESEMPIO] Un festival del cinema marocchino arriva a Milano"),
     ("Marocco", "[ESEMPIO] Marhaba 2027: le date dei traghetti dall'Italia"),
     ("Italia", "[ESEMPIO] Permessi di soggiorno, prenotazioni online in più questure"),
-    ("Economia", "[ESEMPIO] Dirham ed euro: il cambio a fine anno"),
+    ("Economia e lavoro", "[ESEMPIO] Dirham ed euro: il cambio a fine anno"),
 ]
 
 
@@ -141,7 +141,7 @@ def demo_articles(taken):
                       "Nella versione reale il testo viene scritto da Claude partendo dalle fonti, "
                       "con le regole etiche della redazione: presunzione di innocenza, rispetto per le vittime, "
                       "nessuna generalizzazione sulla comunità."],
-        "categoria": "Cronaca", "tag": ["cronaca", "esempio"],
+        "categoria": "Italia", "cronaca": True, "tag": ["cronaca", "esempio"],
         "social_titolo": "[ESEMPIO] Due ragazze uccise a Città di Prova: fermato un 34enne",
         "social_sommario": "Notizia fittizia di test. L'uomo è accusato di duplice omicidio.",
         "carosello_frasi": [
@@ -204,8 +204,9 @@ def main():
     demo = "--demo" in sys.argv
     new_articles = demo_articles({a["slug"] for a in archive}) if demo else write_articles(archive)
 
-    to_review = [a for a in new_articles if a["categoria"] in config.REVIEW_CATEGORIES]
-    to_publish = [a for a in new_articles if a["categoria"] not in config.REVIEW_CATEGORIES]
+    needs_review = lambda a: config.REVIEW_CRONACA and a.get("cronaca")
+    to_review = [a for a in new_articles if needs_review(a)]
+    to_publish = [a for a in new_articles if not needs_review(a)]
     hold_drafts(to_review, demo)
     _, to_post = publish(to_publish, archive, demo)
     print(f"Fatto: {len(to_publish)} articoli pubblicati, {len(to_review)} bozze da confermare.")

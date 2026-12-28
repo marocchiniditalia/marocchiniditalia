@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="page-head">
+  <h1>{{ t.search }}</h1>
+</header>
+<form class="search-form" role="search" action="{{ root }}/cerca.html" method="get">
+  <label class="sr-only" for="q">{{ t.search_ph }}</label>
+  <input id="q" name="q" type="search" placeholder="{{ t.search_ph }}" autocomplete="off" autofocus>
+  <button type="submit">{{ t.search }}</button>
+</form>
+<p class="search-count" data-search-count data-label="{{ t.results }}" data-empty="{{ t.no_results }}" aria-live="polite"></p>
+<div class="grid" data-search-results></div>
+<noscript><p class="empty">Per usare la ricerca attiva JavaScript.</p></noscript>
+{% endblock %}

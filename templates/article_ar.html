@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% set url = a|cover %}
+{% set when = a|pub_time %}
+{% block og %}<meta property="og:type" content="article">
+<meta property="og:image" content="{{ site_url }}/{{ url or 'static/logo.png' }}">{% endblock %}
+{% block alternates %}<link rel="alternate" hreflang="it" href="{{ site_url }}/articoli/{{ a.slug }}.html">
+<link rel="alternate" hreflang="ar" href="{{ canonical }}">{% endblock %}
+{% block langswitch %}<a class="lang" href="{{ root }}/articoli/{{ a.slug }}.html" hreflang="it" lang="it">{{ t.lang_switch }}</a>{% endblock %}
+{% block content %}
+<article class="article">
+  <nav class="crumbs"><a href="{{ root }}/ar/index.html">{{ t.home }}</a><span aria-hidden="true">›</span><span>{{ category_info[a.categoria][1] }}</span></nav>
+  <header class="article-head">
+    <span class="kicker">{{ category_info[a.categoria][1] }}</span>
+    <h1>{{ tr.titolo }}</h1>
+    {% if tr.sommario %}<p class="standfirst">{{ tr.sommario }}</p>{% endif %}
+    <p class="byline"><span class="author">{{ t.by }}</span><time datetime="{{ when }}">{{ when|data_ar }}</time></p>
+  </header>
+  {% if url %}<figure class="hero"><img src="{{ root }}/{{ url }}" width="1200" height="675" alt="" decoding="async">
+    {% if a.cover_credit %}<figcaption dir="ltr">{{ t.photo }}: {{ a.cover_credit }}</figcaption>{% endif %}</figure>{% endif %}
+  {% set share_url = site_url ~ "/ar/articoli/" ~ a.slug ~ ".html" %}
+  <div class="article-grid">
+    <aside class="share" aria-label="{{ t.share }}">
+      <span class="share-label">{{ t.share }}</span>
+      <a class="sh-wa" href="https://wa.me/?text={{ (tr.titolo ~ ' ' ~ share_url)|urlencode }}" target="_blank" rel="noopener" aria-label="WhatsApp">{{ icon("whatsapp") }}<span>WhatsApp</span></a>
+      <button type="button" data-copy="{{ share_url }}" data-copied="{{ t.copied }}">{{ icon("link") }}<span>{{ t.copy }}</span></button>
+    </aside>
+    <div class="body">
+      {{ article_body(tr.paragrafi or []) }}
+      <section class="sources">
+        <h2>{{ t.sources }}</h2>
+        <ul><li><a href="{{ a.source_url }}" rel="nofollow noopener" target="_blank" dir="auto">{{ a.source_name }} – {{ a.source_title }}</a></li></ul>
+      </section>
+    </div>
+  </div>
+</article>
+{% endblock %}

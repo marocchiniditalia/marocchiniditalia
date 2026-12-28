@@ -1,39 +1,116 @@
-<!DOCTYPE html>
-<html lang="it">
+{% from "_macros.html" import icon, social_links %}<!DOCTYPE html>
+<html lang="{{ lang }}" dir="{{ dir }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% if title %}{{ title }} · {% endif %}{{ site_name }}</title>
-<meta name="description" content="{% block description %}{{ tagline }}{% endblock %}">
+<meta name="description" content="{{ description or tagline }}">
+<link rel="canonical" href="{{ canonical }}">
+<meta name="theme-color" content="#0a0a0c">
 <meta property="og:site_name" content="{{ site_name }}">
-{% block og %}<meta property="og:image" content="{{ site_url }}/static/logo.png">{% endblock %}
+<meta property="og:locale" content="{{ 'ar_MA' if lang == 'ar' else 'it_IT' }}">
+<meta property="og:url" content="{{ canonical }}">
+<meta property="og:title" content="{{ title or site_name }}">
+<meta property="og:description" content="{{ description or tagline }}">
+{% block og %}<meta property="og:type" content="website">
+<meta property="og:image" content="{{ site_url }}/static/logo.png">{% endblock %}
+<meta name="twitter:card" content="summary_large_image">
+{% block alternates %}{% endblock %}
 <link rel="icon" href="{{ root }}/static/logo.png">
+<link rel="apple-touch-icon" href="{{ root }}/static/logo.png">
 <link rel="alternate" type="application/rss+xml" title="{{ site_name }}" href="{{ root }}/feed.xml">
 <link rel="stylesheet" href="{{ root }}/static/style.css">
+<script src="{{ root }}/static/site.js" defer></script>
+{% block jsonld %}{% endblock %}
 </head>
-<body>
+<body data-root="{{ root }}" data-lang="{{ lang }}">
+<a class="skip" href="#contenuto">{{ t.skip }}</a>
+
 <header class="masthead">
-  <div class="wrap brand">
-    <a href="{{ root }}/index.html" class="brand-link">
-      <img src="{{ root }}/static/logo.png" alt="" class="brand-logo" width="72" height="72">
-      <span class="brand-name">{{ site_name }}</span>
-    </a>
-    <p class="tagline">{{ tagline }}</p>
-    <div class="flagbar"><span></span><span></span></div>
+  <div class="topbar">
+    <div class="wrap topbar-in">
+      <time class="today" data-today>{{ build_date }}</time>
+      <div class="top-actions">
+        {{ social_links(social) }}
+        {% block langswitch %}<a class="lang" href="{{ root }}/ar/index.html" hreflang="ar" lang="ar">{{ t.lang_switch }}</a>{% endblock %}
+      </div>
+    </div>
   </div>
-  <nav class="wrap cats">
-    {% for cat in categories %}
-    <a href="{{ root }}/categoria/{{ cat|catslug }}.html">{{ cat }}</a>
-    {% endfor %}
+
+  <div class="wrap brand">
+    <a href="{{ root }}/{{ 'ar/' if lang == 'ar' else '' }}index.html" class="brand-link" aria-label="{{ site_name }} – {{ t.home }}">
+      <img src="{{ root }}/static/logo.png" alt="" class="brand-logo" width="84" height="84">
+      <span class="brand-text">
+        <span class="brand-name">{{ "مغاربة إيطاليا" if lang == "ar" else site_name }}</span>
+        <span class="tagline">{{ "الأخبار التي تهم المغاربة في إيطاليا" if lang == "ar" else tagline }}</span>
+      </span>
+    </a>
+    <div class="flagbar" aria-hidden="true"><span></span><span></span></div>
+  </div>
+
+  <nav class="mainnav" aria-label="{{ t.sections }}">
+    <div class="wrap nav-in">
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-list">{{ icon("menu") }}<span>{{ t.menu }}</span></button>
+      <ul id="nav-list" class="nav-list">
+        {% if lang == "ar" %}
+        <li><a href="{{ root }}/ar/index.html" aria-current="page">{{ t.home }}</a></li>
+        {% for cat in categories %}<li><a href="{{ root }}/categoria/{{ cat|catslug }}.html" lang="it" title="{{ cat }}">{{ category_info[cat][1] }}</a></li>{% endfor %}
+        <li><a href="{{ root }}/guide/index.html" lang="it">{{ guides_info[1] }}</a></li>
+        {% else %}
+        <li><a href="{{ root }}/index.html"{% if page_path == 'index.html' %} aria-current="page"{% endif %}>{{ t.home }}</a></li>
+        {% for cat in categories %}
+        {% set href = "categoria/" ~ (cat|catslug) ~ ".html" %}
+        <li><a href="{{ root }}/{{ href }}"{% if page_path == href or (a is defined and a.categoria == cat) %} aria-current="page"{% endif %}>{{ cat }}</a></li>
+        {% endfor %}
+        <li><a class="nav-guides" href="{{ root }}/guide/index.html"{% if page_path.startswith('guide/') %} aria-current="page"{% endif %}>{{ guides_name }}</a></li>
+        {% endif %}
+      </ul>
+      <a class="nav-search" href="{{ root }}/cerca.html" aria-label="{{ t.search }}">{{ icon("search") }}<span>{{ t.search }}</span></a>
+    </div>
   </nav>
 </header>
-<main class="wrap">
+
+<main id="contenuto" class="wrap">
 {% block content %}{% endblock %}
 </main>
-<footer class="wrap footer">
-  <div class="flagbar"><span></span><span></span></div>
-  <p><strong>{{ site_name }}</strong> · {{ tagline }}</p>
-  <p>© {{ year }} Marocchini d'Italia · Tutti i diritti riservati</p>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="flagbar" aria-hidden="true"><span></span><span></span></div>
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <img src="{{ root }}/static/logo.png" alt="" width="64" height="64" loading="lazy">
+        <p><strong>{{ site_name }}</strong><br>{{ tagline }}</p>
+        <p class="foot-small">Testata digitale indipendente dedicata alla comunità marocchina in Italia.</p>
+        {{ social_links(social) }}
+      </div>
+      <div>
+        <h2>{{ t.sections }}</h2>
+        <ul>
+          {% for cat in categories %}<li><a href="{{ root }}/categoria/{{ cat|catslug }}.html">{{ cat }}</a></li>{% endfor %}
+          <li><a href="{{ root }}/guide/index.html">{{ guides_name }}</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>{{ t.editorial }}</h2>
+        <ul>
+          {% for slug in ["chi-siamo", "missione", "redazione", "politica-editoriale", "fonti-e-rettifiche"] %}{% if slug in pages %}
+          <li><a href="{{ root }}/pagine/{{ slug }}.html">{{ pages[slug].titolo }}</a></li>{% endif %}{% endfor %}
+        </ul>
+      </div>
+      <div>
+        <h2>{{ t.legal }}</h2>
+        <ul>
+          {% for slug in ["contatti", "privacy", "cookie"] %}{% if slug in pages %}
+          <li><a href="{{ root }}/pagine/{{ slug }}.html">{{ pages[slug].titolo }}</a></li>{% endif %}{% endfor %}
+          <li><a href="{{ root }}/feed.xml">Feed RSS</a></li>
+          <li><a href="{{ root }}/cerca.html">{{ t.search }}</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="copy">© {{ year }} Marocchini d'Italia · {{ t.rights }}</p>
+  </div>
 </footer>
+<div class="toast" role="status" aria-live="polite" data-toast></div>
 </body>
 </html>

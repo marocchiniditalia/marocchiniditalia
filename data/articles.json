@@ -63,7 +63,8 @@
   "published": "2026-12-28T18:07:39+00:00",
   "created": "2026-12-28T18:40:00.661182+00:00",
   "cover": "static/covers/marocco-matrimoni-di-minori-ouahbi-annuncia-regole-piu-severe-e-sanzioni-penali.jpg",
-  "cover_credit": "NASA (Public domain) via Wikimedia Commons"
+  "cover_credit": "NASA (Public domain) via Wikimedia Commons",
+  "cronaca": false
  },
  {
   "titolo": "Marocco, legge di bilancio 2027: incentivi a chi esce dal nero e più controlli sui contanti",
@@ -78,7 +79,7 @@
    "La nota annuncia infine la fatturazione elettronica, prima su base volontaria e poi obbligatoria per gradi secondo soglie di fatturato ancora da fissare, e nuovi poteri per il fisco di chiedere informazioni a terzi.",
    "Per i marocchini in Italia che gestiscono un'attività in Marocco, lavorano come auto-imprenditori con clienti nel Paese o commerciano merci importate, queste novità incideranno direttamente su costi e adempimenti dal 2027."
   ],
-  "categoria": "Economia",
+  "categoria": "Economia e lavoro",
   "tag": [
    "legge di bilancio 2027",
    "fisco Marocco",
@@ -129,7 +130,8 @@
   "published": "2026-12-28T09:45:07+00:00",
   "created": "2026-12-28T11:24:09.687787+00:00",
   "cover": "static/covers/marocco-legge-di-bilancio-2027-incentivi-a-chi-esce-dal-nero-e-piu-controlli-sui.jpg",
-  "cover_credit": "GregMontani / Pixabay"
+  "cover_credit": "GregMontani / Pixabay",
+  "cronaca": false
  },
  {
   "titolo": "Fès, crolli mortali di due palazzine: il 29 dicembre riprende il processo a 21 imputati",
@@ -143,7 +145,7 @@
    "Le accuse variano da imputato a imputato e comprendono presunta corruzione, omicidio colposo, lesioni colpose e violazioni delle norme edilizie. Spetterà alla Corte stabilire le singole responsabilità e capire se le presunte irregolarità amministrative o costruttive abbiano contribuito ai crolli. Al processo partecipano anche le famiglie delle vittime, costituitesi parte civile per chiedere un risarcimento.",
    "Tutti gli imputati sono da considerarsi innocenti fino a sentenza definitiva. Il caso ha però riacceso in Marocco il dibattito sul rispetto delle regole urbanistiche e sui controlli che le autorità locali dovrebbero esercitare sull'edilizia residenziale: un tema che tocca da vicino anche molte famiglie della diaspora, spesso impegnate nell'acquisto o nella costruzione di una casa nel Paese d'origine."
   ],
-  "categoria": "Cronaca",
+  "categoria": "Marocco",
   "tag": [
    "Fès",
    "crollo edifici",
@@ -193,6 +195,7 @@
   "published": "2026-12-27T19:00:03+00:00",
   "created": "2026-12-28T11:35:03.862813+00:00",
   "cover": "static/covers/fes-crolli-mortali-di-due-palazzine-il-29-dicembre-riprende-il-processo-a-21-imp.jpg",
-  "cover_credit": "Khonsali (Public domain) via Wikimedia Commons"
+  "cover_credit": "Khonsali (Public domain) via Wikimedia Commons",
+  "cronaca": true
  }
 ]

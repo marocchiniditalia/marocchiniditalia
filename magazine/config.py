@@ -26,20 +26,50 @@ CANDIDATE_MAX_AGE_HOURS = 18
 # Quanti articoli tenere in archivio sul sito.
 MAX_ARCHIVE = 500
 
-# --- Categorie del magazine (con colore per copertine e storie) ---
+# --- Sezioni del giornale ---
+# Le notizie vanno in una di queste categorie (le sceglie Claude). Colore usato in copertine e storie.
 CATEGORIES = {
     "Marocco": "#C8282E",
     "Italia": "#009246",
     "Comunità": "#E0BA73",
-    "Documenti e diritti": "#7FA7D9",
-    "Economia": "#D9A441",
-    "Cronaca": "#B0B0B6",
+    "Diritti e documenti": "#7FA7D9",
+    "Economia e lavoro": "#D9A441",
     "Sport": "#4FB286",
     "Cultura": "#C98BD9",
 }
+# Descrizione di ogni sezione e nome in arabo (per la versione araba del sito).
+CATEGORY_INFO = {
+    "Marocco": ("Politica, società, attualità e cronaca dal Regno.", "المغرب"),
+    "Italia": ("Politica, attualità e notizie nazionali che toccano la comunità.", "إيطاليا"),
+    "Comunità": ("Iniziative, associazioni, eventi e storie dei marocchini in Italia.", "الجالية"),
+    "Diritti e documenti": ("Cittadinanza, permessi di soggiorno, ricongiungimento, immigrazione e normativa.",
+                            "الحقوق والوثائق"),
+    "Economia e lavoro": ("Opportunità di lavoro, imprese, rimesse e sviluppo economico.", "الاقتصاد والشغل"),
+    "Sport": ("Nazionale marocchina, calcio marocchino e sport italiano.", "الرياضة"),
+    "Cultura": ("Tradizioni, musica, cinema ed eventi culturali.", "الثقافة"),
+}
+# La sezione "Guide pratiche" non è scritta dall'AI: le guide sono file in content/guide/ (vedi README).
+GUIDES_NAME = "Guide pratiche"
+GUIDES_INFO = ("Informazioni utili e procedure per la vita quotidiana in Italia, con fonti ufficiali.", "أدلة عملية")
 
-# Categorie che NON escono da sole: diventano bozze e aspettano la conferma su GitHub ("pubblica" / "scarta").
-REVIEW_CATEGORIES = ["Cronaca"]
+# Le notizie di cronaca (reati, incidenti mortali, processi) non escono da sole: diventano bozze
+# e aspettano la conferma su GitHub ("pubblica" / "scarta").
+REVIEW_CRONACA = True
+
+# --- Profili social e newsletter ---
+# Scrivi il link completo del profilo; quelli vuoti non vengono mostrati sul sito.
+SOCIAL = {
+    "instagram": "",   # es. "https://www.instagram.com/marocchiniditalia"
+    "tiktok": "",      # es. "https://www.tiktok.com/@marocchiniditalia"
+    "facebook": "",
+    "whatsapp": "",    # link del canale WhatsApp
+    "youtube": "",
+    "x": "",
+}
+# Indirizzo del modulo newsletter (es. Brevo, Mailchimp, Substack). Vuoto = "in arrivo".
+NEWSLETTER_URL = ""
+# Email della redazione mostrata nelle pagine Contatti. Vuota = segnaposto "da definire".
+CONTACT_EMAIL = ""
 
 # --- AI ---
 MODEL = "claude-opus-5-5"

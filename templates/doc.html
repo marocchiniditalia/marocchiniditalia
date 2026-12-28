@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{# Guide pratiche e pagine editoriali (Chi siamo, Privacy...), scritte in content/ #}
+{% block jsonld %}{% if is_guide %}<script type="application/ld+json">{{ {"@context": "https://schema.org", "@type": "Article",
+ "headline": doc.titolo, "description": doc.sommario, "dateModified": doc.aggiornato, "inLanguage": "it",
+ "publisher": {"@type": "Organization", "name": site_name, "logo": {"@type": "ImageObject", "url": site_url ~ "/static/logo.png"}}}|tojson }}</script>{% endif %}{% endblock %}
+{% block content %}
+<article class="article doc">
+  <nav class="crumbs" aria-label="Percorso"><a href="{{ root }}/index.html">{{ t.home }}</a><span aria-hidden="true">›</span>{% if is_guide %}<a href="{{ root }}/guide/index.html">{{ guides_name }}</a>{% else %}<span>{{ t.editorial }}</span>{% endif %}</nav>
+  <header class="article-head">
+    {% if is_guide %}<a class="kicker" href="{{ root }}/guide/index.html">{{ guides_name }}</a>{% endif %}
+    <h1>{{ doc.titolo }}</h1>
+    {% if doc.sommario %}<p class="standfirst">{{ doc.sommario }}</p>{% endif %}
+    {% if doc.aggiornato %}<p class="byline"><span class="author">{{ t.by }}</span><span>{{ t.updated }}: <time datetime="{{ doc.aggiornato }}">{{ doc.aggiornato|data_it }}</time></span></p>{% endif %}
+  </header>
+  {% if is_guide %}<p class="note">{{ t.guide_warning }}</p>{% endif %}
+  <div class="body">
+    {{ doc.html }}
+    {% if doc.fonti %}
+    <section class="sources">
+      <h2>{{ t.sources }}</h2>
+      <ul>{% for f in doc.fonti %}<li>{% if f.url %}<a href="{{ f.url }}" rel="noopener" target="_blank">{{ f.nome }}</a>{% else %}{{ f.nome }}{% endif %}</li>{% endfor %}</ul>
+    </section>
+    {% endif %}
+  </div>
+</article>
+{% if is_guide and guides|length > 1 %}
+<section class="block related" aria-labelledby="g-title">
+  <header class="block-head"><h2 id="g-title">{{ t.all_guides }}</h2></header>
+  <div class="guide-grid">
+  {% for g in guides if g.slug != doc.slug %}
+    <a class="guide-card" href="{{ root }}/guide/{{ g.slug }}.html"><strong>{{ g.titolo }}</strong><span>{{ g.sommario }}</span></a>
+  {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

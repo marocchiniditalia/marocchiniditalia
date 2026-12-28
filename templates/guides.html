@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="page-head">
+  <nav class="crumbs" aria-label="Percorso"><a href="{{ root }}/index.html">{{ t.home }}</a><span aria-hidden="true">›</span><span>{{ guides_name }}</span></nav>
+  <h1>{{ guides_name }}</h1>
+  <p>{{ guides_info[0] }}</p>
+</header>
+<p class="note">{{ t.guide_warning }}</p>
+<div class="guide-grid guide-grid-full">
+  {% for g in guides %}
+  <a class="guide-card" href="{{ root }}/guide/{{ g.slug }}.html">
+    <span class="guide-num">{{ "%02d"|format(loop.index) }}</span>
+    <strong>{{ g.titolo }}</strong>
+    <span>{{ g.sommario }}</span>
+    {% if g.aggiornato %}<small>{{ t.updated }}: {{ g.aggiornato|data_it }}</small>{% endif %}
+  </a>
+  {% else %}
+  <p class="empty">Le guide sono in preparazione.</p>
+  {% endfor %}
+</div>
+{% endblock %}
