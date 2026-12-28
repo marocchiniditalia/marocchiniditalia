@@ -197,6 +197,10 @@ def main():
         collect(archive)
         return
 
+    if "--site" in sys.argv:  # rigenera solo il sito con gli articoli esistenti (niente AI)
+        build_site(archive)
+        return
+
     demo = "--demo" in sys.argv
     new_articles = demo_articles({a["slug"] for a in archive}) if demo else write_articles(archive)
 
