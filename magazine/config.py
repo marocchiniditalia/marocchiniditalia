@@ -47,6 +47,18 @@ CATEGORIES = {
     "Musica": "#D97BA6",
     "Personaggi": "#E8735A",
 }
+# Frase brevissima mostrata sotto ogni sezione nel menu da telefono (deve stare in una o due righe corte).
+MENU_DESC = {
+    "Marocco": "Politica e attualità",
+    "Italia": "Notizie che ci toccano",
+    "Comunità": "Storie ed eventi",
+    "Diritti e documenti": "Permessi e cittadinanza",
+    "Economia e lavoro": "Lavoro e imprese",
+    "Sport": "Leoni dell'Atlante",
+    "Cultura": "Cinema, libri, eventi",
+    "Musica": "Uscite e concerti",
+    "Personaggi": "Volti di origine marocchina",
+}
 # Descrizione di ogni sezione e nome in arabo (per la versione araba del sito).
 CATEGORY_INFO = {
     "Marocco": ("Politica, società, attualità e cronaca dal Regno.", "المغرب"),

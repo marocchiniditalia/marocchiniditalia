@@ -60,10 +60,10 @@
         <li style="--cat: var(--gold); --i: 0"><a href="{{ root }}/index.html"{% if page_path == 'index.html' %} aria-current="page"{% endif %}><span class="nav-name">{{ t.home }}</span><span class="nav-desc">Le notizie di oggi</span></a></li>
         {% for cat in categories %}
         {% set href = "categoria/" ~ (cat|catslug) ~ ".html" %}
-        <li style="--cat: {{ cat_colors[cat] }}; --i: {{ loop.index }}"><a href="{{ root }}/{{ href }}"{% if page_path == href or (a is defined and a.categoria == cat) %} aria-current="page"{% endif %}><span class="nav-name">{{ cat }}</span><span class="nav-desc">{{ category_info[cat][0] }}</span></a></li>
+        <li style="--cat: {{ cat_colors[cat] }}; --i: {{ loop.index }}"><a href="{{ root }}/{{ href }}"{% if page_path == href or (a is defined and a.categoria == cat) %} aria-current="page"{% endif %}><span class="nav-name">{{ cat }}</span><span class="nav-desc">{{ menu_desc.get(cat, "") }}</span></a></li>
         {% endfor %}
         {% if "seguici" in pages %}<li class="nav-social-li" style="--cat: #e9a07a; --i: {{ categories|length + 2 }}"><a href="{{ root }}/pagine/seguici.html"{% if page_path == 'pagine/seguici.html' %} aria-current="page"{% endif %}><span class="nav-name">Seguici</span><span class="nav-desc">Instagram e TikTok</span></a></li>{% endif %}
-        <li class="nav-guides-li" style="--cat: var(--gold); --i: {{ categories|length + 1 }}"><a class="nav-guides" href="{{ root }}/guide/index.html"{% if page_path.startswith('guide/') %} aria-current="page"{% endif %}><span class="nav-name">{{ guides_name }}</span><span class="nav-desc">Cittadinanza, permessi, documenti: passo per passo</span></a></li>
+        <li class="nav-guides-li" style="--cat: var(--gold); --i: {{ categories|length + 1 }}"><a class="nav-guides" href="{{ root }}/guide/index.html"{% if page_path.startswith('guide/') %} aria-current="page"{% endif %}><span class="nav-name">{{ guides_name }}</span><span class="nav-desc">Cittadinanza, permessi e documenti, passo per passo</span></a></li>
         {% endif %}
       </ul>
       <a class="nav-search" href="{{ root }}/cerca.html" aria-label="{{ t.search }}">{{ icon("search") }}<span>{{ t.search }}</span></a>

@@ -65,26 +65,6 @@
 </section>
 {% endfor %}
 {% endif %}
-
-{% if guides %}
-<section class="block guides-strip" aria-labelledby="guides-title">
-  <header class="block-head">
-    <h2 id="guides-title"><a href="{{ root }}/guide/index.html">{{ guides_name }}</a></h2>
-    <a class="more" href="{{ root }}/guide/index.html">{{ t.all_guides }} →</a>
-  </header>
-  <p class="block-lead">{{ guides_info[0] }}</p>
-  <div class="guide-grid">
-    {% for g in guides[:6] %}
-    <a class="guide-card" href="{{ root }}/guide/{{ g.slug }}.html">
-      <span class="guide-num">{{ "%02d"|format(loop.index) }}</span>
-      <strong>{{ g.titolo }}</strong>
-      <span>{{ g.sommario }}</span>
-    </a>
-    {% endfor %}
-  </div>
-</section>
-{% endif %}
-
 {{ follow_us("home") }}
 {{ newsletter(newsletter_url, t) }}
 {% endblock %}

@@ -260,6 +260,7 @@ def build_site(articles: list):
                        cover=cover_url, thumb=thumb_url, reading_time=reading_time, pub_time=pub_time)
     env.globals["cat_colors"] = config.CATEGORIES
     env.globals["social_urls"] = config.SOCIAL
+    env.globals["menu_desc"] = config.MENU_DESC
     env.globals["article_body"] = lambda p: Markup(article_body(p))
 
     out = config.OUTPUT_DIR
