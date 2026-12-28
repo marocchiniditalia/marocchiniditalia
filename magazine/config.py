@@ -68,8 +68,8 @@ SOCIAL = {
 }
 # Indirizzo del modulo newsletter (es. Brevo, Mailchimp, Substack). Vuoto = "in arrivo".
 NEWSLETTER_URL = ""
-# Email della redazione mostrata nelle pagine Contatti. Vuota = segnaposto "da definire".
-CONTACT_EMAIL = ""
+# Email della redazione: mostrata nei Contatti e destinataria del modulo di contatto (servizio FormSubmit).
+CONTACT_EMAIL = "marocchiniditalia04@gmail.com"
 
 # --- AI ---
 MODEL = "claude-opus-5-5"

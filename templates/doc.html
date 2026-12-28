@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_macros.html" import contact_form %}
 {# Guide pratiche e pagine editoriali (Chi siamo, Privacy...), scritte in content/ #}
 {% block jsonld %}{% if is_guide %}<script type="application/ld+json">{{ {"@context": "https://schema.org", "@type": "Article",
  "headline": doc.titolo, "description": doc.sommario, "dateModified": doc.aggiornato, "inLanguage": "it",
@@ -15,6 +16,7 @@
   {% if is_guide %}<p class="note">{{ t.guide_warning }}</p>{% endif %}
   <div class="body">
     {{ doc.html }}
+    {% if doc.slug == "contatti" %}{{ contact_form(contact_email, site_url, root, "page") }}{% endif %}
     {% if doc.fonti %}
     <section class="sources">
       <h2>{{ t.sources }}</h2>

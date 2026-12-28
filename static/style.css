@@ -204,10 +204,23 @@ main { padding-block: 32px 56px; }
 
 /* ------------------------------------------------ footer */
 .footer { border-top: 1px solid var(--line); padding-block: 10px 30px; color: var(--muted); font-size: .9rem; background: linear-gradient(#0a0a0c, #070708); }
-.foot-grid { display: grid; grid-template-columns: 1.4fr repeat(3, 1fr); gap: 32px; padding-block: 18px 26px; }
-.foot-brand img { width: 64px; height: 64px; border-radius: 50%; border: 2px solid var(--gold); margin-bottom: 12px; }
-.foot-brand strong { color: var(--gold-soft); font-family: var(--serif); font-size: 1.15rem; }
-.foot-small { font-size: .82rem; }
+.foot-grid { display: grid; grid-template-columns: 1fr 1.3fr 1.5fr; gap: 40px; padding-block: 18px 26px; }
+.foot-about img { width: 56px; height: 56px; border-radius: 50%; border: 2px solid var(--gold); margin-bottom: 10px; }
+.foot-about p { margin: 0 0 10px; }
+.foot-contact .mail { color: var(--gold-soft); text-decoration: none; font-weight: 600; word-break: break-all; }
+.foot-contact .mail:hover { text-decoration: underline; }
+.contact-form { display: grid; gap: 6px; }
+.contact-form label { font-size: .78rem; color: var(--muted); margin-top: 4px; }
+.contact-form input, .contact-form textarea { width: 100%; background: #0b0b0d; border: 1px solid var(--line); color: var(--text); border-radius: 12px; padding: 10px 14px; font: inherit; resize: vertical; }
+.contact-form input:focus, .contact-form textarea:focus { border-color: var(--gold); outline: none; }
+.contact-form button { justify-self: start; margin-top: 6px; background: var(--gold); color: #120f0a; border: 0; border-radius: 999px; padding: 11px 26px; font: inherit; font-weight: 700; cursor: pointer; }
+.contact-form button:hover { background: var(--gold-soft); }
+.contact-form .hp { position: absolute; inset-inline-start: -9999px; width: 1px; height: 1px; opacity: 0; }
+.form-note { font-size: .75rem; color: var(--muted); margin: 4px 0 0; }
+.form-note a { color: var(--gold-soft); }
+.body .contact-form { max-width: 560px; font-family: var(--sans); font-size: 1rem; }
+.copy-links a { margin-inline-start: 14px; text-decoration: none; }
+.copy-links a:hover { color: var(--gold-soft); }
 .footer h2 { font-size: .75rem; text-transform: uppercase; letter-spacing: .1em; color: var(--gold); margin: 0 0 12px; }
 .footer ul { list-style: none; margin: 0; padding: 0; }
 .footer li { margin-bottom: 7px; }
@@ -224,7 +237,8 @@ main { padding-block: 32px 56px; }
   .card-h .cover { aspect-ratio: 16 / 9; margin-bottom: 10px; }
   .row, .row-3, .row-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .row .card-first { grid-column: 1 / -1; }
-  .foot-grid { grid-template-columns: repeat(2, 1fr); }
+  .foot-grid { grid-template-columns: 1fr 1fr; }
+  .foot-contact { grid-column: 1 / -1; }
 }
 
 /* ------------------------------------------------ smartphone */

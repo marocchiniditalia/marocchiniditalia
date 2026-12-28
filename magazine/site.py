@@ -134,7 +134,7 @@ def inline_md(text: str) -> str:
     """Testo -> HTML sicuro, con **grassetto** e [link](url)."""
     t = html.escape(text, quote=False)
     t = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", t)
-    t = re.sub(r"\[([^\]]+)\]\((https?://[^\s)]+|/[^\s)]*|[\w./#-]+)\)",
+    t = re.sub(r"\[([^\]]+)\]\((https?://[^\s)]+|mailto:[^\s)]+|/[^\s)]*|[\w./#-]+)\)",
                lambda m: f'<a href="{html.escape(m.group(2))}"'
                          + (' rel="noopener" target="_blank"' if m.group(2).startswith("http") else "")
                          + f">{m.group(1)}</a>", t)
@@ -276,7 +276,7 @@ def build_site(articles: list):
         "categories": cats, "category_info": config.CATEGORY_INFO,
         "guides_name": config.GUIDES_NAME, "guides_info": config.GUIDES_INFO,
         "pages": {p["slug"]: p for p in pages}, "guides": guides, "social": social,
-        "newsletter_url": config.NEWSLETTER_URL, "year": now.year,
+        "newsletter_url": config.NEWSLETTER_URL, "contact_email": config.CONTACT_EMAIL, "year": now.year,
         "build_date": f"{now.day} {MESI[now.month - 1]} {now.year}",
     }
     ar_articles = [a for a in articles if a.get("traduzioni", {}).get("ar")]

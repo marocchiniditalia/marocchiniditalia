@@ -9,7 +9,7 @@ Partiamo da testate giornalistiche marocchine e italiane, tra cui **Hespress** (
 Per le guide pratiche usiamo fonti istituzionali: Ministero dell'Interno, Polizia di Stato, Ministero degli Affari Esteri, INPS, Ministero del Lavoro e le rappresentanze diplomatiche del Regno del Marocco.
 
 ## Rettifiche
-Correggiamo gli errori il prima possibile. Per chiedere una rettifica scrivi alla redazione (vedi [Contatti](contatti.html)) indicando:
+Correggiamo gli errori il prima possibile. Per chiedere una rettifica scrivi alla redazione ([marocchiniditalia04@gmail.com](mailto:marocchiniditalia04@gmail.com) o la pagina [Contatti](contatti.html)) indicando:
 1. il link dell'articolo;
 2. il passaggio da correggere;
 3. la versione corretta e, se possibile, una fonte che la confermi.

@@ -66,3 +66,23 @@
   {% endif %}
 </section>
 {% endmacro %}
+
+{# Modulo di contatto: il messaggio arriva all'email della redazione tramite il servizio gratuito FormSubmit #}
+{% macro contact_form(contact_email, site_url, root, id="cf") %}
+{% if contact_email %}
+<form class="contact-form" action="https://formsubmit.co/{{ contact_email }}" method="post">
+  <input type="hidden" name="_subject" value="Nuovo messaggio dal sito Marocchini d'Italia">
+  <input type="hidden" name="_template" value="table">
+  <input type="hidden" name="_next" value="{{ site_url }}/pagine/grazie.html">
+  <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <label for="{{ id }}-name">Nome</label>
+  <input id="{{ id }}-name" type="text" name="nome" autocomplete="name" required>
+  <label for="{{ id }}-email">Email</label>
+  <input id="{{ id }}-email" type="email" name="email" autocomplete="email" required>
+  <label for="{{ id }}-msg">Messaggio</label>
+  <textarea id="{{ id }}-msg" name="messaggio" rows="3" required></textarea>
+  <p class="form-note">Inviando il messaggio accetti l'<a href="{{ root }}/pagine/privacy.html">informativa privacy</a>.</p>
+  <button type="submit">Invia</button>
+</form>
+{% endif %}
+{% endmacro %}

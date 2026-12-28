@@ -1,4 +1,4 @@
-{% from "_macros.html" import icon, social_links %}<!DOCTYPE html>
+{% from "_macros.html" import icon, social_links, contact_form %}<!DOCTYPE html>
 <html lang="{{ lang }}" dir="{{ dir }}">
 <head>
 <meta charset="utf-8">
@@ -78,12 +78,6 @@
   <div class="wrap">
     <div class="flagbar" aria-hidden="true"><span></span><span></span></div>
     <div class="foot-grid">
-      <div class="foot-brand">
-        <img src="{{ root }}/static/logo.png" alt="" width="64" height="64" loading="lazy">
-        <p><strong>{{ site_name }}</strong><br>{{ tagline }}</p>
-        <p class="foot-small">Testata digitale indipendente dedicata alla comunità marocchina in Italia.</p>
-        {{ social_links(social) }}
-      </div>
       <div>
         <h2>{{ t.sections }}</h2>
         <ul>
@@ -91,24 +85,22 @@
           <li><a href="{{ root }}/guide/index.html">{{ guides_name }}</a></li>
         </ul>
       </div>
-      <div>
-        <h2>{{ t.editorial }}</h2>
-        <ul>
-          {% for slug in ["chi-siamo", "missione", "redazione", "politica-editoriale", "fonti-e-rettifiche"] %}{% if slug in pages %}
-          <li><a href="{{ root }}/pagine/{{ slug }}.html">{{ pages[slug].titolo }}</a></li>{% endif %}{% endfor %}
-        </ul>
+      <div class="foot-about">
+        <h2>Chi siamo</h2>
+        <img src="{{ root }}/static/logo.png" alt="" width="56" height="56" loading="lazy">
+        <p>Marocchini d'Italia nasce dalla passione per il giornalismo e dal desiderio di essere utile alla comunità marocchina in Italia.</p>
+        <p>Un progetto indipendente, con l'obiettivo di diventare un punto di riferimento per la comunità marocchina in Italia.</p>
+        <a class="more" href="{{ root }}/pagine/chi-siamo.html">Leggi di più →</a>
+        {{ social_links(social) }}
       </div>
-      <div>
-        <h2>{{ t.legal }}</h2>
-        <ul>
-          {% for slug in ["contatti", "privacy", "cookie"] %}{% if slug in pages %}
-          <li><a href="{{ root }}/pagine/{{ slug }}.html">{{ pages[slug].titolo }}</a></li>{% endif %}{% endfor %}
-          <li><a href="{{ root }}/feed.xml">Feed RSS</a></li>
-          <li><a href="{{ root }}/cerca.html">{{ t.search }}</a></li>
-        </ul>
+      <div class="foot-contact">
+        <h2>Contatti</h2>
+        {% if contact_email %}<p><a class="mail" href="mailto:{{ contact_email }}">{{ contact_email }}</a></p>{% endif %}
+        {{ contact_form(contact_email, site_url, root, "foot") }}
       </div>
     </div>
-    <p class="copy">© {{ year }} Marocchini d'Italia · {{ t.rights }}</p>
+    <p class="copy">© {{ year }} Marocchini d'Italia · {{ t.rights }}
+      <span class="copy-links">{% if "privacy" in pages %}<a href="{{ root }}/pagine/privacy.html">Privacy</a>{% endif %}{% if "cookie" in pages %}<a href="{{ root }}/pagine/cookie.html">Cookie</a>{% endif %}</span></p>
   </div>
 </footer>
 <div class="toast" role="status" aria-live="polite" data-toast></div>
