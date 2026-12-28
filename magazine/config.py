@@ -16,6 +16,10 @@ FEEDS = [
     {"name": "Google News Italia",
      "url": "https://news.google.com/rss/search?q=marocchini+OR+marocchino+OR+marocchina+OR+Marocco+when:1d&hl=it&gl=IT&ceid=IT:it",
      "lang": "it", "kind": "headline"},
+    # Musica: uscite e notizie dei cantanti marocchini e di origine marocchina più seguiti.
+    {"name": "Google News Musica",
+     "url": "https://news.google.com/rss/search?q=(Ghali+OR+%22rapper+Baby+Gang%22+OR+ElGrandeToto+OR+%22Saad+Lamjarred%22+OR+Dystinct+OR+Inkonnu+OR+Manal+OR+Morad+OR+%22French+Montana%22+OR+%22rapper+marocchino%22+OR+%22cantante+marocchina%22)+(album+OR+singolo+OR+concerto+OR+tour+OR+feat+OR+classifica)+when:2d&hl=it&gl=IT&ceid=IT:it",
+     "lang": "it", "kind": "headline"},
     # Personaggi di origine marocchina (sport, musica, spettacolo): notizie in italiano delle ultime 24 ore.
     {"name": "Google News Personaggi",
      "url": "https://news.google.com/rss/search?q=Hakimi+OR+%22rapper+Baby+Gang%22+OR+%22Zaccaria+Mouhib%22+OR+%22El+Grande+Toto%22+OR+Ghali+OR+Brahim+Diaz+OR+Mazraoui+OR+Ziyech+OR+%22origini+marocchine%22+when:1d&hl=it&gl=IT&ceid=IT:it",
@@ -40,6 +44,7 @@ CATEGORIES = {
     "Economia e lavoro": "#D9A441",
     "Sport": "#4FB286",
     "Cultura": "#C98BD9",
+    "Musica": "#D97BA6",
     "Personaggi": "#E8735A",
 }
 # Descrizione di ogni sezione e nome in arabo (per la versione araba del sito).
@@ -51,7 +56,8 @@ CATEGORY_INFO = {
                             "الحقوق والوثائق"),
     "Economia e lavoro": ("Opportunità di lavoro, imprese, rimesse e sviluppo economico.", "الاقتصاد والشغل"),
     "Sport": ("Nazionale marocchina, calcio marocchino e sport italiano.", "الرياضة"),
-    "Cultura": ("Tradizioni, musica, cinema ed eventi culturali.", "الثقافة"),
+    "Cultura": ("Tradizioni, cinema, libri ed eventi culturali.", "الثقافة"),
+    "Musica": ("Nuove uscite, concerti e classifiche dei cantanti marocchini e di origine marocchina.", "الموسيقى"),
     "Personaggi": ("Calciatori, artisti e volti noti di origine marocchina: le notizie che li riguardano.",
                    "شخصيات"),
 }

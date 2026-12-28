@@ -101,3 +101,52 @@
     input.form.addEventListener("submit", function (e) { e.preventDefault(); run(); });
   }
 })();
+
+/* Apertura a rotazione: cambia notizia ogni 7 secondi, si ferma col mouse sopra o se l'utente
+   preferisce meno animazioni; frecce e pallini per scegliere a mano. */
+(function () {
+  var box = document.querySelector("[data-slider]");
+  if (!box) return;
+  var slides = box.querySelectorAll(".slide");
+  if (slides.length < 2) return;
+  var dots = box.querySelectorAll("[data-dot]");
+  var bar = box.querySelector(".slider-bar");
+  var TIME = 7000, i = 0, timer = null;
+  var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function show(n) {
+    i = (n + slides.length) % slides.length;
+    slides.forEach(function (s, k) {
+      var on = k === i;
+      s.classList.toggle("is-active", on);
+      if (on) s.removeAttribute("aria-hidden"); else s.setAttribute("aria-hidden", "true");
+      s.querySelectorAll("a").forEach(function (a) { if (on) a.removeAttribute("tabindex"); else a.setAttribute("tabindex", "-1"); });
+    });
+    dots.forEach(function (d, k) { if (k === i) d.setAttribute("aria-current", "true"); else d.removeAttribute("aria-current"); });
+    restart();
+  }
+  function restart() {
+    clearTimeout(timer);
+    box.classList.remove("running");
+    if (still || box.matches(":hover") || box.contains(document.activeElement) && document.activeElement !== document.body) return;
+    void bar.offsetWidth;
+    box.classList.add("running");
+    timer = setTimeout(function () { show(i + 1); }, TIME);
+  }
+  box.style.setProperty("--slide-time", TIME / 1000 + "s");
+  slides.forEach(function (s, k) { if (k) s.querySelectorAll("a").forEach(function (a) { a.setAttribute("tabindex", "-1"); }); });
+  box.querySelector("[data-prev]").addEventListener("click", function () { show(i - 1); });
+  box.querySelector("[data-next]").addEventListener("click", function () { show(i + 1); });
+  dots.forEach(function (d) { d.addEventListener("click", function () { show(+d.getAttribute("data-dot")); }); });
+  box.addEventListener("mouseenter", function () { clearTimeout(timer); box.classList.remove("running"); });
+  box.addEventListener("mouseleave", restart);
+  var x0 = null;
+  box.addEventListener("touchstart", function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+  box.addEventListener("touchend", function (e) {
+    if (x0 === null) return;
+    var dx = e.changedTouches[0].clientX - x0; x0 = null;
+    if (Math.abs(dx) > 40) show(i + (dx < 0 ? 1 : -1));
+  });
+  document.addEventListener("visibilitychange", function () { if (document.hidden) clearTimeout(timer); else restart(); });
+  restart();
+})();

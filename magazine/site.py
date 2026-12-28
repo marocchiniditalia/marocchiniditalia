@@ -39,7 +39,7 @@ except Exception:  # Windows senza il pacchetto tzdata
 # Testi dell'interfaccia nelle due lingue
 STRINGS = {
     "it": {
-        "home": "Home", "latest": "Ultime notizie", "all_news": "Tutte le notizie", "search": "Cerca",
+        "home": "Home", "latest": "Ultime notizie", "ticker": "Ultime", "prev": "Notizia precedente", "next": "Notizia successiva", "all_news": "Tutte le notizie", "search": "Cerca",
         "search_ph": "Cerca tra gli articoli…", "menu": "Menu", "sections": "Sezioni",
         "read_time": "min di lettura", "by": "Redazione Marocchini d'Italia", "photo": "Foto",
         "source": "Fonte", "sources": "Fonti e riferimenti", "share": "Condividi", "copy": "Copia link",
@@ -56,7 +56,7 @@ STRINGS = {
         "skip": "Vai al contenuto",
     },
     "ar": {
-        "home": "الرئيسية", "latest": "آخر الأخبار", "all_news": "كل الأخبار", "search": "بحث",
+        "home": "الرئيسية", "latest": "آخر الأخبار", "ticker": "آخر الأخبار", "prev": "السابق", "next": "التالي", "all_news": "كل الأخبار", "search": "بحث",
         "search_ph": "ابحث في المقالات…", "menu": "القائمة", "sections": "الأقسام",
         "read_time": "دقائق للقراءة", "by": "هيئة تحرير مغاربة إيطاليا", "photo": "صورة",
         "source": "المصدر", "sources": "المصادر والمراجع", "share": "شارك", "copy": "نسخ الرابط",
@@ -278,6 +278,7 @@ def build_site(articles: list):
         "guides_name": config.GUIDES_NAME, "guides_info": config.GUIDES_INFO,
         "pages": {p["slug"]: p for p in pages}, "guides": guides, "social": social,
         "newsletter_url": config.NEWSLETTER_URL, "contact_email": config.CONTACT_EMAIL, "year": now.year,
+        "ticker": articles[:10],
         "build_date": f"{now.day} {MESI[now.month - 1]} {now.year}",
     }
     ar_articles = [a for a in articles if a.get("traduzioni", {}).get("ar")]
@@ -292,10 +293,12 @@ def build_site(articles: list):
 
     # --- Home: apertura + 3 notizie secondarie + ultime + sezioni + guide (ogni articolo una volta sola)
     shown = set()
-    lead = articles[0] if articles else None
-    secondary = articles[1:4]
-    latest = articles[4:10]
-    for a in articles[:10]:
+    # L'apertura ruota tra le 4 notizie più recenti; poi 3 secondarie e le ultime
+    slides = articles[:4]
+    lead = slides[0] if slides else None
+    secondary = articles[4:7]
+    latest = articles[7:13]
+    for a in articles[:13]:
         shown.add(a["slug"])
     sections = []
     for cat in cats:
@@ -303,7 +306,7 @@ def build_site(articles: list):
         if items:
             sections.append((cat, items))
             shown.update(a["slug"] for a in items)
-    render("index.html", "index.html", lead=lead, secondary=secondary, latest=latest, sections=sections,
+    render("index.html", "index.html", lead=lead, slides=slides, secondary=secondary, latest=latest, sections=sections,
            title=None, description=config.SITE_TAGLINE)
 
     # --- Sezioni

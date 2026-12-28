@@ -68,6 +68,20 @@
       <a class="nav-search" href="{{ root }}/cerca.html" aria-label="{{ t.search }}">{{ icon("search") }}<span>{{ t.search }}</span></a>
     </div>
   </nav>
+  {% if ticker and lang == "it" %}
+  <div class="ticker" aria-label="{{ t.ticker }}">
+    <div class="wrap ticker-in">
+      <span class="ticker-label">{{ t.ticker }}</span>
+      <div class="ticker-view">
+        <div class="ticker-track" style="--dur: {{ [ticker|length * 7, 20]|max }}s">
+          {% for copy in [1, 2] %}<ul{% if copy == 2 %} aria-hidden="true"{% endif %}>{% for a in ticker %}
+            <li><span class="dot" style="--cat: {{ cat_colors.get(a.categoria, '#e0ba73') }}"></span><a href="{{ root }}/articoli/{{ a.slug }}.html"{% if copy == 2 %} tabindex="-1"{% endif %}><b>{{ a.categoria }}</b> {{ a.titolo }}</a></li>{% endfor %}
+          </ul>{% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
 </header>
 
 <main id="contenuto" class="wrap">

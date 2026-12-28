@@ -8,15 +8,27 @@
 <p class="empty">{{ t.first_soon }}</p>
 {% else %}
 
-<section class="opening" aria-label="Apertura">
-  <article class="lead">
-    {{ picture(lead, root, "(max-width: 900px) 100vw, 66vw", eager=True) }}
-    <div class="lead-text">
-      {{ kicker(lead, root, cat=False) }}
-      <h2><a href="{{ root }}/articoli/{{ lead.slug }}.html">{{ lead.titolo }}</a></h2>
-      <p>{{ lead.sommario }}</p>
+<section class="opening{% if not secondary %} solo{% endif %}" aria-label="Apertura">
+  <div class="lead slider" data-slider aria-roledescription="carosello">
+    {% for a in slides %}
+    <article class="slide{% if loop.first %} is-active{% endif %}" aria-roledescription="slide" aria-label="{{ loop.index }} / {{ slides|length }}"{% if not loop.first %} aria-hidden="true"{% endif %}>
+      {{ picture(a, root, "(max-width: 900px) 100vw, 66vw", eager=loop.first) }}
+      <div class="lead-text">
+        {{ kicker(a, root, cat=False) }}
+        <h2><a href="{{ root }}/articoli/{{ a.slug }}.html">{{ a.titolo }}</a></h2>
+        <p>{{ a.sommario }}</p>
+      </div>
+    </article>
+    {% endfor %}
+    {% if slides|length > 1 %}
+    <div class="slider-ctrl">
+      <button type="button" class="slider-btn" data-prev aria-label="{{ t.prev }}">‹</button>
+      <div class="slider-dots">{% for a in slides %}<button type="button" data-dot="{{ loop.index0 }}" aria-label="{{ loop.index }}"{% if loop.first %} aria-current="true"{% endif %}></button>{% endfor %}</div>
+      <button type="button" class="slider-btn" data-next aria-label="{{ t.next }}">›</button>
     </div>
-  </article>
+    <span class="slider-bar" aria-hidden="true"></span>
+    {% endif %}
+  </div>
   {% if secondary %}
   <div class="secondary">
     {% for a in secondary %}{{ card(a, root, "card-h", summary=False, sizes="(max-width: 900px) 40vw, 160px") }}{% endfor %}

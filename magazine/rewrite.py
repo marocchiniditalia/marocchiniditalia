@@ -17,7 +17,7 @@ LETTORE = """Il lettore tipo è una persona marocchina o di origine marocchina c
 - i rapporti Italia-Marocco e Europa-Marocco: voli e traghetti (Operazione Marhaba), rimesse, consolati,
   accordi, Mondiali 2030;
 - i personaggi famosi marocchini o di origine marocchina (calciatori come Achraf Hakimi, artisti come
-  Baby Gang, El Grande Toto, Ghali e altri volti noti), ma solo quando c'è una notizia rilevante:
+  Baby Gang, ElGrandeToto, Ghali e altri volti noti) e le uscite musicali dei cantanti marocchini più seguiti, ma solo quando c'è una notizia rilevante:
   un trasferimento, un premio, un nuovo album, un risultato importante, una vicenda giudiziaria.
   Niente pettegolezzi, voci non confermate o vita privata."""
 
@@ -45,9 +45,12 @@ Stile:
 
 Categorie: Marocco (politica, società, attualità e cronaca dal Marocco); Italia (politica e attualità
 italiana); Comunità (iniziative, associazioni, eventi, storie dei marocchini in Italia); Diritti e documenti
-(cittadinanza, permessi, ricongiungimento, immigrazione, normativa); Economia e lavoro; Sport; Cultura; Personaggi (notizie che riguardano un personaggio noto di origine
+(cittadinanza, permessi, ricongiungimento, immigrazione, normativa); Economia e lavoro; Sport; Cultura (tradizioni, cinema, libri, eventi);
+Musica (nuovi album e singoli, collaborazioni, concerti, tour, classifiche e premi dei cantanti marocchini o di
+origine marocchina più seguiti: Ghali, Baby Gang, ElGrandeToto, Saad Lamjarred, Dystinct, Inkonnu, Manal e altri;
+una nuova uscita di un artista importante è una notizia che merita un articolo); Personaggi (notizie che riguardano un personaggio noto di origine
 marocchina: calciatori, cantanti, attori, influencer. Se la notizia parla di un risultato sportivo di squadra
-usa Sport; se è centrata sulla persona usa Personaggi).
+usa Sport; se riguarda la musica di un cantante usa Musica; altrimenti, se è centrata sulla persona, Personaggi).
 
 "cronaca": true se la notizia è di cronaca nera o giudiziaria (reati, violenze, incidenti mortali,
 arresti, processi), altrimenti false. Le notizie di cronaca vengono controllate da un redattore.

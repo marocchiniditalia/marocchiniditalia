@@ -117,6 +117,42 @@ main { padding-block: 32px 56px; }
 .lead h2 a:hover { color: var(--gold-soft); }
 .lead p { color: var(--muted); font-size: 1.07rem; margin: 0; }
 .secondary { display: flex; flex-direction: column; gap: 0; }
+.opening.solo { grid-template-columns: minmax(0, 1fr); }
+.opening.solo .lead { max-width: 980px; width: 100%; margin-inline: auto; }
+
+/* Apertura a rotazione: le notizie si alternano da sole ogni 7 secondi */
+.slider { display: grid; overflow: hidden; }
+.slide { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity .7s ease, visibility .7s; }
+.slide.is-active { opacity: 1; visibility: visible; }
+.slider-ctrl { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 6px 0 4px; }
+.slider-btn { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: transparent; color: var(--gold); font-size: 1.3rem; line-height: 1; cursor: pointer; }
+.slider-btn:hover { border-color: var(--gold); }
+.slider-dots { display: flex; gap: 8px; }
+.slider-dots button { width: 9px; height: 9px; padding: 0; border-radius: 99px; border: 0; background: #3a332a; cursor: pointer; transition: width .3s, background .3s; }
+.slider-dots button[aria-current] { width: 26px; background: var(--gold); }
+.slider-bar { position: absolute; inset-inline-start: 22px; inset-block-start: 14px; height: 3px; width: 0; border-radius: 3px;
+  background: linear-gradient(90deg, var(--red), var(--gold), var(--green)); z-index: 2; opacity: .9; }
+.slider.running .slider-bar { animation: sliderbar var(--slide-time, 7s) linear forwards; }
+@keyframes sliderbar { to { width: calc(100% - 44px); } }
+
+/* Nastro delle ultime notizie che scorre sotto il menu */
+.ticker { border-block-end: 1px solid var(--line); background: linear-gradient(90deg, #0d0c0a, #14110c 50%, #0d0c0a); }
+.ticker-in { display: flex; align-items: center; gap: 20px; height: 42px; }
+.ticker-label { flex: none; background: var(--gold); color: #120f0a; font-size: .7rem; font-weight: 800; letter-spacing: .1em;
+  text-transform: uppercase; padding: 5px 12px; border-radius: 4px; position: relative; }
+.ticker-label::after { content: ""; position: absolute; inset-inline-end: -6px; top: 50%; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--red); transform: translateY(-50%); box-shadow: 0 0 0 0 rgba(200, 40, 46, .6); animation: pulse 1.8s infinite; }
+@keyframes pulse { 70% { box-shadow: 0 0 0 7px rgba(200, 40, 46, 0); } 100% { box-shadow: 0 0 0 0 rgba(200, 40, 46, 0); } }
+.ticker-view { flex: 1; overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }
+.ticker-track { display: flex; width: max-content; animation: ticker var(--dur, 40s) linear infinite; }
+.ticker-view:hover .ticker-track, .ticker-view:focus-within .ticker-track { animation-play-state: paused; }
+.ticker ul { display: flex; list-style: none; margin: 0; padding: 0; }
+.ticker li { display: flex; align-items: center; gap: 10px; padding-inline: 0 34px; white-space: nowrap; font-size: .88rem; }
+.ticker .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--cat); flex: none; }
+.ticker a { text-decoration: none; color: var(--text); }
+.ticker a b { color: var(--gold); font-weight: 700; font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; margin-inline-end: 6px; }
+.ticker a:hover { color: var(--gold-soft); }
+@keyframes ticker { to { transform: translateX(-50%); } }
 .card-h { display: grid; grid-template-columns: 140px minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 16px; padding-block: 16px; border-bottom: 1px solid var(--line); }
 .card-h:first-child { padding-top: 0; }
 .card-h .cover { grid-row: 1 / 3; margin: 0; aspect-ratio: 4 / 3; border-radius: 10px; }
@@ -290,5 +326,8 @@ main { padding-block: 32px 56px; }
   .foot-grid { grid-template-columns: minmax(0, 1fr); gap: 22px; }
 }
 
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+@media (prefers-reduced-motion: reduce) {
+  .ticker-view { overflow-x: auto; }
+  .ticker-track { animation: none; }
+  .slide { transition: none; } * { transition: none !important; scroll-behavior: auto !important; } }
 @media print { .masthead, .footer, .share, .newsletter, .related { display: none; } .article { border: 0; } body { background: #fff; color: #000; } }
