@@ -62,6 +62,7 @@
         {% set href = "categoria/" ~ (cat|catslug) ~ ".html" %}
         <li style="--cat: {{ cat_colors[cat] }}; --i: {{ loop.index }}"><a href="{{ root }}/{{ href }}"{% if page_path == href or (a is defined and a.categoria == cat) %} aria-current="page"{% endif %}><span class="nav-name">{{ cat }}</span><span class="nav-desc">{{ category_info[cat][0] }}</span></a></li>
         {% endfor %}
+        {% if "seguici" in pages %}<li class="nav-social-li" style="--cat: #e9a07a; --i: {{ categories|length + 2 }}"><a href="{{ root }}/pagine/seguici.html"{% if page_path == 'pagine/seguici.html' %} aria-current="page"{% endif %}><span class="nav-name">Seguici</span><span class="nav-desc">Instagram e TikTok</span></a></li>{% endif %}
         <li class="nav-guides-li" style="--cat: var(--gold); --i: {{ categories|length + 1 }}"><a class="nav-guides" href="{{ root }}/guide/index.html"{% if page_path.startswith('guide/') %} aria-current="page"{% endif %}><span class="nav-name">{{ guides_name }}</span><span class="nav-desc">Cittadinanza, permessi, documenti: passo per passo</span></a></li>
         {% endif %}
       </ul>
@@ -105,6 +106,7 @@
         <p>Marocchini d'Italia nasce dalla passione per il giornalismo e dal desiderio di essere utile alla comunità marocchina in Italia.</p>
         <p>Un progetto indipendente, con l'obiettivo di diventare un punto di riferimento per la comunità marocchina in Italia.</p>
         <a class="more" href="{{ root }}/pagine/chi-siamo.html">Leggi di più →</a>
+        {% if "seguici" in pages %}<p class="foot-follow"><a href="{{ root }}/pagine/seguici.html">Seguici su Instagram e TikTok →</a></p>{% endif %}
         {{ social_links(social) }}
       </div>
       <div class="foot-contact">

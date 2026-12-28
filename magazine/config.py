@@ -72,8 +72,8 @@ REVIEW_CRONACA = True
 # --- Profili social e newsletter ---
 # Scrivi il link completo del profilo; quelli vuoti non vengono mostrati sul sito.
 SOCIAL = {
-    "instagram": "",   # es. "https://www.instagram.com/marocchiniditalia"
-    "tiktok": "",      # es. "https://www.tiktok.com/@marocchiniditalia"
+    "instagram": "https://www.instagram.com/marocchini_ditalia/",
+    "tiktok": "https://www.tiktok.com/@marocchini.ditali",
     "facebook": "",
     "whatsapp": "",    # link del canale WhatsApp
     "youtube": "",

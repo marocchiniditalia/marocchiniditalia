@@ -25,7 +25,7 @@
     {% endif %}
   </div>
 </article>
-{% if is_guide %}{{ follow_us() }}{% endif %}
+{% if is_guide %}{{ follow_us() }}{% elif doc.slug == "seguici" %}{{ follow_us("seguici", big=True) }}{% endif %}
 {% if is_guide and guides|length > 1 %}
 <section class="block related" aria-labelledby="g-title">
   <header class="block-head"><h2 id="g-title">{{ t.all_guides }}</h2></header>

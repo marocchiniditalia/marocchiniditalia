@@ -91,8 +91,8 @@
 {% endmacro %}
 
 {# "Siamo anche qua": chiude ogni articolo e guida e porta i lettori su Instagram e TikTok #}
-{% macro follow_us(id="fu") %}
-<section class="follow" aria-labelledby="{{ id }}-title">
+{% macro follow_us(id="fu", big=False) %}
+<section class="follow{% if big %} follow-big{% endif %}" aria-labelledby="{{ id }}-title">
   <div class="follow-glow" aria-hidden="true"></div>
   <p class="follow-kicker">Siamo anche qua</p>
   <h2 id="{{ id }}-title">Seguici su Instagram e TikTok</h2>
@@ -100,7 +100,8 @@
   <div class="follow-btns">
     {% for key, label in [("instagram", "Instagram"), ("tiktok", "TikTok")] %}
     {% if social_urls.get(key) %}
-    <a class="follow-btn {{ key }}" href="{{ social_urls[key] }}" rel="noopener me" target="_blank">{{ icon(key) }}<span><small>Seguici su</small>{{ label }}</span></a>
+    {% set handle = social_urls[key].rstrip('/').split('/')[-1] %}
+    <a class="follow-btn {{ key }}" href="{{ social_urls[key] }}" rel="noopener me" target="_blank">{{ icon(key) }}<span><small>Seguici su</small>{{ label }}<em>{{ handle if handle.startswith('@') else '@' ~ handle }}</em></span></a>
     {% else %}
     <span class="follow-btn {{ key }} soon" aria-disabled="true">{{ icon(key) }}<span><small>Presto su</small>{{ label }}</span></span>
     {% endif %}

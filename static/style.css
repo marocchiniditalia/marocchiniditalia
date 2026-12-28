@@ -100,6 +100,7 @@ svg .fill { fill: currentColor; stroke: none; }
   .nav-desc { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 4px;
     font-size: .74rem; font-weight: 400; line-height: 1.35; color: var(--muted); }
   .nav-guides-li { grid-column: 1 / -1; }
+  .nav-social-li { display: block; grid-column: 1 / -1; }
   .nav-list a.nav-guides { background: linear-gradient(120deg, #2a2215, #14110c 60%); border-color: var(--gold-deep); }
   .nav-list a.nav-guides .nav-name { color: var(--gold-soft); }
 }
@@ -386,6 +387,12 @@ main { padding-block: 32px 56px; }
 .follow-btn svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 1.8; flex: none; }
 .follow-btn svg .fill { fill: currentColor; stroke: none; }
 .follow-btn span { display: flex; flex-direction: column; text-align: start; font-weight: 800; font-size: 1.05rem; line-height: 1.15; }
+.follow-btn em { font-style: normal; font-size: .74rem; font-weight: 600; color: var(--gold-soft); }
+.follow-big { margin-top: 10px; padding-block: 44px 40px; }
+.follow-big .follow-btn { min-width: 250px; padding-block: 16px; }
+.foot-follow { margin-top: 10px; }
+.foot-follow a { color: var(--gold-soft); text-decoration: none; font-weight: 600; }
+.nav-social-li { display: none; }
 .follow-btn small { font-size: .7rem; font-weight: 600; color: var(--muted); letter-spacing: .04em; }
 .follow-btn.instagram svg { color: #e9a07a; }
 .follow-btn.tiktok svg { color: #7fe0d6; }

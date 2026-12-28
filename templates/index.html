@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import picture, kicker, card, newsletter %}
+{% from "_macros.html" import picture, kicker, card, newsletter, follow_us %}
 {% block jsonld %}<script type="application/ld+json">{{ {"@context": "https://schema.org", "@type": "WebSite", "name": site_name, "url": site_url ~ "/",
  "potentialAction": {"@type": "SearchAction", "target": site_url ~ "/cerca.html?q={q}", "query-input": "required name=q"}}|tojson }}</script>{% endblock %}
 {% block content %}
@@ -85,5 +85,6 @@
 </section>
 {% endif %}
 
+{{ follow_us("home") }}
 {{ newsletter(newsletter_url, t) }}
 {% endblock %}
