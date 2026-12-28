@@ -109,5 +109,9 @@ DRAFTS_FILE = os.path.join(ROOT, "data", "drafts.json")
 NEW_DRAFTS_FILE = os.path.join(ROOT, "data", "new_drafts.json")
 DRAFTS_DIR = os.path.join(ROOT, "bozze")  # anteprime delle bozze (storia + carosello)
 OUTPUT_DIR = os.path.join(ROOT, "public")
+# Storie e caroselli pubblicati: salvati nel repository (social/<slug>/) e copiati nel sito a ogni build,
+# così restano scaricabili e Instagram/TikTok possono prenderli dall'indirizzo pubblico.
+SOCIAL_DIR = os.path.join(ROOT, "social")
+SOCIAL_KEEP = 60  # quanti articoli recenti tengono le loro grafiche (le più vecchie vengono eliminate)
 TEMPLATES_DIR = os.path.join(ROOT, "templates")
 STATIC_DIR = os.path.join(ROOT, "static")

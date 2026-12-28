@@ -266,6 +266,8 @@ def build_site(articles: list):
     os.makedirs(out, exist_ok=True)
     if os.path.isdir(config.STATIC_DIR):
         shutil.copytree(config.STATIC_DIR, os.path.join(out, "static"), dirs_exist_ok=True)
+    if os.path.isdir(config.SOCIAL_DIR):
+        shutil.copytree(config.SOCIAL_DIR, os.path.join(out, "social"), dirs_exist_ok=True)
     _thumbs(articles, out)
 
     pages = load_docs("pagine")
@@ -297,7 +299,6 @@ def build_site(articles: list):
     #  2. "Ultime notizie": elenco rapido delle più recenti, per chi scorre veloce
     #  3. un blocco per ogni sezione con notizie (le più recenti di quella sezione, fino a 4),
     #     alternando due impaginazioni; si preferiscono articoli non già mostrati sopra
-    #  4. "Esplora le sezioni": tutte le sezioni con il loro colore e il numero di articoli
     slides = articles[:4]
     lead = slides[0] if slides else None
     secondary = articles[4:7]
@@ -309,9 +310,7 @@ def build_site(articles: list):
         items = ([a for a in pool if a["slug"] not in above] + [a for a in pool if a["slug"] in above])[:4]
         if items:
             sections.append((cat, items))
-    counts = {cat: sum(1 for a in articles if a["categoria"] == cat) for cat in cats}
     render("index.html", "index.html", lead=lead, slides=slides, secondary=secondary, latest=latest, sections=sections,
-           counts=counts,
            title=None, description=config.SITE_TAGLINE)
 
     # --- Sezioni

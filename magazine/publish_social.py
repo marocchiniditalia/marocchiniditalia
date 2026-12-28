@@ -116,6 +116,45 @@ def post_tiktok(item, token):
     time.sleep(11)  # limite: 6 richieste al minuto
 
 
+# ---------------- Kit da pubblicare a mano (finché i social non sono collegati) ----------------
+
+def open_kit(item, missing):
+    """Apre una richiesta su GitHub con storia, carosello e didascalia pronti da salvare e pubblicare.
+    GitHub manda una notifica (mail e app): da telefono si salvano le immagini e si copia il testo."""
+    repo, token = os.getenv("GITHUB_REPOSITORY", ""), os.getenv("GITHUB_TOKEN", "")
+    if not (repo and token):
+        print("[kit] GITHUB_TOKEN assente: salto")
+        return
+    raw = f"https://raw.githubusercontent.com/{repo}/{os.getenv('GITHUB_REF_NAME', 'main')}"
+    slides = "\n".join(f'<img src="{raw}/{s}" width="300"> ' for s in item["carousel"])
+    body = f"""Grafiche pronte per **{' e '.join(missing)}** (non ancora collegati in automatico).
+
+### 1. Storia
+<img src="{raw}/{item['story']}" width="300">
+
+Aggiungi lo sticker **Link** con l'indirizzo dell'articolo: {config.SITE_URL}/{item.get('url', '')}
+
+### 2. Carosello ({len(item['carousel'])} immagini, in quest'ordine)
+{slides}
+
+### 3. Didascalia da copiare
+```
+{item['caption']}
+```
+
+---
+**Come fare dal telefono:** apri questa pagina nell'app GitHub, tieni premuta ogni immagine → *Salva immagine*,
+copia la didascalia, pubblica su Instagram e TikTok. Poi chiudi questa richiesta (*Close issue*).
+"""
+    head = {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"}
+    r = requests.post(f"https://api.github.com/repos/{repo}/issues", headers=head, timeout=30,
+                      json={"title": f"📲 Da pubblicare: {item['title']}"[:250], "body": body, "labels": ["social"]})
+    if r.status_code >= 300:
+        print(f"[kit] errore {r.status_code}: {r.text[:200]}")
+    else:
+        print(f"[kit] richiesta aperta: {r.json().get('html_url')}")
+
+
 def main():
     if not os.path.exists(config.NEW_STORIES_FILE):
         print("Nessun estratto nuovo da pubblicare.")
@@ -140,9 +179,15 @@ def main():
         except Exception as e:
             print(f"[tiktok] {e}")
 
+    missing = [n for n, on in (("Instagram", ig_on), ("TikTok", tt_on)) if not on]
     failures = 0
     for item in items:
         print(f"--> {item['title']}")
+        if missing:
+            try:
+                open_kit(item, missing)
+            except Exception as e:
+                print(f"[kit] errore: {e}")
         if ig_on:
             try:
                 post_instagram(item)

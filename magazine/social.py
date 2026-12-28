@@ -227,15 +227,15 @@ def slide_cta(article):
 def build_social(article: dict, out_root: str = None, save_cover: bool = True) -> dict:
     """Crea storia e carosello. out_root: cartella base (default: il sito). Le bozze usano bozze/."""
     rel_dir = f"social/{article['slug']}" if out_root is None else article["slug"]
-    out_dir = os.path.join(out_root or config.OUTPUT_DIR, rel_dir)
+    out_dir = os.path.join(config.SOCIAL_DIR, article["slug"]) if out_root is None else os.path.join(out_root, rel_dir)
     os.makedirs(out_dir, exist_ok=True)
 
     photos = load_images(article.get("foto", []))
     images = [p["image"] for p in photos]
-    get = lambda i: images[i] if i < len(images) else (images[0] if images else None)
+    get = lambda i: images[i % len(images)] if images else None   # meno foto che slide: si ripetono
 
     files = {}
-    make_story(article, get(0)).save(os.path.join(out_dir, "storia.jpg"), "JPEG", quality=90)
+    make_story(article, get(0)).save(os.path.join(out_dir, "storia.jpg"), "JPEG", quality=86, optimize=True)
     files["story"] = f"{rel_dir}/storia.jpg"
 
     frasi = article["carosello_frasi"][:3]
@@ -245,7 +245,7 @@ def build_social(article: dict, out_root: str = None, save_cover: bool = True) -
     files["carousel"] = []
     for i, s in enumerate(slides, 1):
         name = f"carosello-{i}.jpg"
-        s.save(os.path.join(out_dir, name), "JPEG", quality=90)
+        s.save(os.path.join(out_dir, name), "JPEG", quality=86, optimize=True)
         files["carousel"].append(f"{rel_dir}/{name}")
 
     credits = sorted({p["credit"] for p in photos})

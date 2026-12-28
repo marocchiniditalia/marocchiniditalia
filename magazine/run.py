@@ -83,9 +83,11 @@ def write_articles(archive):
         if not result:
             continue
         article = {**result,
-                   # foto vere del luogo (Wikimedia Commons); solo se non ce ne sono, foto d'archivio sul tema
+                   # foto vere del luogo (Wikimedia Commons); solo se non ce ne sono, foto d'archivio sul tema.
+                   # Per la cronaca MAI foto d'archivio generiche (persone, animali, scene a caso):
+                   # solo foto del luogo, altrimenti nessuna foto.
                    "foto": (search_place(result.get("luogo", ""), 4, result["foto_query"])
-                            or search_photos(result["foto_query"], 4)),
+                            or ([] if result.get("cronaca") else search_photos(result["foto_query"], 4))),
                    "slug": unique_slug(slugify(result["titolo"]), taken),
                    "source_name": item["source_name"],
                    "source_url": item["source_url"],
@@ -159,6 +161,16 @@ def demo_articles(taken):
     }]
 
 
+def _prune_social(articles):
+    """Tiene le grafiche social solo degli articoli più recenti, per non appesantire il repository."""
+    import shutil
+    keep = {a["slug"] for a in articles[: config.SOCIAL_KEEP]}
+    if os.path.isdir(config.SOCIAL_DIR):
+        for name in os.listdir(config.SOCIAL_DIR):
+            if name not in keep:
+                shutil.rmtree(os.path.join(config.SOCIAL_DIR, name), ignore_errors=True)
+
+
 def publish(new_articles, archive, demo=False):
     """Mette online i nuovi articoli: grafiche social, copertina, archivio, sito, coda per i social."""
     to_post = []
@@ -166,9 +178,11 @@ def publish(new_articles, archive, demo=False):
         media = build_social(a)
         if media.get("cover"):
             a["cover"], a["cover_credit"] = media["cover"], media["cover_credit"]
-        to_post.append({"title": a["titolo"], **media})
+        to_post.append({"title": a["titolo"], "url": f"articoli/{a['slug']}.html", **media})
 
     articles = sorted(archive + new_articles, key=lambda a: a["published"], reverse=True)[: config.MAX_ARCHIVE]
+    if not demo:
+        _prune_social(articles)
     if not demo:
         _save(config.DATA_FILE, articles)
     build_site(articles)

@@ -75,18 +75,6 @@
 </section>
 {% endfor %}
 
-<section class="block explore" aria-labelledby="explore-title">
-  <header class="block-head"><h2 id="explore-title">Esplora le sezioni</h2></header>
-  <div class="explore-grid">
-    {% for cat in categories %}
-    <a class="explore-tile" href="{{ root }}/categoria/{{ cat|catslug }}.html" style="--cat: {{ cat_colors[cat] }}; --i: {{ loop.index0 }}">
-      <span class="explore-name">{{ cat }}</span>
-      <span class="explore-desc">{{ menu_desc.get(cat, "") }}</span>
-      <span class="explore-count">{% if counts[cat] %}{{ counts[cat] }} {{ "articolo" if counts[cat] == 1 else "articoli" }}{% else %}Presto online{% endif %}</span>
-    </a>
-    {% endfor %}
-  </div>
-</section>
 {% endif %}
 {{ follow_us("home") }}
 {% endblock %}
