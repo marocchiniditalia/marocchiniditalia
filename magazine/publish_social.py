@@ -1,0 +1,165 @@
+"""Pubblica gli estratti su Instagram (carosello + storia) e TikTok (post foto).
+
+Va eseguito DOPO che il sito è online, perché Instagram e TikTok scaricano
+immagini e video dagli URL pubblici del sito.
+
+Ogni piattaforma è attiva solo se le sue credenziali sono impostate (vedi README).
+"""
+import json
+import os
+import sys
+import time
+
+import requests
+
+from . import config
+
+IG_USER_ID = os.getenv("IG_USER_ID", "")
+IG_ACCESS_TOKEN = os.getenv("IG_ACCESS_TOKEN", "")
+IG_HOST = (os.getenv("IG_GRAPH_HOST") or "graph.instagram.com")  # graph.facebook.com se usi Facebook Login
+IG_VERSION = (os.getenv("GRAPH_API_VERSION") or "v27.0")
+
+TIKTOK_CLIENT_KEY = os.getenv("TIKTOK_CLIENT_KEY", "")
+TIKTOK_CLIENT_SECRET = os.getenv("TIKTOK_CLIENT_SECRET", "")
+TIKTOK_REFRESH_TOKEN = os.getenv("TIKTOK_REFRESH_TOKEN", "")
+# Finché l'app TikTok non supera l'audit, si può pubblicare solo in privato (SELF_ONLY).
+TIKTOK_PRIVACY = (os.getenv("TIKTOK_PRIVACY") or "SELF_ONLY")
+
+
+# ---------------- Instagram ----------------
+
+def _ig(path, method="GET", **params):
+    url = f"https://{IG_HOST}/{IG_VERSION}/{path}"
+    params["access_token"] = IG_ACCESS_TOKEN
+    r = requests.request(method, url, params=params if method == "GET" else None,
+                         data=params if method == "POST" else None, timeout=60)
+    data = r.json()
+    if "error" in data:
+        raise RuntimeError(f"Instagram: {data['error'].get('message')}")
+    return data
+
+
+def _ig_publish(**container_params):
+    container = _ig(f"{IG_USER_ID}/media", "POST", **container_params)["id"]
+    for _ in range(20):  # i video richiedono qualche minuto di elaborazione
+        status = _ig(container, fields="status_code").get("status_code")
+        if status == "FINISHED":
+            break
+        if status in ("ERROR", "EXPIRED"):
+            raise RuntimeError(f"Instagram: container {status}")
+        time.sleep(15)
+    return _ig(f"{IG_USER_ID}/media_publish", "POST", creation_id=container)["id"]
+
+
+def post_instagram(item):
+    base = config.SITE_URL
+    # 1) Carosello nel feed (copertina + slide di testo + slide finale)
+    children = [_ig(f"{IG_USER_ID}/media", "POST", image_url=f"{base}/{s}", is_carousel_item="true")["id"]
+                for s in item["carousel"]]
+    for child in children:  # attende che ogni immagine sia pronta
+        for _ in range(10):
+            status = _ig(child, fields="status_code").get("status_code")
+            if status == "FINISHED":
+                break
+            if status in ("ERROR", "EXPIRED"):
+                raise RuntimeError(f"Instagram: immagine carosello {status}")
+            time.sleep(5)
+    post_id = _ig_publish(media_type="CAROUSEL", children=",".join(children), caption=item["caption"])
+    print(f"[instagram] carosello pubblicato: {post_id}")
+    # 2) Storia
+    story_id = _ig_publish(media_type="STORIES", image_url=f"{base}/{item['story']}")
+    print(f"[instagram] storia pubblicata: {story_id}")
+
+
+# ---------------- TikTok ----------------
+
+def _tiktok_access_token():
+    r = requests.post("https://open.tiktokapis.com/v2/oauth/token/", data={
+        "client_key": TIKTOK_CLIENT_KEY,
+        "client_secret": TIKTOK_CLIENT_SECRET,
+        "grant_type": "refresh_token",
+        "refresh_token": TIKTOK_REFRESH_TOKEN,
+    }, timeout=30)
+    data = r.json()
+    if "access_token" not in data:
+        raise RuntimeError(f"TikTok token: {data}")
+    return data["access_token"]
+
+
+def post_tiktok(item, token):
+    headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json; charset=UTF-8"}
+    base = config.SITE_URL
+    # Post in modalità foto: le slide del carosello, da sfogliare, con musica automatica
+    body = {
+        "media_type": "PHOTO",
+        "post_mode": "DIRECT_POST",
+        "post_info": {
+            "title": item["title"][:90],
+            "description": item["caption"][:4000],
+            "privacy_level": TIKTOK_PRIVACY,
+            "auto_add_music": True,
+            "brand_content_toggle": False,
+            "brand_organic_toggle": False,
+        },
+        "source_info": {
+            "source": "PULL_FROM_URL",
+            "photo_images": [f"{base}/{s}" for s in item["carousel"]],
+            "photo_cover_index": 0,
+        },
+    }
+    url = "https://open.tiktokapis.com/v2/post/publish/content/init/"
+    r = requests.post(url, headers=headers, json=body, timeout=60)
+    data = r.json()
+    if data.get("error", {}).get("code", "ok") != "ok":
+        raise RuntimeError(f"TikTok: {data['error']}")
+    print(f"[tiktok] inviato: {data.get('data', {}).get('publish_id')}")
+    time.sleep(11)  # limite: 6 richieste al minuto
+
+
+def main():
+    if not os.path.exists(config.NEW_STORIES_FILE):
+        print("Nessun estratto nuovo da pubblicare.")
+        return
+    with open(config.NEW_STORIES_FILE, encoding="utf-8") as f:
+        items = json.load(f)
+    if not items:
+        print("Nessun estratto nuovo da pubblicare.")
+        return
+
+    ig_on = bool(IG_USER_ID and IG_ACCESS_TOKEN)
+    tt_on = bool(TIKTOK_CLIENT_KEY and TIKTOK_CLIENT_SECRET and TIKTOK_REFRESH_TOKEN)
+    if not ig_on:
+        print("[instagram] credenziali assenti: salto")
+    if not tt_on:
+        print("[tiktok] credenziali assenti: salto")
+
+    tt_token = None
+    if tt_on:
+        try:
+            tt_token = _tiktok_access_token()
+        except Exception as e:
+            print(f"[tiktok] {e}")
+
+    failures = 0
+    for item in items:
+        print(f"--> {item['title']}")
+        if ig_on:
+            try:
+                post_instagram(item)
+            except Exception as e:
+                failures += 1
+                print(f"[instagram] errore: {e}")
+        if tt_token:
+            try:
+                post_tiktok(item, tt_token)
+            except Exception as e:
+                failures += 1
+                print(f"[tiktok] errore: {e}")
+
+    os.remove(config.NEW_STORIES_FILE)
+    if failures:
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

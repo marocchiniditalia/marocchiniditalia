@@ -1,0 +1,8 @@
+public/
+data/new_stories.json
+__pycache__/
+.venv/
+static/covers/esempio-*
+bozze/esempio-*
+esempio/
+.claude/

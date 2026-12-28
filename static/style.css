@@ -1,0 +1,101 @@
+/* Marocchini d'Italia — nero, oro, rosso e verde (dal template delle storie) */
+:root {
+  --bg: #0a0a0c;
+  --card: #0e0e10;
+  --line: #2a2620;
+  --gold: #e0ba73;
+  --gold-soft: #eece8c;
+  --text: #f2efe9;
+  --muted: #a8a39a;
+  --red: #c8282e;
+  --green: #009246;
+  --serif: Georgia, "Noto Serif", "Times New Roman", serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans); line-height: 1.55; }
+a { color: inherit; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+.masthead { border-bottom: 1px solid var(--line); background: radial-gradient(ellipse at top, #1b1510 0%, var(--bg) 70%); }
+.brand { text-align: center; padding-top: 28px; }
+.brand-link { display: inline-flex; align-items: center; gap: 14px; text-decoration: none; }
+.brand-logo { border-radius: 50%; border: 3px solid var(--gold); }
+.brand-name { font-family: var(--serif); font-size: clamp(1.9rem, 5vw, 3rem); font-weight: 700; color: var(--gold-soft); letter-spacing: -0.3px; }
+.tagline { margin: 8px 0 14px; color: var(--muted); font-size: .95rem; }
+.flagbar { display: flex; gap: 8px; justify-content: center; margin: 0 auto 16px; }
+.flagbar span { width: 64px; height: 4px; background: var(--red); border-radius: 2px; }
+.flagbar span + span { background: var(--green); }
+.cats { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; padding-bottom: 16px; }
+.cats a { text-decoration: none; font-size: .85rem; font-weight: 600; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+.cats a:hover { border-color: var(--gold); color: var(--gold-soft); }
+
+main { padding: 32px 20px 48px; }
+.section-title { font-family: var(--serif); font-size: 2.2rem; border-left: 5px solid var(--gold); padding-left: 14px; }
+.kicker { display: block; font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--gold); margin-bottom: 6px; }
+
+.cover { display: flex; align-items: center; justify-content: center; aspect-ratio: 16/9; border-radius: 14px; margin-bottom: 14px;
+  background: radial-gradient(ellipse at center, #1d1812, var(--card)) center / cover no-repeat; border: 1px solid var(--line); overflow: hidden; }
+.cover-logo { width: 28%; max-width: 140px; border-radius: 50%; border: 3px solid var(--gold); opacity: .9; }
+
+.lead { display: grid; grid-template-columns: 1.3fr 1fr; gap: 28px; align-items: center; padding-bottom: 32px; border-bottom: 1px solid var(--line); margin-bottom: 32px; }
+.lead h2 { font-family: var(--serif); font-size: clamp(1.6rem, 3vw, 2.3rem); line-height: 1.15; margin: 0 0 12px; }
+.lead h2 a, .card h3 a { text-decoration: none; }
+.lead h2 a:hover, .card h3 a:hover { color: var(--gold-soft); }
+.lead p { color: var(--muted); font-size: 1.05rem; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 28px; }
+.card h3 { font-family: var(--serif); font-size: 1.25rem; line-height: 1.25; margin: 0 0 8px; }
+.card p { margin: 0; color: var(--muted); font-size: .95rem; }
+
+.article { max-width: 720px; margin: 0 auto; background: var(--card); border: 1px solid var(--gold); border-radius: 22px; padding: clamp(22px, 5vw, 48px); }
+.article h1 { font-family: var(--serif); font-size: clamp(2rem, 4.5vw, 2.7rem); line-height: 1.12; margin: 0 0 14px; }
+.standfirst { font-size: 1.2rem; color: var(--muted); margin: 0 0 24px; }
+.hero { margin: 0 0 24px; }
+.hero img { width: 100%; border-radius: 14px; display: block; }
+.hero figcaption { font-size: .78rem; color: var(--muted); margin-top: 6px; }
+.body p { font-family: var(--serif); font-size: 1.16rem; line-height: 1.75; margin: 0 0 1.1em; }
+.source { font-size: .9rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 14px; margin-top: 28px; }
+.source a { color: var(--gold-soft); }
+.tags span { display: inline-block; font-size: .8rem; border: 1px solid var(--line); color: var(--muted); padding: 3px 10px; border-radius: 999px; margin: 0 6px 6px 0; }
+.related { max-width: 1120px; margin: 48px auto 0; border-top: 1px solid var(--line); padding-top: 24px; }
+.related h2 { font-family: var(--serif); color: var(--gold-soft); }
+
+.footer { border-top: 1px solid var(--line); padding-top: 22px; padding-bottom: 40px; color: var(--muted); font-size: .85rem; text-align: center; }
+.footer .flagbar span { width: 40px; height: 3px; }
+.empty { color: var(--muted); }
+
+/* Home in stile testata: apertura + colonna "Ultime notizie" + sezioni per categoria */
+.top { display: grid; grid-template-columns: 2fr 1fr; gap: 32px; padding-bottom: 32px; border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+.top .lead { display: block; padding: 0; border: 0; margin: 0; }
+.top .lead h2 { font-size: clamp(1.7rem, 3.2vw, 2.5rem); }
+.kicker a { text-decoration: none; }
+.kicker a:hover { color: var(--gold-soft); }
+.latest { border-left: 1px solid var(--line); padding-left: 24px; }
+.rail-title { font-family: var(--sans); font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; color: var(--gold); margin: 0 0 12px; }
+.latest ol { list-style: none; margin: 0; padding: 0; }
+.latest li { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.latest li a { font-family: var(--serif); font-size: 1.05rem; line-height: 1.3; text-decoration: none; display: block; }
+.latest li a:hover { color: var(--gold-soft); }
+.latest .time { display: block; font-size: .72rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 3px; }
+
+.section { padding: 28px 0 8px; border-bottom: 1px solid var(--line); }
+.section-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 18px; }
+.section-head h2 { margin: 0; font-family: var(--serif); font-size: 1.6rem; padding-left: 12px; border-left: 4px solid var(--gold); }
+.section-head h2 a { text-decoration: none; }
+.more { font-size: .85rem; color: var(--gold); text-decoration: none; }
+.more:hover { color: var(--gold-soft); }
+.row { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 24px; }
+.row .card h3 { font-size: 1.08rem; }
+.row .card:first-child h3 { font-size: 1.4rem; }
+
+.crumbs { font-size: .8rem; color: var(--muted); margin-bottom: 14px; }
+.crumbs a { text-decoration: none; color: var(--muted); }
+.crumbs a:hover { color: var(--gold-soft); }
+
+@media (max-width: 900px) {
+  .top { grid-template-columns: 1fr; }
+  .latest { border-left: 0; padding-left: 0; }
+  .row { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 760px) { .lead { grid-template-columns: 1fr; } .row { grid-template-columns: 1fr; } }

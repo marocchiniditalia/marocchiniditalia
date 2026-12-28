@@ -1,0 +1,184 @@
+"""Claude come redazione: sceglie le notizie, (se serve) le verifica sul web e scrive l'articolo."""
+import json
+import re
+import unicodedata
+
+import anthropic
+
+from . import config
+
+client = anthropic.Anthropic()
+
+LETTORE = """Il lettore tipo è una persona marocchina o di origine marocchina che vive in Italia
+(prima o seconda generazione), oppure un italiano legato al Marocco. Gli interessa:
+- cosa succede in Marocco (politica, economia, società, sport, cultura);
+- cosa succede in Italia che tocca la comunità: permessi di soggiorno, cittadinanza, decreti flussi,
+  lavoro, scuola, casa, discriminazione, cronaca che coinvolge marocchini, storie di successo;
+- i rapporti Italia-Marocco e Europa-Marocco: voli e traghetti (Operazione Marhaba), rimesse, consolati,
+  accordi, Mondiali 2030."""
+
+ETICA = """Regole etiche (obbligatorie, soprattutto per la cronaca):
+- Presunzione di innocenza: chi non è condannato in via definitiva è "indagato", "fermato", "accusato", "presunto autore".
+- La nazionalità si indica solo se è un fatto riportato dalle fonti e rilevante; mai generalizzare sulla comunità.
+- Rispetto per le vittime e le famiglie: niente dettagli macabri, niente toni morbosi o sensazionalistici.
+- Non pubblicare nomi di minori. Non speculare sui moventi oltre quanto dicono inquirenti e fonti.
+- Se le fonti sono incerte o contraddittorie, dillo chiaramente."""
+
+SYSTEM = f"""Sei la redazione di "{config.SITE_NAME}", magazine in italiano.
+{LETTORE}
+
+Ricevi una notizia e scrivi un articolo ORIGINALE in italiano.
+
+Stile:
+- Non tradurre frase per frase: rielabora con parole tue e spiega il contesto (istituzioni, sigle, luoghi;
+  cifre in dirham con equivalente indicativo in euro).
+- Quando ha senso, spiega cosa cambia concretamente per i marocchini in Italia.
+- Al massimo una breve citazione tra virgolette, attribuita. Riporta solo fatti presenti nella fonte:
+  non inventare dati, nomi o dichiarazioni.
+- Tono giornalistico, chiaro, sobrio. Paragrafi brevi. Corpo di 250-450 parole.
+
+{ETICA}
+
+Testi per i social (storia e carosello Instagram, foto su TikTok): frasi brevi e chiare, senza emoji,
+senza hashtag nel testo, senza clickbait.
+
+"foto_query": 2-4 parole IN INGLESE per cercare una foto d'archivio generica e adatta al tema
+(es. "Casablanca port", "Italian passport documents", "Moroccan football fans"). Mai persone
+riconoscibili coinvolte nella notizia; per la cronaca scegli immagini neutre (es. "police tape night", "courthouse").
+
+"luogo": il nome del luogo principale della notizia ESATTAMENTE come il titolo della sua pagina Wikipedia
+(es. "Cappella Maggiore", "Casablanca", "Porta Palazzo"), oppure "" se la notizia non ha un luogo preciso.
+Serve a mostrare una foto vera del posto.
+
+Imposta "pubblicare" a false se la notizia non interessa al lettore descritto, oppure se tratta
+lo stesso fatto di uno dei titoli già pubblicati che ti vengono elencati (gli altri campi possono essere brevi)."""
+
+SCHEMA = {
+    "type": "object",
+    "properties": {
+        "pubblicare": {"type": "boolean"},
+        "titolo": {"type": "string", "description": "Titolo dell'articolo, max 90 caratteri"},
+        "sommario": {"type": "string", "description": "Occhiello di 1-2 frasi"},
+        "paragrafi": {"type": "array", "items": {"type": "string"}},
+        "categoria": {"type": "string", "enum": list(config.CATEGORIES.keys())},
+        "tag": {"type": "array", "items": {"type": "string"}},
+        "social_titolo": {"type": "string", "description": "Titolo per storia e copertina carosello, max 75 caratteri"},
+        "social_sommario": {"type": "string", "description": "Una frase sotto il titolo della storia, max 110 caratteri"},
+        "carosello_frasi": {
+            "type": "array", "items": {"type": "string"},
+            "description": "Esattamente 3 frasi che raccontano la notizia in ordine, una per slide, max 130 caratteri ciascuna",
+        },
+        "foto_query": {"type": "string"},
+        "luogo": {"type": "string"},
+        "social_didascalia": {"type": "string", "description": "Didascalia del post: 2-4 frasi"},
+        "hashtag": {"type": "array", "items": {"type": "string"}, "description": "4-6 hashtag senza #"},
+    },
+    "required": ["pubblicare", "titolo", "sommario", "paragrafi", "categoria", "tag", "social_titolo",
+                 "social_sommario", "carosello_frasi", "foto_query", "luogo", "social_didascalia", "hashtag"],
+    "additionalProperties": False,
+}
+
+SELECT_SYSTEM = f"""Sei il caporedattore di "{config.SITE_NAME}".
+{LETTORE}
+
+Ricevi un elenco numerato di notizie delle ultime ore (stampa marocchina e italiana).
+Ordinale dalla più alla meno importante per questo lettore, includendo solo quelle che meritano un articolo.
+Criteri, in ordine: impatto concreto sulla vita dei marocchini in Italia o in Marocco; novità (un fatto,
+non una dichiarazione di rito); quanto se ne parlerà nella comunità; varietà rispetto agli articoli già pubblicati.
+Escludi: notizie che non riguardano il Marocco o i marocchini, doppioni (anche tra fonti diverse) e doppioni
+di articoli già pubblicati, rassegne stampa, annunci minori.
+Restituisci al massimo 5 numeri."""
+
+SELECT_SCHEMA = {
+    "type": "object",
+    "properties": {"classifica": {"type": "array", "items": {"type": "integer"}}},
+    "required": ["classifica"],
+    "additionalProperties": False,
+}
+
+
+def slugify(text: str) -> str:
+    text = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode()
+    text = re.sub(r"[^a-zA-Z0-9]+", "-", text).strip("-").lower()
+    return text[:80] or "articolo"
+
+
+def _call(system, content, schema, effort):
+    response = client.beta.messages.create(
+        model=config.MODEL,
+        max_tokens=16000,
+        system=system,
+        betas=["server-side-fallback-2026-07-01"],
+        fallbacks="default",
+        output_config={"effort": effort, "format": {"type": "json_schema", "schema": schema}},
+        messages=[{"role": "user", "content": content}],
+    )
+    if response.stop_reason in ("refusal", "max_tokens"):
+        print(f"[ai] risposta interrotta: {response.stop_reason}")
+        return None
+    text = next((b.text for b in response.content if b.type == "text"), None)
+    return json.loads(text) if text else None
+
+
+def select_important(candidates: list, recent_titles: list) -> list:
+    """Restituisce i candidati ordinati per importanza (i migliori per primi)."""
+    candidates = candidates[:150]  # le più recenti: tiene basso il costo della scelta
+    lines = []
+    for i, c in enumerate(candidates):
+        anteprima = c["text"][:200].replace("\n", " ")
+        lines.append(f"{i}. [{c['source_name']}] {c['source_title']} — {anteprima}")
+    published = "\n".join(f"- {t}" for t in recent_titles[:20]) or "(nessuno)"
+    data = _call(SELECT_SYSTEM,
+                 f"Articoli già pubblicati di recente:\n{published}\n\nNotizie candidate:\n" + "\n".join(lines),
+                 SELECT_SCHEMA, "low")
+    if not data:
+        return []
+    order = [i for i in data["classifica"] if 0 <= i < len(candidates)]
+    return [candidates[i] for i in dict.fromkeys(order)]
+
+
+def research(item: dict) -> str:
+    """Per le fonti con solo il titolo: Claude cerca la notizia sul web e ne fa un riassunto dei fatti."""
+    messages = [{"role": "user", "content": (
+        f"Notizia da verificare: \"{item['source_title']}\" (fonte: {item['source_name']}, {item['published'][:10]}).\n"
+        f"Anteprima: {item['text'][:500]}\n\n"
+        "Cerca questa notizia su testate giornalistiche affidabili e scrivi un riassunto dei soli fatti accertati "
+        "(250-400 parole): cosa è successo, dove, quando, chi è coinvolto, cosa dicono inquirenti o autorità. "
+        "Indica alla fine le testate consultate. Se non trovi conferme, scrivi solo NON VERIFICATA.")}]
+    tools = [{"type": "web_search_20260209", "name": "web_search", "max_uses": 3}]
+    for _ in range(4):
+        response = client.beta.messages.create(
+            model=config.MODEL, max_tokens=16000, tools=tools, messages=messages,
+            betas=["server-side-fallback-2026-07-01"], fallbacks="default",
+            output_config={"effort": "medium"},
+        )
+        if response.stop_reason != "pause_turn":
+            break
+        messages.append({"role": "assistant", "content": response.content})
+    if response.stop_reason in ("refusal", "max_tokens"):
+        return ""
+    text = "".join(b.text for b in response.content if b.type == "text").strip()
+    return "" if "NON VERIFICATA" in text[:200] else text
+
+
+def rewrite(item: dict, recent_titles: list):
+    body = item["text"]
+    if item.get("kind") == "headline":
+        body = research(item)
+        if not body:
+            print(f"[ai] non verificata, salto: {item['source_title']}")
+            return None
+    published = "\n".join(f"- {t}" for t in recent_titles[:40]) or "(nessuno)"
+    data = _call(SYSTEM, (
+        f"Titoli già pubblicati di recente:\n{published}\n\n"
+        f"Fonte: {item['source_name']} (lingua: {item['source_lang']})\n"
+        f"Titolo originale: {item['source_title']}\n\n"
+        f"Testo / fatti della notizia:\n{body}"), SCHEMA, "medium")
+    if not data:
+        return None
+    if not data.pop("pubblicare", True):
+        print(f"[ai] scartata (non pertinente o doppione): {item['source_title']}")
+        return None
+    data["carosello_frasi"] = data["carosello_frasi"][:3]
+    data["hashtag"] = [h.lstrip("#").replace(" ", "") for h in data["hashtag"]][:6]
+    return data

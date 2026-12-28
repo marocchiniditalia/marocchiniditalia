@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block description %}{{ a.sommario }}{% endblock %}
+{% block og %}<meta property="og:title" content="{{ a.titolo }}">
+<meta property="og:description" content="{{ a.sommario }}">
+<meta property="og:image" content="{{ site_url }}/{{ (a|cover) or 'static/logo.png' }}">{% endblock %}
+{% block content %}
+<article class="article">
+  <nav class="crumbs"><a href="{{ root }}/index.html">Home</a> › <a href="{{ root }}/categoria/{{ a.categoria|catslug }}.html">{{ a.categoria }}</a></nav>
+  <span class="kicker">{{ a.categoria }} · {{ a.published|data_it }}</span>
+  <h1>{{ a.titolo }}</h1>
+  <p class="standfirst">{{ a.sommario }}</p>
+  {% set url = a|cover %}
+  {% if url %}
+  <figure class="hero"><img src="{{ root }}/{{ url }}" alt="">{% if a.cover_credit %}<figcaption>Foto: {{ a.cover_credit }}</figcaption>{% endif %}</figure>
+  {% endif %}
+  <div class="body">
+    {% for p in a.paragrafi %}<p>{{ p }}</p>{% endfor %}
+  </div>
+  <p class="source">Fonte: <a href="{{ a.source_url }}" rel="nofollow noopener" target="_blank">{{ a.source_name }} – {{ a.source_title }}</a></p>
+  {% if a.tag %}<p class="tags">{% for t in a.tag %}<span>{{ t }}</span>{% endfor %}</p>{% endif %}
+</article>
+{% if related %}
+<section class="related">
+  <h2>Altro in {{ a.categoria }}</h2>
+  <div class="grid">
+  {% for r in related %}
+    <article class="card">
+      <span class="kicker">{{ r.published|data_it }}</span>
+      <h3><a href="{{ root }}/articoli/{{ r.slug }}.html">{{ r.titolo }}</a></h3>
+    </article>
+  {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

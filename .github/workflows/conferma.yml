@@ -1,0 +1,75 @@
+name: Conferma bozza
+
+# Si attiva quando rispondi "pubblica" o "scarta" a una richiesta di conferma (issue con etichetta "bozza").
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: write
+  issues: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: magazine
+  cancel-in-progress: false
+
+jobs:
+  conferma:
+    # solo il proprietario del repository può confermare
+    if: >-
+      contains(github.event.issue.labels.*.name, 'bozza') &&
+      github.event.comment.user.login == github.repository_owner &&
+      (startsWith(github.event.comment.body, 'pubblica') || startsWith(github.event.comment.body, 'Pubblica') ||
+       startsWith(github.event.comment.body, 'scarta') || startsWith(github.event.comment.body, 'Scarta'))
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    env:
+      SITE_URL: ${{ vars.SITE_URL }}
+      SITE_NAME: ${{ vars.SITE_NAME }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      ISSUE_NUMBER: ${{ github.event.issue.number }}
+      ISSUE_BODY: ${{ github.event.issue.body }}
+      COMMENT_BODY: ${{ github.event.comment.body }}
+      IG_USER_ID: ${{ secrets.IG_USER_ID }}
+      IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+      IG_GRAPH_HOST: ${{ vars.IG_GRAPH_HOST }}
+      TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
+      TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
+      TIKTOK_REFRESH_TOKEN: ${{ secrets.TIKTOK_REFRESH_TOKEN }}
+      TIKTOK_PRIVACY: ${{ vars.TIKTOK_PRIVACY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Installa dipendenze
+        run: |
+          pip install -r requirements.txt
+          sudo apt-get install -y -qq fonts-noto-core fonts-dejavu-core > /dev/null
+
+      - name: Applica la decisione
+        run: python -m magazine.review decide
+
+      - name: Salva
+        run: |
+          git config user.name "magazine-bot"
+          git config user.email "magazine-bot@users.noreply.github.com"
+          git add -A data/ static/covers/ bozze/
+          git diff --cached --quiet || git commit -m "Bozza #${ISSUE_NUMBER} gestita"
+          git push
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+      - name: Pubblica il sito
+        uses: actions/deploy-pages@v4
+
+      - name: Pubblica su Instagram e TikTok
+        run: |
+          sleep 60
+          python -m magazine.publish_social

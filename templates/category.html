@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% from "_macros.html" import card %}
+{% block content %}
+<h1 class="section-title">{{ title }}</h1>
+{% if not articles %}
+<p class="empty">Ancora nessun articolo in questa sezione.</p>
+{% else %}
+<div class="grid">
+  {% for a in articles %}{{ card(a, root) }}{% endfor %}
+</div>
+{% endif %}
+{% endblock %}

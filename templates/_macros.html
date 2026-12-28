@@ -1,0 +1,15 @@
+{% macro cover(a, root, cls="") %}
+{% set url = a|cover %}
+<a href="{{ root }}/articoli/{{ a.slug }}.html" class="cover {{ cls }}"{% if url %} style="background-image:url('{{ root }}/{{ url }}')"{% endif %} aria-hidden="true" tabindex="-1">
+  {% if not url %}<img src="{{ root }}/static/logo.png" alt="" class="cover-logo">{% endif %}
+</a>
+{% endmacro %}
+
+{% macro card(a, root, show_summary=True) %}
+<article class="card">
+  {{ cover(a, root) }}
+  <span class="kicker"><a href="{{ root }}/categoria/{{ a.categoria|catslug }}.html">{{ a.categoria }}</a> · {{ a.published|data_it }}</span>
+  <h3><a href="{{ root }}/articoli/{{ a.slug }}.html">{{ a.titolo }}</a></h3>
+  {% if show_summary %}<p>{{ a.sommario }}</p>{% endif %}
+</article>
+{% endmacro %}

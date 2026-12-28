@@ -1,0 +1,210 @@
+"""Pipeline del magazine.
+
+Uso:
+    python -m magazine.run --collect   # raccoglie le notizie nuove (gratis, senza AI)
+    python -m magazine.run             # sceglie le più importanti, scrive gli articoli, genera sito ed estratti
+    python -m magazine.run --demo      # senza AI: articolo di esempio, per provare grafica e sito
+"""
+import json
+import os
+import sys
+from datetime import datetime, timedelta, timezone
+
+from . import config
+from .site import build_site
+from .social import build_social
+
+DATA_DIR = os.path.dirname(config.DATA_FILE)
+CANDIDATES_FILE = os.path.join(DATA_DIR, "candidates.json")
+USED_FILE = os.path.join(DATA_DIR, "used.json")
+
+
+def _load(path, default):
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    return default
+
+
+def _save(path, data, indent=1):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=indent)
+
+
+def unique_slug(base, taken):
+    slug, n = base, 2
+    while slug in taken:
+        slug, n = f"{base}-{n}", n + 1
+    return slug
+
+
+def collect(archive):
+    """Aggiunge ai candidati le notizie nuove dei feed. Tiene solo quelle delle ultime ore."""
+    from .feeds import fetch_new
+    candidates = _load(CANDIDATES_FILE, [])
+    used = _load(USED_FILE, [])  # link già scelti o scartati
+    known = {a["source_url"] for a in archive} | set(used) | {c["source_url"] for c in candidates}
+    candidates += fetch_new(known)
+    limit = (datetime.now(timezone.utc) - timedelta(hours=config.CANDIDATE_MAX_AGE_HOURS)).isoformat()
+    candidates = [c for c in candidates if c["published"] >= limit]
+    candidates.sort(key=lambda c: c["published"], reverse=True)
+    _save(CANDIDATES_FILE, candidates)
+    print(f"[raccolta] {len(candidates)} notizie candidate in attesa")
+    return candidates
+
+
+def write_articles(archive):
+    from .photos import search_photos, search_place
+    from .rewrite import rewrite, select_important, slugify
+    candidates = collect(archive)
+    if not candidates:
+        return []
+    used = _load(USED_FILE, [])
+    drafts = _load(config.DRAFTS_FILE, [])
+    recent_titles = [a["titolo"] for a in drafts + archive[:40]]
+    taken = {a["slug"] for a in archive + drafts}
+
+    ranked = select_important(candidates, recent_titles)
+    print("[scelta] in ordine di importanza:")
+    for c in ranked:
+        print(f"   - {c['source_title']}")
+
+    new_articles = []
+    for item in ranked:
+        if len(new_articles) >= config.ARTICLES_PER_RUN:
+            break
+        used.append(item["source_url"])
+        try:
+            result = rewrite(item, recent_titles)
+        except Exception as e:
+            print(f"[ai] errore su {item['source_url']}: {e}")
+            continue
+        if not result:
+            continue
+        article = {**result,
+                   # prima una foto vera del luogo (Wikipedia/Commons), poi foto d'archivio sul tema
+                   "foto": (search_place(result.get("luogo", "")) + search_photos(result["foto_query"], 4))[:4],
+                   "slug": unique_slug(slugify(result["titolo"]), taken),
+                   "source_name": item["source_name"],
+                   "source_url": item["source_url"],
+                   "source_title": item["source_title"],
+                   "published": item["published"],
+                   "created": datetime.now(timezone.utc).isoformat()}
+        taken.add(article["slug"])
+        recent_titles.insert(0, article["titolo"])
+        new_articles.append(article)
+        print(f"[ai] ✓ {article['titolo']}")
+
+    used_set = set(used)
+    _save(CANDIDATES_FILE, [c for c in candidates if c["source_url"] not in used_set])
+    _save(USED_FILE, used[-3000:], indent=0)
+    return new_articles
+
+
+DEMO_TITLES = [
+    ("Marocco", "[ESEMPIO] Rabat presenta il piano per i treni veloci verso il sud"),
+    ("Italia", "[ESEMPIO] Decreto flussi, cosa cambia per le domande del 2027"),
+    ("Documenti e diritti", "[ESEMPIO] Cittadinanza: i tempi medi di attesa nelle prefetture"),
+    ("Comunità", "[ESEMPIO] A Torino una festa di quartiere per Yennayer"),
+    ("Economia", "[ESEMPIO] Rimesse verso il Marocco, nuovo record annuale"),
+    ("Sport", "[ESEMPIO] Leoni dell'Atlante, le convocazioni per le amichevoli"),
+    ("Cultura", "[ESEMPIO] Un festival del cinema marocchino arriva a Milano"),
+    ("Marocco", "[ESEMPIO] Marhaba 2027: le date dei traghetti dall'Italia"),
+    ("Italia", "[ESEMPIO] Permessi di soggiorno, prenotazioni online in più questure"),
+    ("Economia", "[ESEMPIO] Dirham ed euro: il cambio a fine anno"),
+]
+
+
+def demo_articles(taken):
+    """Articoli FITTIZI, solo per vedere la grafica. Città e fatti inventati."""
+    now = datetime.now(timezone.utc)
+    extra = []
+    for i, (cat, title) in enumerate(DEMO_TITLES, 1):
+        extra.append({
+            "titolo": title, "sommario": "Articolo fittizio per la prova grafica del sito.",
+            "paragrafi": ["Articolo FITTIZIO."], "categoria": cat, "tag": ["esempio"],
+            "social_titolo": title, "social_sommario": "Esempio", "carosello_frasi": ["Esempio."] * 3,
+            "foto_query": "", "social_didascalia": "Esempio", "hashtag": ["Esempio"],
+            "source_name": "Esempio", "source_url": f"https://example.com/{i}", "source_title": "Demo",
+            "published": (now - timedelta(hours=3 * i)).isoformat(),
+            "slug": unique_slug(f"esempio-{i}", taken), "foto": [],
+        })
+    now = now.isoformat()
+    return extra + [{
+        "titolo": "[ESEMPIO] Due ragazze uccise a Città di Prova, fermato un 34enne",
+        "sommario": "NOTIZIA FITTIZIA DI TEST. Il fermato è accusato di duplice omicidio; "
+                    "la comunità marocchina locale esprime cordoglio alle famiglie.",
+        "paragrafi": ["Questo è un articolo FITTIZIO, creato solo per mostrare la grafica del magazine. "
+                      "Luoghi, persone e fatti sono inventati.",
+                      "Nella versione reale il testo viene scritto da Claude partendo dalle fonti, "
+                      "con le regole etiche della redazione: presunzione di innocenza, rispetto per le vittime, "
+                      "nessuna generalizzazione sulla comunità."],
+        "categoria": "Cronaca", "tag": ["cronaca", "esempio"],
+        "social_titolo": "[ESEMPIO] Due ragazze uccise a Città di Prova: fermato un 34enne",
+        "social_sommario": "Notizia fittizia di test. L'uomo è accusato di duplice omicidio.",
+        "carosello_frasi": [
+            "Notizia fittizia: due ragazze di 19 e 21 anni sono state trovate senza vita a Città di Prova.",
+            "Un uomo di 34 anni, di origine marocchina, è stato fermato: è accusato di duplice omicidio.",
+            "La comunità marocchina della città ha espresso cordoglio e vicinanza alle famiglie delle vittime.",
+        ],
+        "foto_query": "police tape night",
+        "social_didascalia": "ESEMPIO FITTIZIO per la prova grafica. Nella versione reale qui c'è la didascalia "
+                             "scritta da Claude sulla notizia.",
+        "hashtag": ["MarocchiniDItalia", "Cronaca", "Esempio"],
+        "source_name": "Esempio", "source_url": "https://example.com", "source_title": "Demo",
+        "published": now, "slug": unique_slug("esempio-cronaca", taken),
+        "foto": [{"path": "demo", "credit": "foto d'esempio"}],
+    }]
+
+
+def publish(new_articles, archive, demo=False):
+    """Mette online i nuovi articoli: grafiche social, copertina, archivio, sito, coda per i social."""
+    to_post = []
+    for a in new_articles:
+        media = build_social(a)
+        if media.get("cover"):
+            a["cover"], a["cover_credit"] = media["cover"], media["cover_credit"]
+        to_post.append({"title": a["titolo"], **media})
+
+    articles = sorted(archive + new_articles, key=lambda a: a["published"], reverse=True)[: config.MAX_ARCHIVE]
+    if not demo:
+        _save(config.DATA_FILE, articles)
+    build_site(articles)
+    _save(config.NEW_STORIES_FILE, [] if demo else to_post)
+    return articles, to_post
+
+
+def hold_drafts(new_drafts, demo=False):
+    """Le notizie da confermare (es. cronaca): anteprime in bozze/ e richiesta di conferma su GitHub."""
+    drafts = _load(config.DRAFTS_FILE, [])
+    for a in new_drafts:
+        build_social(a, out_root=config.DRAFTS_DIR, save_cover=False)
+        drafts.append(a)
+        print(f"[bozza] in attesa di conferma: {a['titolo']}")
+    if not demo:
+        _save(config.DRAFTS_FILE, drafts)
+        # si sommano a quelle ancora senza richiesta di conferma (la richiesta si apre su GitHub)
+        pending = _load(config.NEW_DRAFTS_FILE, [])
+        _save(config.NEW_DRAFTS_FILE, pending + [a["slug"] for a in new_drafts])
+
+
+def main():
+    archive = _load(config.DATA_FILE, [])
+
+    if "--collect" in sys.argv:
+        collect(archive)
+        return
+
+    demo = "--demo" in sys.argv
+    new_articles = demo_articles({a["slug"] for a in archive}) if demo else write_articles(archive)
+
+    to_review = [a for a in new_articles if a["categoria"] in config.REVIEW_CATEGORIES]
+    to_publish = [a for a in new_articles if a["categoria"] not in config.REVIEW_CATEGORIES]
+    hold_drafts(to_review, demo)
+    _, to_post = publish(to_publish, archive, demo)
+    print(f"Fatto: {len(to_publish)} articoli pubblicati, {len(to_review)} bozze da confermare.")
+
+
+if __name__ == "__main__":
+    main()

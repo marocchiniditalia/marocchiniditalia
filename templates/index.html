@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "_macros.html" import cover, card %}
+{% block content %}
+{% if not articles %}
+<p class="empty">Le prime notizie arrivano a breve.</p>
+{% else %}
+{% set lead = articles[0] %}
+<section class="top">
+  <article class="lead">
+    {{ cover(lead, root, "cover-lg") }}
+    <span class="kicker"><a href="{{ root }}/categoria/{{ lead.categoria|catslug }}.html">{{ lead.categoria }}</a> · {{ lead.published|data_it }}</span>
+    <h2><a href="{{ root }}/articoli/{{ lead.slug }}.html">{{ lead.titolo }}</a></h2>
+    <p>{{ lead.sommario }}</p>
+  </article>
+  <aside class="latest">
+    <h2 class="rail-title">Ultime notizie</h2>
+    <ol>
+    {% for a in articles[1:8] %}
+      <li>
+        <span class="time">{{ a.published|data_it }} · {{ a.categoria }}</span>
+        <a href="{{ root }}/articoli/{{ a.slug }}.html">{{ a.titolo }}</a>
+      </li>
+    {% else %}
+      <li class="empty">Altre notizie in arrivo.</li>
+    {% endfor %}
+    </ol>
+  </aside>
+</section>
+
+{% for cat, items in sections %}
+<section class="section">
+  <header class="section-head">
+    <h2><a href="{{ root }}/categoria/{{ cat|catslug }}.html">{{ cat }}</a></h2>
+    <a class="more" href="{{ root }}/categoria/{{ cat|catslug }}.html">Tutte le notizie →</a>
+  </header>
+  <div class="row">
+    {% for a in items %}{{ card(a, root, loop.first) }}{% endfor %}
+  </div>
+</section>
+{% endfor %}
+{% endif %}
+{% endblock %}

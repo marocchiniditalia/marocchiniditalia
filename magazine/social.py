@@ -1,0 +1,256 @@
+"""Grafiche social nello stile Marocchini d'Italia.
+
+- Storia Instagram (1080x1920): disegnata sopra il template ufficiale (brand/template-storia.png).
+- Carosello (1080x1350, formato 4:5): copertina + 3 slide di testo + slide finale.
+Le foto arrivano da Pexels (vedi photos.py); senza foto il layout resta solo testo.
+"""
+import os
+
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont, ImageOps
+
+from . import config
+from .photos import load_images
+
+BRAND = os.path.join(config.ROOT, "brand")
+TEMPLATE = os.path.join(BRAND, "template-storia.png")
+LOGO = os.path.join(BRAND, "logo.png")
+
+# Colori presi dal template
+CARD = (14, 14, 16)
+GOLD = (224, 186, 115)
+GOLD_TEXT = (238, 206, 140)
+RED = (200, 40, 46)
+GREEN = (0, 146, 70)
+WHITE = (255, 255, 255)
+GREY = (196, 196, 200)
+
+SERIF_BOLD = ["/usr/share/fonts/truetype/noto/NotoSerif-Bold.ttf",
+              "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf",
+              "C:/Windows/Fonts/georgiab.ttf"]
+SANS_BOLD = ["/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf",
+             "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+             "C:/Windows/Fonts/segoeuib.ttf", "C:/Windows/Fonts/arialbd.ttf"]
+SANS = ["/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        "C:/Windows/Fonts/segoeui.ttf", "C:/Windows/Fonts/arial.ttf"]
+
+
+def font(cands, size):
+    for p in cands:
+        if os.path.exists(p):
+            return ImageFont.truetype(p, size)
+    return ImageFont.load_default(size)
+
+
+def wrap(d, text, f, width):
+    lines, line = [], ""
+    for w in text.split():
+        t = f"{line} {w}".strip()
+        if d.textlength(t, font=f) <= width or not line:
+            line = t
+        else:
+            lines.append(line)
+            line = w
+    if line:
+        lines.append(line)
+    return lines
+
+
+def fit(d, text, cands, width, max_lines, start, minimum):
+    """Sceglie la dimensione più grande che fa stare il testo in max_lines righe."""
+    size = start
+    while True:
+        f = font(cands, size)
+        lines = wrap(d, text, f, width)
+        if len(lines) <= max_lines or size <= minimum:
+            return f, lines[:max_lines], size
+        size -= 4
+
+
+def draw_lines(d, lines, f, x, y, fill, leading=1.18, size=None):
+    size = size or f.size
+    for line in lines:
+        d.text((x, y), line, font=f, fill=fill)
+        y += int(size * leading)
+    return y
+
+
+def rounded_photo(photo, w, h, radius):
+    img = ImageOps.fit(photo.convert("RGB"), (w, h), Image.LANCZOS, centering=(0.5, 0.4))
+    mask = Image.new("L", (w, h), 0)
+    ImageDraw.Draw(mask).rounded_rectangle([0, 0, w - 1, h - 1], radius=radius, fill=255)
+    return img, mask
+
+
+def occhiello(article):
+    return f"{article['categoria']}".upper()
+
+
+# ---------------------------------------------------------------- STORIA
+
+def make_story(article, photo):
+    img = Image.open(TEMPLATE).convert("RGB")
+    d = ImageDraw.Draw(img)
+    x, width = 130, 820            # area utile dentro il riquadro (x 70-1009, y 300-1559)
+    y = 430
+
+    d.text((x, y), occhiello(article), font=font(SANS_BOLD, 30), fill=GOLD_TEXT)
+    y += 62
+    f, lines, size = fit(d, article["social_titolo"], SERIF_BOLD, width, 5, 72, 50)
+    y = draw_lines(d, lines, f, x, y, WHITE, 1.16, size) + 18
+    fs = font(SANS, 36)
+    y = draw_lines(d, wrap(d, article["social_sommario"], fs, width)[:3], fs, x, y, GREY, 1.3) + 80
+
+    # foto (o riquadro vuoto) fino alle barrette rosso/verdi
+    bottom = 1455
+    if photo is not None and bottom - y > 260:
+        ph, mask = rounded_photo(photo, width, bottom - y, 24)
+        img.paste(ph, (x, y), mask)
+        pill_y = y - 38
+    else:
+        pill_y = min(y + 40, bottom - 120)
+
+    # bottone stile "vai alla notizia" (visivo: il link va in bio)
+    label = "LEGGI SU MAROCCHINIDITALIA.IT"
+    fb = font(SANS_BOLD, 30)
+    pw = int(d.textlength(label, font=fb)) + 70
+    d.rounded_rectangle([x, pill_y, x + pw, pill_y + 76], radius=38, fill=WHITE)
+    d.text((x + 35, pill_y + 38), label, font=fb, fill=CARD, anchor="lm")
+    return img
+
+
+# ---------------------------------------------------------------- CAROSELLO
+
+CW, CH = 1080, 1350
+CARD_BOX = (50, 120, 1030, 1240)   # riquadro del carosello
+
+
+def carousel_canvas():
+    """Sfondo sfocato del template + riquadro nero bordo oro + logo, come nella storia."""
+    tpl = Image.open(TEMPLATE).convert("RGB")
+    bg = ImageOps.fit(tpl, (CW, CH), Image.LANCZOS).filter(ImageFilter.GaussianBlur(30))
+    bg = ImageEnhance.Brightness(bg).enhance(0.8)
+    d = ImageDraw.Draw(bg)
+    x0, y0, x1, y1 = CARD_BOX
+    d.rounded_rectangle(CARD_BOX, radius=32, fill=CARD, outline=GOLD, width=3)
+    d.text((CW // 2, y1 + 55), "MAROCCHINI D'ITALIA", font=font(SANS_BOLD, 34), fill=GOLD_TEXT, anchor="mm")
+    return bg
+
+
+def paste_logo(img, cx, cy, size):
+    logo = Image.open(LOGO).convert("RGBA").resize((size, size), Image.LANCZOS)
+    ring = Image.new("RGBA", (size + 10, size + 10), (0, 0, 0, 0))
+    ImageDraw.Draw(ring).ellipse([0, 0, size + 9, size + 9], fill=GOLD + (255,))
+    img.paste(ring, (cx - (size + 10) // 2, cy - (size + 10) // 2), ring)
+    img.paste(logo, (cx - size // 2, cy - size // 2), logo)
+
+
+def bars(d, cy):
+    d.rectangle([CW // 2 - 110, cy, CW // 2 - 6, cy + 5], fill=RED)
+    d.rectangle([CW // 2 + 6, cy, CW // 2 + 110, cy + 5], fill=GREEN)
+
+
+def slide_cover(article, photo):
+    img = carousel_canvas()
+    d = ImageDraw.Draw(img)
+    x0, y0, x1, y1 = CARD_BOX
+    pad = 60
+    text_top = y0 + 110
+    if photo is not None:
+        ph, mask = rounded_photo(photo, x1 - x0 - 2 * 30, 560, 22)
+        img.paste(ph, (x0 + 30, y1 - 30 - 560), mask)
+        title_area_bottom = y1 - 30 - 560 - 30
+    else:
+        title_area_bottom = y1 - 120
+    d.text((x0 + pad, text_top), occhiello(article), font=font(SANS_BOLD, 30), fill=GOLD_TEXT)
+    max_lines = 4 if photo is not None else 7
+    f, lines, size = fit(d, article["social_titolo"], SERIF_BOLD, x1 - x0 - 2 * pad, max_lines, 76, 48)
+    draw_lines(d, lines, f, x0 + pad, text_top + 60, WHITE, 1.15, size)
+    paste_logo(img, CW // 2, y0, 150)
+    if photo is None:
+        bars(ImageDraw.Draw(img), y1 - 70)
+    return img
+
+
+def slide_text(article, sentence, photo, n, total):
+    img = carousel_canvas()
+    x0, y0, x1, y1 = CARD_BOX
+    if photo is not None:  # foto scurita dentro il riquadro
+        ph, mask = rounded_photo(photo, x1 - x0 - 6, y1 - y0 - 6, 30)
+        ph = ImageEnhance.Brightness(ph).enhance(0.45)
+        img.paste(ph, (x0 + 3, y0 + 3), mask)
+    d = ImageDraw.Draw(img)
+    # testo nel box bianco, come nell'esempio di riferimento
+    box_w = x1 - x0 - 140
+    f, lines, size = fit(d, sentence, SERIF_BOLD, box_w - 80, 6, 58, 40)
+    lh = int(size * 1.22)
+    box_h = len(lines) * lh + 70
+    bx0 = x0 + 70
+    by0 = (y0 + y1) // 2 - box_h // 2
+    d.rectangle([bx0, by0, bx0 + box_w, by0 + box_h], fill=WHITE)
+    d.rectangle([bx0, by0, bx0 + 10, by0 + box_h], fill=GOLD)
+    draw_lines(d, lines, f, bx0 + 45, by0 + 32, CARD, 1.22, size)
+    d.text((x1 - 40, y1 - 40), f"{n}/{total}", font=font(SANS_BOLD, 28), fill=GOLD_TEXT, anchor="rd")
+    paste_logo(img, CW // 2, y0, 110)
+    return img
+
+
+def slide_cta(article):
+    img = carousel_canvas()
+    d = ImageDraw.Draw(img)
+    x0, y0, x1, y1 = CARD_BOX
+    paste_logo(img, CW // 2, (y0 + y1) // 2 - 230, 260)
+    cy = (y0 + y1) // 2 + 0
+    fbig = font(SERIF_BOLD, 66)
+    d.text((CW // 2, cy), "Leggi l'articolo", font=fbig, fill=WHITE, anchor="mm")
+    d.text((CW // 2, cy + 82), "completo", font=fbig, fill=WHITE, anchor="mm")
+    d.text((CW // 2, cy + 190), "marocchiniditalia.it", font=font(SANS_BOLD, 40), fill=GOLD_TEXT, anchor="mm")
+    d.text((CW // 2, cy + 245), "link in bio", font=font(SANS, 32), fill=GREY, anchor="mm")
+    bars(d, y1 - 80)
+    return img
+
+
+# ---------------------------------------------------------------- PRINCIPALE
+
+def build_social(article: dict, out_root: str = None, save_cover: bool = True) -> dict:
+    """Crea storia e carosello. out_root: cartella base (default: il sito). Le bozze usano bozze/."""
+    rel_dir = f"social/{article['slug']}" if out_root is None else article["slug"]
+    out_dir = os.path.join(out_root or config.OUTPUT_DIR, rel_dir)
+    os.makedirs(out_dir, exist_ok=True)
+
+    photos = load_images(article.get("foto", []))
+    images = [p["image"] for p in photos]
+    get = lambda i: images[i] if i < len(images) else (images[0] if images else None)
+
+    files = {}
+    make_story(article, get(0)).save(os.path.join(out_dir, "storia.jpg"), "JPEG", quality=90)
+    files["story"] = f"{rel_dir}/storia.jpg"
+
+    frasi = article["carosello_frasi"][:3]
+    slides = [slide_cover(article, get(0))]
+    slides += [slide_text(article, s, get(i + 1), i + 2, len(frasi) + 2) for i, s in enumerate(frasi)]
+    slides.append(slide_cta(article))
+    files["carousel"] = []
+    for i, s in enumerate(slides, 1):
+        name = f"carosello-{i}.jpg"
+        s.save(os.path.join(out_dir, name), "JPEG", quality=90)
+        files["carousel"].append(f"{rel_dir}/{name}")
+
+    credits = sorted({p["credit"] for p in photos})
+    caption = article["social_didascalia"]
+    caption += "\n\nArticolo completo: link in bio · marocchiniditalia.it"
+    if credits:
+        caption += "\nFoto: " + ", ".join(credits)
+    caption += "\n\n" + " ".join(f"#{h}" for h in article["hashtag"])
+    with open(os.path.join(out_dir, "didascalia.txt"), "w", encoding="utf-8") as f:
+        f.write(caption)
+    files["caption"] = caption
+    # copertina dell'articolo per il sito: salvata in static/covers (resta nel repository)
+    if images and save_cover:
+        covers_dir = os.path.join(config.STATIC_DIR, "covers")
+        os.makedirs(covers_dir, exist_ok=True)
+        cover = ImageOps.fit(images[0].convert("RGB"), (1200, 675), Image.LANCZOS)
+        cover.save(os.path.join(covers_dir, f"{article['slug']}.jpg"), "JPEG", quality=82)
+        files["cover"] = f"static/covers/{article['slug']}.jpg"
+        files["cover_credit"] = photos[0]["credit"]
+    return files

@@ -1,0 +1,98 @@
+name: Aggiorna magazine
+
+on:
+  schedule:
+    - cron: "30 * * * *"   # ogni ora: raccoglie le notizie nuove (gratis, senza AI)
+    - cron: "0 11 * * *"   # 12:00 in Marocco: pubblica l'articolo più importante
+    - cron: "0 18 * * *"   # 19:00 in Marocco: pubblica l'articolo più importante
+  workflow_dispatch:        # avvio manuale dal tab Actions = pubblicazione
+
+permissions:
+  contents: write
+  issues: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: magazine
+  cancel-in-progress: false
+
+jobs:
+  raccogli:
+    if: github.event.schedule == '30 * * * *'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Raccogli notizie
+        run: python -m magazine.run --collect
+      - name: Salva
+        run: |
+          git config user.name "magazine-bot"
+          git config user.email "magazine-bot@users.noreply.github.com"
+          git add data/
+          git diff --cached --quiet || git commit -m "Raccolta notizie $(date -u +'%Y-%m-%d %H:%M')"
+          git push
+
+  pubblica:
+    if: github.event.schedule != '30 * * * *'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      SITE_URL: ${{ vars.SITE_URL }}
+      SITE_NAME: ${{ vars.SITE_NAME }}
+      ARTICLES_PER_RUN: ${{ vars.ARTICLES_PER_RUN }}
+      PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+      IG_USER_ID: ${{ secrets.IG_USER_ID }}
+      IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+      IG_GRAPH_HOST: ${{ vars.IG_GRAPH_HOST }}
+      TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
+      TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
+      TIKTOK_REFRESH_TOKEN: ${{ secrets.TIKTOK_REFRESH_TOKEN }}
+      TIKTOK_PRIVACY: ${{ vars.TIKTOK_PRIVACY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Installa dipendenze
+        run: |
+          pip install -r requirements.txt
+          sudo apt-get install -y -qq fonts-noto-core fonts-dejavu-core > /dev/null
+
+      - name: Scegli le notizie più importanti, scrivi articoli, genera sito ed estratti
+        run: python -m magazine.run
+
+      - name: Salva l'archivio
+        run: |
+          git config user.name "magazine-bot"
+          git config user.email "magazine-bot@users.noreply.github.com"
+          git add data/ static/covers/ bozze/
+          git diff --cached --quiet || git commit -m "Nuovi articoli $(date -u +'%Y-%m-%d %H:%M')"
+          git push
+
+      - name: Chiedi conferma per le bozze (cronaca)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python -m magazine.review open
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+      - name: Pubblica il sito
+        id: deploy
+        uses: actions/deploy-pages@v4
+
+      - name: Pubblica estratti su Instagram e TikTok
+        run: |
+          sleep 60   # lascia il tempo al sito di essere online
+          python -m magazine.publish_social

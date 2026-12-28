@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% if title %}{{ title }} · {% endif %}{{ site_name }}</title>
+<meta name="description" content="{% block description %}{{ tagline }}{% endblock %}">
+<meta property="og:site_name" content="{{ site_name }}">
+{% block og %}<meta property="og:image" content="{{ site_url }}/static/logo.png">{% endblock %}
+<link rel="icon" href="{{ root }}/static/logo.png">
+<link rel="alternate" type="application/rss+xml" title="{{ site_name }}" href="{{ root }}/feed.xml">
+<link rel="stylesheet" href="{{ root }}/static/style.css">
+</head>
+<body>
+<header class="masthead">
+  <div class="wrap brand">
+    <a href="{{ root }}/index.html" class="brand-link">
+      <img src="{{ root }}/static/logo.png" alt="" class="brand-logo" width="72" height="72">
+      <span class="brand-name">{{ site_name }}</span>
+    </a>
+    <p class="tagline">{{ tagline }}</p>
+    <div class="flagbar"><span></span><span></span></div>
+  </div>
+  <nav class="wrap cats">
+    {% for cat in categories %}
+    <a href="{{ root }}/categoria/{{ cat|catslug }}.html">{{ cat }}</a>
+    {% endfor %}
+  </nav>
+</header>
+<main class="wrap">
+{% block content %}{% endblock %}
+</main>
+<footer class="wrap footer">
+  <div class="flagbar"><span></span><span></span></div>
+  <p><strong>{{ site_name }}</strong> · {{ tagline }}</p>
+  <p>Articoli originali scritti a partire da notizie della stampa marocchina e italiana; ogni articolo cita e collega la fonte. Foto: Pixabay e Openverse, con i crediti indicati.</p>
+  <p><a href="{{ root }}/feed.xml">Feed RSS</a> · © {{ year }}</p>
+</footer>
+</body>
+</html>
