@@ -22,8 +22,6 @@ Il sito è ospitato su GitHub Pages (GitHub, Inc.). Per motivi di sicurezza e fu
 ## Condivisione sui social
 I pulsanti "Condividi" sono semplici collegamenti: nessun servizio esterno viene caricato finché non li clicchi. Cliccandoli apri il sito del servizio scelto (WhatsApp, Facebook, X, Telegram), che tratta i dati secondo le proprie regole.
 
-## Newsletter
-Quando la newsletter sarà attiva, questa pagina verrà aggiornata con le informazioni sul servizio usato e sui dati raccolti (indirizzo email).
 
 ## I tuoi diritti
 Puoi chiedere informazioni sui tuoi dati scrivendo al titolare del trattamento.

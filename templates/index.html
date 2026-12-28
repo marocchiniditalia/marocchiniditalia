@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import picture, kicker, card, newsletter, follow_us %}
+{% from "_macros.html" import picture, kicker, card, follow_us %}
 {% block jsonld %}<script type="application/ld+json">{{ {"@context": "https://schema.org", "@type": "WebSite", "name": site_name, "url": site_url ~ "/",
  "potentialAction": {"@type": "SearchAction", "target": site_url ~ "/cerca.html?q={q}", "query-input": "required name=q"}}|tojson }}</script>{% endblock %}
 {% block content %}
@@ -54,17 +54,39 @@
 {% endif %}
 
 {% for cat, items in sections %}
-<section class="block" aria-labelledby="sec-{{ cat|catslug }}">
+{% set layout = "split" if loop.index is even else "row" %}
+<section class="block sec sec-{{ layout }}" style="--cat: {{ cat_colors[cat] }}" aria-labelledby="sec-{{ cat|catslug }}">
   <header class="block-head">
     <h2 id="sec-{{ cat|catslug }}"><a href="{{ root }}/categoria/{{ cat|catslug }}.html">{{ cat }}</a></h2>
     <a class="more" href="{{ root }}/categoria/{{ cat|catslug }}.html">{{ t.all_news }} →</a>
   </header>
+  {% if layout == "split" and items|length > 1 %}
+  <div class="split">
+    {{ card(items[0], root, "card-first", summary=True, sizes="(max-width: 760px) 100vw, 55vw") }}
+    <div class="split-list">
+      {% for a in items[1:] %}{{ card(a, root, "card-h", summary=False, sizes="(max-width: 900px) 40vw, 160px") }}{% endfor %}
+    </div>
+  </div>
+  {% else %}
   <div class="row row-{{ items|length }}">
     {% for a in items %}{{ card(a, root, "card-first" if loop.first else "", summary=loop.first) }}{% endfor %}
   </div>
+  {% endif %}
 </section>
 {% endfor %}
+
+<section class="block explore" aria-labelledby="explore-title">
+  <header class="block-head"><h2 id="explore-title">Esplora le sezioni</h2></header>
+  <div class="explore-grid">
+    {% for cat in categories %}
+    <a class="explore-tile" href="{{ root }}/categoria/{{ cat|catslug }}.html" style="--cat: {{ cat_colors[cat] }}; --i: {{ loop.index0 }}">
+      <span class="explore-name">{{ cat }}</span>
+      <span class="explore-desc">{{ menu_desc.get(cat, "") }}</span>
+      <span class="explore-count">{% if counts[cat] %}{{ counts[cat] }} {{ "articolo" if counts[cat] == 1 else "articoli" }}{% else %}Presto online{% endif %}</span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
 {% endif %}
 {{ follow_us("home") }}
-{{ newsletter(newsletter_url, t) }}
 {% endblock %}

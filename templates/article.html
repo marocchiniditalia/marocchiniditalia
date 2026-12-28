@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import card, icon, newsletter, follow_us %}
+{% from "_macros.html" import card, icon, follow_us %}
 {% set url = a|cover %}
 {% set when = a|pub_time %}
 {% block og %}<meta property="og:type" content="article">
@@ -70,5 +70,4 @@
   <div class="grid">{% for r in related %}{{ card(r, root, summary=False) }}{% endfor %}</div>
 </section>
 {% endif %}
-{{ newsletter(newsletter_url, t) }}
 {% endblock %}

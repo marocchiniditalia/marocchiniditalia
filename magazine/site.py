@@ -292,22 +292,26 @@ def build_site(articles: list):
             **common, **ctx, root=root, lang=lang, dir="rtl" if lang == "ar" else "ltr", t=t,
             page_path=path, canonical=f"{config.SITE_URL}/{'' if path == 'index.html' else path}"))
 
-    # --- Home: apertura + 3 notizie secondarie + ultime + sezioni + guide (ogni articolo una volta sola)
-    shown = set()
-    # L'apertura ruota tra le 4 notizie più recenti; poi 3 secondarie e le ultime
+    # --- Home, dall'alto in basso:
+    #  1. apertura a rotazione con le 4 notizie più recenti (+ 3 secondarie quando ce ne sono di più)
+    #  2. "Ultime notizie": elenco rapido delle più recenti, per chi scorre veloce
+    #  3. un blocco per ogni sezione con notizie (le più recenti di quella sezione, fino a 4),
+    #     alternando due impaginazioni; si preferiscono articoli non già mostrati sopra
+    #  4. "Esplora le sezioni": tutte le sezioni con il loro colore e il numero di articoli
     slides = articles[:4]
     lead = slides[0] if slides else None
     secondary = articles[4:7]
-    latest = articles[7:13]
-    for a in articles[:13]:
-        shown.add(a["slug"])
+    latest = articles[7:15] if len(articles) >= 12 else articles[:8]
+    above = {a["slug"] for a in slides + secondary}
     sections = []
     for cat in cats:
-        items = [a for a in articles if a["categoria"] == cat and a["slug"] not in shown][:4]
+        pool = [a for a in articles if a["categoria"] == cat]
+        items = ([a for a in pool if a["slug"] not in above] + [a for a in pool if a["slug"] in above])[:4]
         if items:
             sections.append((cat, items))
-            shown.update(a["slug"] for a in items)
+    counts = {cat: sum(1 for a in articles if a["categoria"] == cat) for cat in cats}
     render("index.html", "index.html", lead=lead, slides=slides, secondary=secondary, latest=latest, sections=sections,
+           counts=counts,
            title=None, description=config.SITE_TAGLINE)
 
     # --- Sezioni
@@ -331,7 +335,7 @@ def build_site(articles: list):
 
     # --- Pagine editoriali
     for p in pages:
-        render("doc.html", f"pagine/{p['slug']}.html", doc=p, is_guide=False,
+        render("doc.html", f"pagine/{p['slug']}.html", doc=p, is_guide=False, noindex=p["slug"] == "grazie",
                title=p.get("titolo", p["slug"]), description=p.get("sommario", ""))
 
     # --- Ricerca interna
@@ -344,7 +348,7 @@ def build_site(articles: list):
     render("search.html", "cerca.html", title="Cerca", description="Cerca tra gli articoli di " + config.SITE_NAME)
 
     # --- Versione araba: struttura pronta, mostra solo i contenuti tradotti
-    render("index_ar.html", "ar/index.html", lang="ar", items=ar_articles, title=None,
+    render("index_ar.html", "ar/index.html", lang="ar", items=ar_articles, title="مغاربة إيطاليا",
            description="مغاربة إيطاليا: الأخبار التي تهم المغاربة في إيطاليا")
     for a in ar_articles:
         tr = a["traduzioni"]["ar"]
@@ -366,7 +370,7 @@ def build_site(articles: list):
            f"<description>{escape(config.SITE_TAGLINE)}</description><language>it</language>"
            f"{rss_items}</channel></rss>")
     urls = ["", "guide/index.html", "cerca.html"] + [f"categoria/{catslug(c)}.html" for c in cats]
-    urls += [f"guide/{g['slug']}.html" for g in guides] + [f"pagine/{p['slug']}.html" for p in pages]
+    urls += [f"guide/{g['slug']}.html" for g in guides] + [f"pagine/{p['slug']}.html" for p in pages if p["slug"] != "grazie"]
     urls += [f"articoli/{a['slug']}.html" for a in articles]
     urls += ["ar/index.html"] + [f"ar/articoli/{a['slug']}.html" for a in ar_articles]
     _write(os.path.join(out, "sitemap.xml"),
