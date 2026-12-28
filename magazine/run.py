@@ -83,8 +83,9 @@ def write_articles(archive):
         if not result:
             continue
         article = {**result,
-                   # prima una foto vera del luogo (Wikipedia/Commons), poi foto d'archivio sul tema
-                   "foto": (search_place(result.get("luogo", "")) + search_photos(result["foto_query"], 4))[:4],
+                   # foto vere del luogo (Wikimedia Commons); solo se non ce ne sono, foto d'archivio sul tema
+                   "foto": (search_place(result.get("luogo", ""), 4, result["foto_query"])
+                            or search_photos(result["foto_query"], 4)),
                    "slug": unique_slug(slugify(result["titolo"]), taken),
                    "source_name": item["source_name"],
                    "source_url": item["source_url"],

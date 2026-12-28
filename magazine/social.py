@@ -2,7 +2,7 @@
 
 - Storia Instagram (1080x1920): disegnata sopra il template ufficiale (brand/template-storia.png).
 - Carosello (1080x1350, formato 4:5): copertina + 3 slide di testo + slide finale.
-Le foto arrivano da Pexels (vedi photos.py); senza foto il layout resta solo testo.
+Le foto arrivano da photos.py (luogo reale da Wikimedia, poi Pixabay/Openverse); senza foto il layout resta solo testo.
 """
 import os
 
@@ -173,24 +173,36 @@ def slide_cover(article, photo):
 
 
 def slide_text(article, sentence, photo, n, total):
+    """Stesso stile della storia: riquadro nero, testo bianco con barra oro, foto nitida sotto."""
     img = carousel_canvas()
     x0, y0, x1, y1 = CARD_BOX
-    if photo is not None:  # foto scurita dentro il riquadro
-        ph, mask = rounded_photo(photo, x1 - x0 - 6, y1 - y0 - 6, 30)
-        ph = ImageEnhance.Brightness(ph).enhance(0.45)
-        img.paste(ph, (x0 + 3, y0 + 3), mask)
     d = ImageDraw.Draw(img)
-    # testo nel box bianco, come nell'esempio di riferimento
-    box_w = x1 - x0 - 140
-    f, lines, size = fit(d, sentence, SERIF_BOLD, box_w - 80, 6, 58, 40)
-    lh = int(size * 1.22)
-    box_h = len(lines) * lh + 70
-    bx0 = x0 + 70
-    by0 = (y0 + y1) // 2 - box_h // 2
-    d.rectangle([bx0, by0, bx0 + box_w, by0 + box_h], fill=WHITE)
-    d.rectangle([bx0, by0, bx0 + 10, by0 + box_h], fill=GOLD)
-    draw_lines(d, lines, f, bx0 + 45, by0 + 32, CARD, 1.22, size)
-    d.text((x1 - 40, y1 - 40), f"{n}/{total}", font=font(SANS_BOLD, 28), fill=GOLD_TEXT, anchor="rd")
+    pad = 60
+    top = y0 + 110
+    d.text((x0 + pad, top), occhiello(article), font=font(SANS_BOLD, 30), fill=GOLD_TEXT)
+    d.text((x1 - pad, top), f"{n}/{total}", font=font(SANS_BOLD, 30), fill=GOLD_TEXT, anchor="ra")
+
+    photo_h = 470 if photo is not None else 0
+    text_bottom = (y1 - 30 - photo_h - 40) if photo is not None else (y1 - 110)
+    text_w = x1 - x0 - 2 * pad - 40
+    max_h = text_bottom - (top + 70)
+    size = 58
+    while True:  # la dimensione più grande che entra nello spazio
+        f = font(SERIF_BOLD, size)
+        lines = wrap(d, sentence, f, text_w)
+        if len(lines) * int(size * 1.25) <= max_h or size <= 36:
+            break
+        size -= 2
+    block_h = len(lines) * int(size * 1.25)
+    ty = top + 70 + max(0, (max_h - block_h) // 2)
+    d.rectangle([x0 + pad, ty + 6, x0 + pad + 8, ty + block_h - 10], fill=GOLD)
+    draw_lines(d, lines, f, x0 + pad + 40, ty, WHITE, 1.25, size)
+
+    if photo is not None:
+        ph, mask = rounded_photo(photo, x1 - x0 - 60, photo_h, 22)
+        img.paste(ph, (x0 + 30, y1 - 30 - photo_h), mask)
+    else:
+        bars(d, y1 - 70)
     paste_logo(img, CW // 2, y0, 110)
     return img
 

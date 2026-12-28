@@ -20,6 +20,32 @@ PIXABAY_KEY = os.getenv("PIXABAY_API_KEY", "")
 UA = {"User-Agent": "MarocchiniDItaliaBot/1.0 (magazine)"}
 
 
+def _wiki_ua():
+    # Wikimedia chiede ai bot di indicare un riferimento: usiamo l'indirizzo pubblico del sito
+    from . import config
+    return {"User-Agent": f"MarocchiniDItaliaBot/1.0 (+{config.SITE_URL}) python-requests"}
+
+
+def _wiki_get(url, params):
+    """Richiesta alle API Wikimedia nel rispetto dei loro limiti (attesa e nuovo tentativo se 429)."""
+    import time
+    params = {**params, "format": "json", "maxlag": 5}
+    for wait in (0, 5, 20):
+        time.sleep(wait)
+        try:
+            r = requests.get(url, headers=_wiki_ua(), timeout=30, params=params)
+        except requests.ConnectionError:
+            continue
+        if r.status_code == 429:
+            continue
+        r.raise_for_status()
+        data = r.json()
+        if data.get("error", {}).get("code") in ("maxlag", "cirrussearch-too-busy-error"):  # occupato
+            continue
+        return data
+    raise RuntimeError("Wikimedia non disponibile in questo momento")
+
+
 def _pixabay(query, n):
     r = requests.get("https://pixabay.com/api/", params={
         "key": PIXABAY_KEY, "q": query[:100], "image_type": "photo", "safesearch": "true",
@@ -50,36 +76,85 @@ def _openverse(query, n):
 FREE_LICENSES = ("cc0", "cc by", "cc-by", "public domain", "pd", "attribution")
 
 
-def search_place(place: str) -> list:
-    """Foto VERA di un luogo: l'immagine principale della sua pagina Wikipedia (da Wikimedia Commons).
-    Usa solo licenze libere che permettono l'uso commerciale; restituisce [] se non trova nulla di adatto."""
-    if not place:
-        return []
+COMMONS = "https://commons.wikimedia.org/w/api.php"
+# nel nome del file: niente bandiere, stemmi, mappe, loghi, schemi
+NOT_PHOTOS = re.compile(r"flag|bandiera|drapeau|coat.of.arms|stemma|blason|armoiries|emblem|seal|logo|"
+                        r"map|mappa|carte|karte|locator|location|plan|diagram|schema|\.svg|\.png", re.I)
+
+
+def _wiki_page_images(place):
+    """Nomi dei file principali della pagina Wikipedia del luogo (it, fr, en)."""
+    names = []
     for lang in ("it", "fr", "en"):
         try:
-            r = requests.get(f"https://{lang}.wikipedia.org/w/api.php", headers=UA, timeout=20, params={
-                "action": "query", "titles": place, "prop": "pageimages", "piprop": "name",
-                "redirects": 1, "format": "json"}).json()
-            page = next(iter(r["query"]["pages"].values()))
-            name = page.get("pageimage")
-            if not name:
-                continue
-            m = requests.get("https://commons.wikimedia.org/w/api.php", headers=UA, timeout=20, params={
-                "action": "query", "titles": "File:" + name, "prop": "imageinfo",
-                "iiprop": "url|extmetadata", "iiurlwidth": 1600, "format": "json"}).json()
-            info = next(iter(m["query"]["pages"].values())).get("imageinfo")
-            if not info:
-                continue  # immagine non su Commons (potrebbe non essere libera)
-            meta = info[0]["extmetadata"]
-            lic = meta.get("LicenseShortName", {}).get("value", "")
-            if not lic.lower().startswith(FREE_LICENSES) or "nc" in lic.lower() or "nd" in lic.lower():
-                continue
-            artist = re.sub(r"<[^>]+>", "", meta.get("Artist", {}).get("value", "")).strip() or "Wikimedia Commons"
-            url = (info[0].get("thumburl") or info[0]["url"]).split("?")[0]
-            return [{"url": url, "credit": f"{artist[:60]} ({lic}) via Wikimedia Commons"}]
+            # immagine principale + tutte le immagini usate nella pagina del luogo
+            r = _wiki_get(f"https://{lang}.wikipedia.org/w/api.php", {
+                "action": "query", "titles": place, "prop": "pageimages|images", "piprop": "name",
+                "imlimit": 60, "redirects": 1})
+            page = next(iter(r.get("query", {}).get("pages", {}).values()), {})
+            if page.get("pageimage"):
+                names.append("File:" + page["pageimage"])
+            for im in page.get("images", []):
+                names.append("File:" + im["title"].split(":", 1)[1])  # "Fichier:x.jpg" -> "File:x.jpg"
         except Exception as e:
-            print(f"[foto] luogo '{place}' ({lang}): {e}")
-    return []
+            print(f"[foto] wikipedia '{place}' ({lang}): {e}")
+    return names
+
+
+def _commons_search(text, limit=25):
+    try:
+        r = _wiki_get(COMMONS, {
+            "action": "query", "list": "search", "srsearch": f"{text} filetype:bitmap",
+            "srnamespace": 6, "srlimit": limit})
+        if "query" not in r:
+            print(f"[foto] commons '{text}': risposta inattesa {str(r)[:200]}")
+            return []
+        return [s["title"] for s in r["query"]["search"]]
+    except Exception as e:
+        print(f"[foto] commons '{text}': {e}")
+        return []
+
+
+def search_place(place: str, n: int = 4, topic: str = "") -> list:
+    """Foto VERE di un luogo da Wikimedia Commons: solo fotografie JPEG grandi, con licenza libera
+    che permette l'uso commerciale (niente bandiere, stemmi o mappe). [] se non trova nulla di adatto."""
+    if not place:
+        return []
+    titles = _wiki_page_images(place)
+    if topic:
+        titles += _commons_search(f"{place} {topic}", 10)
+    titles += _commons_search(place)
+    titles = [t for t in dict.fromkeys(titles) if not NOT_PHOTOS.search(t)][:45]
+    if not titles:
+        return []
+    try:
+        m = _wiki_get(COMMONS, {
+            "action": "query", "titles": "|".join(titles), "prop": "imageinfo",
+            "iiprop": "url|extmetadata|mime|size", "iiurlwidth": 1600})
+    except Exception as e:
+        print(f"[foto] commons info: {e}")
+        return []
+    by_title = {p.get("title"): p for p in m.get("query", {}).get("pages", {}).values()}
+    out = []
+    for t in titles:  # nell'ordine: prima l'immagine della pagina Wikipedia, poi i risultati
+        info = (by_title.get(t) or {}).get("imageinfo")
+        if not info:
+            continue
+        ii, meta = info[0], info[0].get("extmetadata", {})
+        if ii.get("mime") != "image/jpeg" or ii.get("width", 0) < 1200 or ii.get("height", 0) < 700:
+            continue
+        lic = meta.get("LicenseShortName", {}).get("value", "")
+        low = lic.lower()
+        if not low.startswith(FREE_LICENSES) or "nc" in low or "nd" in low:
+            continue
+        artist = re.sub(r"<[^>]+>", "", meta.get("Artist", {}).get("value", "")).strip()
+        if not artist or "[[" in artist or len(artist) > 60:  # nome mancante o scritto in modo illeggibile
+            artist = "Autore su Wikimedia Commons"
+        out.append({"url": (ii.get("thumburl") or ii["url"]).split("?")[0],
+                    "credit": f"{artist[:60]} ({lic}) via Wikimedia Commons"})
+        if len(out) >= n:
+            break
+    return out
 
 
 def search_photos(query: str, n: int = 4) -> list:
@@ -126,6 +201,8 @@ def load_images(photos: list) -> list:
             headers = dict(UA)
             if "github.com/user-attachments" in p["url"] and os.getenv("GITHUB_TOKEN"):
                 headers["Authorization"] = f"Bearer {os.getenv('GITHUB_TOKEN')}"  # foto allegata alla conferma
+            if "wikimedia.org" in p["url"]:
+                headers = _wiki_ua()
             r = requests.get(p["url"], headers=headers, timeout=60)
             r.raise_for_status()
             img = Image.open(io.BytesIO(r.content))
