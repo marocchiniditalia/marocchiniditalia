@@ -50,7 +50,6 @@ STRINGS = {
         "editorial": "La redazione", "legal": "Informazioni", "follow": "Seguici",
         "no_articles": "Ancora nessun articolo in questa sezione.", "first_soon": "Le prime notizie arrivano a breve.",
         "rights": "Tutti i diritti riservati", "lang_switch": "العربية", "lang_switch_code": "ar",
-        "review_note": "Articolo di cronaca verificato dalla redazione prima della pubblicazione.",
         "recommended": "Approfondimenti", "guide_warning": "Le norme cambiano spesso: prima di presentare una domanda verifica sempre sulle fonti ufficiali indicate in fondo alla guida.",
         "results": "risultati", "no_results": "Nessun articolo trovato.", "published": "Pubblicato il",
         "skip": "Vai al contenuto",
@@ -67,7 +66,7 @@ STRINGS = {
         "editorial": "هيئة التحرير", "legal": "معلومات", "follow": "تابعونا",
         "no_articles": "لا توجد مقالات بعد.", "first_soon": "النسخة العربية قيد الإعداد. ستُنشر هنا المقالات المترجمة.",
         "rights": "جميع الحقوق محفوظة", "lang_switch": "Italiano", "lang_switch_code": "it",
-        "review_note": "", "recommended": "ملفات", "guide_warning": "", "results": "نتائج",
+        "recommended": "ملفات", "guide_warning": "", "results": "نتائج",
         "no_results": "لا توجد نتائج.", "published": "نُشر في", "skip": "انتقل إلى المحتوى",
     },
 }
