@@ -14,7 +14,7 @@
     <span class="kicker">{{ category_info[a.categoria][1] }}</span>
     <h1>{{ tr.titolo }}</h1>
     {% if tr.sommario %}<p class="standfirst">{{ tr.sommario }}</p>{% endif %}
-    <p class="byline"><span class="author">{{ t.by }}</span><time datetime="{{ when }}">{{ when|data_ar }}</time></p>
+    <p class="byline"><span class="author"><img src="{{ root }}/static/logo.png" alt="" width="26" height="26">{{ t.by }}</span><time datetime="{{ when }}">{{ when|data_ar }}</time></p>
   </header>
   {% if url %}<figure class="hero"><img src="{{ root }}/{{ url }}" width="1200" height="675" alt="" decoding="async">
     {% if a.cover_credit %}<figcaption dir="ltr">{{ t.photo }}: {{ a.cover_credit }}</figcaption>{% endif %}</figure>{% endif %}

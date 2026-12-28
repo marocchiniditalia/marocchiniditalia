@@ -11,7 +11,7 @@
     {% if is_guide %}<a class="kicker" href="{{ root }}/guide/index.html">{{ guides_name }}</a>{% endif %}
     <h1>{{ doc.titolo }}</h1>
     {% if doc.sommario %}<p class="standfirst">{{ doc.sommario }}</p>{% endif %}
-    {% if doc.aggiornato %}<p class="byline"><span class="author">{{ t.by }}</span><span>{{ t.updated }}: <time datetime="{{ doc.aggiornato }}">{{ doc.aggiornato|data_it }}</time></span></p>{% endif %}
+    {% if doc.aggiornato %}<p class="byline"><span class="author"><img src="{{ root }}/static/logo.png" alt="" width="26" height="26">{{ t.by }}</span><span>{{ t.updated }}: <time datetime="{{ doc.aggiornato }}">{{ doc.aggiornato|data_it }}</time></span></p>{% endif %}
   </header>
   {% if is_guide %}<p class="note">{{ t.guide_warning }}</p>{% endif %}
   <div class="body">

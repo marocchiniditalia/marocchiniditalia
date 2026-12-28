@@ -25,7 +25,7 @@
     <h1>{{ a.titolo }}</h1>
     <p class="standfirst">{{ a.sommario }}</p>
     <p class="byline">
-      <span class="author">{{ t.by }}</span>
+      <span class="author"><img src="{{ root }}/static/logo.png" alt="" width="26" height="26">{{ t.by }}</span>
       <time datetime="{{ when }}">{{ when|data_ora_it }}</time>
       <span>{{ a|reading_time }} {{ t.read_time }}</span>
     </p>

@@ -41,7 +41,7 @@ STRINGS = {
     "it": {
         "home": "Home", "latest": "Ultime notizie", "ticker": "Ultime", "prev": "Notizia precedente", "next": "Notizia successiva", "all_news": "Tutte le notizie", "search": "Cerca",
         "search_ph": "Cerca tra gli articoli…", "menu": "Menu", "sections": "Sezioni",
-        "read_time": "min di lettura", "by": "Redazione Marocchini d'Italia", "photo": "Foto",
+        "read_time": "min di lettura", "by": "Marocchini d'Italia", "photo": "Foto",
         "source": "Fonte", "sources": "Fonti e riferimenti", "share": "Condividi", "copy": "Copia link",
         "copied": "Link copiato", "related": "Leggi anche", "updated": "Ultimo aggiornamento",
         "guides_cta": "Le guide della redazione", "all_guides": "Tutte le guide",
@@ -58,7 +58,7 @@ STRINGS = {
     "ar": {
         "home": "الرئيسية", "latest": "آخر الأخبار", "ticker": "آخر الأخبار", "prev": "السابق", "next": "التالي", "all_news": "كل الأخبار", "search": "بحث",
         "search_ph": "ابحث في المقالات…", "menu": "القائمة", "sections": "الأقسام",
-        "read_time": "دقائق للقراءة", "by": "هيئة تحرير مغاربة إيطاليا", "photo": "صورة",
+        "read_time": "دقائق للقراءة", "by": "مغاربة إيطاليا", "photo": "صورة",
         "source": "المصدر", "sources": "المصادر والمراجع", "share": "شارك", "copy": "نسخ الرابط",
         "copied": "تم نسخ الرابط", "related": "اقرأ أيضا", "updated": "آخر تحديث",
         "guides_cta": "أدلة التحرير", "all_guides": "كل الأدلة",
