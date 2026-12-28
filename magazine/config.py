@@ -16,6 +16,10 @@ FEEDS = [
     {"name": "Google News Italia",
      "url": "https://news.google.com/rss/search?q=marocchini+OR+marocchino+OR+marocchina+OR+Marocco+when:1d&hl=it&gl=IT&ceid=IT:it",
      "lang": "it", "kind": "headline"},
+    # Personaggi di origine marocchina (sport, musica, spettacolo): notizie in italiano delle ultime 24 ore.
+    {"name": "Google News Personaggi",
+     "url": "https://news.google.com/rss/search?q=Hakimi+OR+%22rapper+Baby+Gang%22+OR+%22Zaccaria+Mouhib%22+OR+%22El+Grande+Toto%22+OR+Ghali+OR+Brahim+Diaz+OR+Mazraoui+OR+Ziyech+OR+%22origini+marocchine%22+when:1d&hl=it&gl=IT&ceid=IT:it",
+     "lang": "it", "kind": "headline"},
 ]
 
 # Quanti articoli scrivere a ogni pubblicazione. Con 2 pubblicazioni al giorno
@@ -36,6 +40,7 @@ CATEGORIES = {
     "Economia e lavoro": "#D9A441",
     "Sport": "#4FB286",
     "Cultura": "#C98BD9",
+    "Personaggi": "#E8735A",
 }
 # Descrizione di ogni sezione e nome in arabo (per la versione araba del sito).
 CATEGORY_INFO = {
@@ -47,6 +52,8 @@ CATEGORY_INFO = {
     "Economia e lavoro": ("Opportunità di lavoro, imprese, rimesse e sviluppo economico.", "الاقتصاد والشغل"),
     "Sport": ("Nazionale marocchina, calcio marocchino e sport italiano.", "الرياضة"),
     "Cultura": ("Tradizioni, musica, cinema ed eventi culturali.", "الثقافة"),
+    "Personaggi": ("Calciatori, artisti e volti noti di origine marocchina: le notizie che li riguardano.",
+                   "شخصيات"),
 }
 # La sezione "Guide pratiche" non è scritta dall'AI: le guide sono file in content/guide/ (vedi README).
 GUIDES_NAME = "Guide pratiche"

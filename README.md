@@ -29,7 +29,7 @@ Solo il proprietario del repository può confermare.
 ## Il sito: sezioni, guide e pagine
 
 - **Sezioni** (in `magazine/config.py`, `CATEGORIES`): Marocco, Italia, Comunità, Diritti e documenti,
-  Economia e lavoro, Sport, Cultura + **Guide pratiche**.
+  Economia e lavoro, Sport, Cultura, Personaggi + **Guide pratiche**.
 - **Guide pratiche**: un file per guida in `content/guide/` (es. `cittadinanza-italiana.md`). In alto ci sono
   titolo, sommario, data di aggiornamento, ordine e fonti ufficiali; sotto il testo. Per aggiornarla
   basta modificare il file su GitHub (matita ✏️) e salvare: il sito si aggiorna da solo in un minuto.

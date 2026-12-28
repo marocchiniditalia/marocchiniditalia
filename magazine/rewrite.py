@@ -15,7 +15,11 @@ LETTORE = """Il lettore tipo è una persona marocchina o di origine marocchina c
 - cosa succede in Italia che tocca la comunità: permessi di soggiorno, cittadinanza, decreti flussi,
   lavoro, scuola, casa, discriminazione, cronaca che coinvolge marocchini, storie di successo;
 - i rapporti Italia-Marocco e Europa-Marocco: voli e traghetti (Operazione Marhaba), rimesse, consolati,
-  accordi, Mondiali 2030."""
+  accordi, Mondiali 2030;
+- i personaggi famosi marocchini o di origine marocchina (calciatori come Achraf Hakimi, artisti come
+  Baby Gang, El Grande Toto, Ghali e altri volti noti), ma solo quando c'è una notizia rilevante:
+  un trasferimento, un premio, un nuovo album, un risultato importante, una vicenda giudiziaria.
+  Niente pettegolezzi, voci non confermate o vita privata."""
 
 ETICA = """Regole etiche (obbligatorie, soprattutto per la cronaca):
 - Presunzione di innocenza: chi non è condannato in via definitiva è "indagato", "fermato", "accusato", "presunto autore".
@@ -41,7 +45,9 @@ Stile:
 
 Categorie: Marocco (politica, società, attualità e cronaca dal Marocco); Italia (politica e attualità
 italiana); Comunità (iniziative, associazioni, eventi, storie dei marocchini in Italia); Diritti e documenti
-(cittadinanza, permessi, ricongiungimento, immigrazione, normativa); Economia e lavoro; Sport; Cultura.
+(cittadinanza, permessi, ricongiungimento, immigrazione, normativa); Economia e lavoro; Sport; Cultura; Personaggi (notizie che riguardano un personaggio noto di origine
+marocchina: calciatori, cantanti, attori, influencer. Se la notizia parla di un risultato sportivo di squadra
+usa Sport; se è centrata sulla persona usa Personaggi).
 
 "cronaca": true se la notizia è di cronaca nera o giudiziaria (reati, violenze, incidenti mortali,
 arresti, processi), altrimenti false. Le notizie di cronaca vengono controllate da un redattore.
