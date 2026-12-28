@@ -118,7 +118,10 @@ def decide():
     _save(config.DRAFTS_FILE, remaining)
     shutil.rmtree(os.path.join(config.DRAFTS_DIR, slug), ignore_errors=True)
     url = f"{config.SITE_URL}/articoli/{slug}.html"
-    _comment_and_close(number, f"✅ Pubblicato: {url}\nIn uscita anche su Instagram e TikTok.")
+    social = [n for n, on in (("Instagram", os.getenv("IG_ACCESS_TOKEN")),
+                               ("TikTok", os.getenv("TIKTOK_REFRESH_TOKEN"))) if on]
+    extra = f"\nIn uscita anche su {' e '.join(social)}." if social else "\n(Social non ancora collegati: solo sito.)"
+    _comment_and_close(number, f"✅ Pubblicato: {url}{extra}")
 
 
 if __name__ == "__main__":
