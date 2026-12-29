@@ -9,4 +9,4 @@ Sui social trovi le notizie del giorno in poche slide, gli aggiornamenti su Maro
 
 Per leggere i dettagli, le fonti e le guide pratiche, torna sempre qui sul sito: il link è nella bio dei nostri profili.
 
-Hai una storia da segnalare? Scrivici in privato sui social, a [redazione@marocchiniditalia.it](mailto:redazione@marocchiniditalia.it) o dalla pagina [Contatti](contatti.html).
+I canali WhatsApp e Telegram servono solo a ricevere le notizie: non si può rispondere. Hai una storia da segnalare? Scrivici in privato su [Instagram](https://www.instagram.com/marocchini_ditalia/), a [redazione@marocchiniditalia.it](mailto:redazione@marocchiniditalia.it) o dalla pagina [Contatti](contatti.html).
