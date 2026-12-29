@@ -1,0 +1,41 @@
+name: Verifica Telegram
+
+# Controlla che il bot sia collegato e possa pubblicare sul canale (non pubblica niente).
+on:
+  push:
+    paths: ["richieste/verifica-telegram.txt"]
+  workflow_dispatch:
+
+jobs:
+  verifica:
+    runs-on: ubuntu-latest
+    env:
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+    steps:
+      - name: Controlla bot e canale
+        run: |
+          python3 - <<'PY'
+          import json, os, sys, urllib.request
+          t = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+          if not t:
+              print("::error::Manca il secret TELEGRAM_BOT_TOKEN"); sys.exit(1)
+          def call(m, **p):
+              q = "&".join(f"{k}={v}" for k, v in p.items())
+              try:
+                  return json.load(urllib.request.urlopen(f"https://api.telegram.org/bot{t}/{m}?{q}", timeout=30))
+              except Exception as e:
+                  return {"ok": False, "description": str(e)}
+          me = call("getMe")
+          if not me.get("ok"):
+              print("::error::Token non valido"); sys.exit(1)
+          bot = me["result"]
+          print(f"::notice::Bot OK: @{bot['username']}")
+          chat = call("getChat", chat_id="@marocchini_ditalia")
+          print(f"::notice::Canale: {chat.get('result', {}).get('title') if chat.get('ok') else 'ERRORE ' + str(chat.get('description'))}")
+          m = call("getChatMember", chat_id="@marocchini_ditalia", user_id=bot["id"])
+          r = m.get("result", {})
+          if r.get("status") == "administrator" and r.get("can_post_messages"):
+              print("::notice::Il bot è amministratore e può pubblicare: tutto pronto")
+          else:
+              print(f"::error::Il bot non può pubblicare sul canale (stato: {r.get('status') or m.get('description')})"); sys.exit(1)
+          PY
