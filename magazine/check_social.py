@@ -12,6 +12,13 @@ def print(*a):  # ogni riga diventa anche un'annotazione visibile nel riepilogo 
 
 uid, token = os.getenv("IG_USER_ID", "").strip(), os.getenv("IG_ACCESS_TOKEN", "").strip()
 print(f"IG_USER_ID presente: {bool(uid)} | IG_ACCESS_TOKEN presente: {bool(token)} (lunghezza {len(token)})")
+import re as _re
+raw = os.getenv("IG_ACCESS_TOKEN", "")
+print(f"Formato token: inizia con {token[:3]!r} | spazi o a capo dentro: {bool(_re.search(r'\\s', token))} | "
+      f"caratteri strani: {bool(_re.search(r'[^A-Za-z0-9_\\-]', token))} | virgolette: {chr(34) in raw or chr(39) in raw}")
+for host in ("graph.facebook.com",):
+    d = requests.get(f"https://{host}/me", params={"access_token": token}, timeout=30).json()
+    print(f"[prova {host}]", "ERRORE: " + d["error"].get("message") if "error" in d else f"OK {d}")
 print(f"Host: {IG_HOST} | versione API: {IG_VERSION}")
 if not (uid and token):
     sys.exit("Credenziali mancanti")
