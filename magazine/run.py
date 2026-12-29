@@ -134,8 +134,13 @@ def write_articles(archive, n=None, distinct=False):
 
     new_articles = []
     seen_cats, attempts = set(), 0
+    if distinct:  # niente doppioni con le sezioni già uscite nelle ultime 6 ore
+        recent = datetime.now(timezone.utc).timestamp() - 6 * 3600
+        seen_cats = {a["categoria"] for a in archive
+                     if datetime.fromisoformat(a["published"]).timestamp() > recent}
+        print(f"[varie] sezioni già presenti oggi: {', '.join(sorted(seen_cats)) or 'nessuna'}")
     for item in ranked:
-        if len(new_articles) >= n or attempts >= n * 3:
+        if len(new_articles) >= n or attempts >= (n * 6 if distinct else n * 3):
             break
         attempts += 1
         used.append(item["source_url"])

@@ -39,6 +39,8 @@ jobs:
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main   # sempre l'ultima versione (non quella che ha avviato il lavoro)
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -51,7 +53,8 @@ jobs:
         run: |
           set -o pipefail
           python -u -m magazine.run --collect 2>&1 | tail -3 | sed 's/^/::notice::/'
-          python -u -m magazine.run --varie "$(grep -o '[0-9]*' richieste/varie.txt | head -n1)" 2>&1 | sed 's/^/::notice::/'
+          python -u -m magazine.run --varie "$(grep -o '[0-9]*' richieste/varie.txt | head -n1)" 2>&1 | tee varie.log | grep -E "\[ai\]|\[varie\]|Fatto" | sed 's/^/::notice::/'
+          echo "::notice::$(grep -c '\[ai\] ✓' varie.log) articoli scritti"
       - name: Salva l'archivio
         run: |
           git config user.name "magazine-bot"
