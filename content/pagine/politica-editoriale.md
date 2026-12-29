@@ -15,7 +15,6 @@ Pubblichiamo le notizie che hanno un impatto concreto sulla vita dei marocchini 
 - Presunzione di innocenza: chi non è condannato in via definitiva è "indagato", "accusato" o "fermato".
 - Indichiamo la nazionalità solo se è rilevante per la notizia, senza generalizzare sulla comunità.
 - Rispetto per vittime e famiglie: niente dettagli morbosi, nessun nome di minori.
-- Ogni notizia di cronaca viene controllata da un redattore prima della pubblicazione.
 
 ## Uso dell'intelligenza artificiale
 Per gli articoli di attualità usiamo strumenti di intelligenza artificiale che aiutano a selezionare le notizie, verificarle su più fonti e scrivere una prima versione del testo. La responsabilità editoriale resta della redazione.
