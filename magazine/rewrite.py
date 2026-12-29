@@ -68,6 +68,12 @@ riconoscibili coinvolte nella notizia; per la cronaca scegli immagini neutre (es
 (es. "Cappella Maggiore", "Casablanca", "Porta Palazzo"), oppure "" se la notizia non ha un luogo preciso.
 Serve a mostrare una foto vera del posto.
 
+"zona": la città o area più grande e conosciuta che contiene il luogo, come titolo Wikipedia
+(es. per "Tufino" → "Napoli", per "Porta Palazzo" → "Torino", per "Fès" → "Fès"); "" se non c'è un luogo.
+
+"foto_alternative": 3 ricerche IN INGLESE diverse da foto_query, sempre più generiche ma pertinenti
+(es. "Naples street night", "Italian carabinieri car", "hospital corridor"). Servono se le prime foto non vanno bene.
+
 Imposta "pubblicare" a false se la notizia non interessa al lettore descritto, oppure se tratta
 lo stesso fatto di uno dei titoli già pubblicati che ti vengono elencati (gli altri campi possono essere brevi)."""
 
@@ -88,12 +94,14 @@ SCHEMA = {
         },
         "foto_query": {"type": "string"},
         "luogo": {"type": "string"},
+        "zona": {"type": "string"},
+        "foto_alternative": {"type": "array", "items": {"type": "string"}},
         "cronaca": {"type": "boolean"},
         "social_didascalia": {"type": "string", "description": "Didascalia del post: 2-4 frasi"},
         "hashtag": {"type": "array", "items": {"type": "string"}, "description": "4-6 hashtag senza #"},
     },
     "required": ["pubblicare", "titolo", "sommario", "paragrafi", "categoria", "tag", "social_titolo",
-                 "social_sommario", "carosello_frasi", "foto_query", "luogo", "cronaca", "social_didascalia", "hashtag"],
+                 "social_sommario", "carosello_frasi", "foto_query", "luogo", "zona", "foto_alternative", "cronaca", "social_didascalia", "hashtag"],
     "additionalProperties": False,
 }
 
@@ -228,6 +236,7 @@ def vet_photos(article: dict, thumbs_b64: list) -> list:
         "modelle o foto in posa, cartoline turistiche allegre per notizie tragiche, mappe, bandiere, stemmi, "
         "disegni, mosaici, murales, documenti, foto con scritte, loghi o filigrane, foto sgranate o storte.\n"
         "Per la cronaca: niente sangue, niente vittime, niente persone.\n"
-        "Rispondi con i numeri delle foto adatte, dalla migliore. Meglio poche (anche nessuna) che una sbagliata.")})
+        "Rispondi con i numeri delle foto adatte, dalla migliore. Meglio poche che una sbagliata: "
+        "se nessuna va bene rispondi con una lista vuota (verranno cercate altre foto).")})
     data = _call("Sei un photo editor attento e severo.", content, VET_SCHEMA, "low")
     return (data or {}).get("scelte", [])

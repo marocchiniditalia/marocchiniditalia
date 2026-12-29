@@ -201,45 +201,80 @@ def _thumb_b64(url):
     return base64.b64encode(buf.getvalue()).decode()
 
 
-def pick_photos(article: dict, n: int = 4) -> list:
-    """Raccoglie foto candidate da più fonti e le fa CONTROLLARE A CLAUDE una per una:
-    restano solo quelle che c'entrano davvero con la notizia (luogo giusto, tema giusto, niente persone
-    a caso, niente animali, niente scritte o filigrane). Se nessuna va bene: nessuna foto."""
-    luogo, query = article.get("luogo", ""), article.get("foto_query", "")
-    cands = []
-    if luogo:
-        cands += search_place(luogo, 6, query)
-    for q in dict.fromkeys(x for x in (luogo, query) if x):
+# Foto di riserva per sezione: sempre vere, generiche e sicure (usate solo se tutto il resto è scartato)
+CATEGORY_FALLBACK = {
+    "Marocco": ["Morocco city", "Rabat Morocco", "Moroccan medina"],
+    "Italia": ["Italy city street", "Italian town square", "Rome city"],
+    "Comunità": ["Moroccan tea", "Italian street people walking", "mosque Italy"],
+    "Diritti e documenti": ["documents desk", "passport stamp", "office paperwork"],
+    "Economia e lavoro": ["Moroccan market", "office work", "coins money"],
+    "Sport": ["football stadium", "soccer ball field", "Morocco football"],
+    "Cultura": ["Moroccan architecture", "museum interior", "Moroccan pattern"],
+    "Musica": ["concert stage lights", "microphone stage", "music studio"],
+    "Personaggi": ["stage lights", "football stadium night", "red carpet lights"],
+}
+
+
+def _candidates(queries, places):
+    out = []
+    for pl in places:
+        out += search_place(pl, 6)
+    for q in queries:
         try:
             if PIXABAY_KEY:
-                cands += _pixabay(q, 5)
+                out += _pixabay(q, 6)
             if PEXELS_KEY:
-                cands += _pexels(q, 5)
+                out += _pexels(q, 5)
+            out += _openverse(q, 4)
         except Exception as e:
             print(f"[foto] ricerca '{q}': {e}")
-    seen, uniq = set(), []
-    for c in cands:
-        if c["url"] not in seen:
-            seen.add(c["url"])
-            uniq.append(c)
-    uniq = uniq[:14]
+    return out
+
+
+def _vet(article, cands, seen, n):
+    from .rewrite import vet_photos
     thumbs = []
-    for c in uniq:
+    for c in cands:
+        if c["url"] in seen or len(thumbs) >= 14:
+            continue
+        seen.add(c["url"])
         try:
             thumbs.append((c, _thumb_b64(c["url"])))
         except Exception as e:
             print(f"[foto] anteprima non scaricata: {e}")
     if not thumbs:
         return []
-    from .rewrite import vet_photos
     try:
         order = vet_photos(article, [b for _, b in thumbs])
     except Exception as e:
-        print(f"[foto] controllo non riuscito, nessuna foto: {e}")
+        print(f"[foto] controllo non riuscito: {e}")
         return []
-    chosen = [thumbs[i][0] for i in order if 0 <= i < len(thumbs)][:n]
+    chosen = [thumbs[i][0] for i in dict.fromkeys(order) if 0 <= i < len(thumbs)][:n]
     print(f"[foto] {len(chosen)} approvate su {len(thumbs)} candidate")
     return chosen
+
+
+def pick_photos(article: dict, n: int = 4) -> list:
+    """Foto VERE e pertinenti, sempre. Si cerca a cerchi sempre più larghi e ogni foto viene
+    CONTROLLATA DA CLAUDE (luogo giusto, tema giusto, niente persone a caso, animali, scritte, filigrane):
+      1. il luogo esatto (Wikipedia) + la ricerca sul tema
+      2. la città/zona più grande + ricerche alternative
+      3. foto di riserva della sezione (generiche ma sicure)
+    Ci si ferma appena ci sono almeno 2 foto approvate (o 1 all'ultimo giro)."""
+    luogo, zona = article.get("luogo", ""), article.get("zona", "")
+    q = article.get("foto_query", "")
+    alt = article.get("foto_alternative") or []
+    rounds = [
+        ([x for x in (q, luogo) if x], [luogo] if luogo else []),
+        ([x for x in [zona] + alt if x], [zona] if zona and zona != luogo else []),
+        (CATEGORY_FALLBACK.get(article.get("categoria"), ["Morocco city", "Italy city street"]), []),
+    ]
+    seen, chosen = set(), []
+    for k, (queries, places) in enumerate(rounds):
+        chosen += _vet(article, _candidates(list(dict.fromkeys(queries)), places), seen, n - len(chosen))
+        if len(chosen) >= 2 or (chosen and k == len(rounds) - 1):
+            break
+    return chosen[:n]
 
 
 def search_photos(query: str, n: int = 4) -> list:

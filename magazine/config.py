@@ -80,9 +80,9 @@ CATEGORY_INFO = {
 GUIDES_NAME = "Guide pratiche"
 GUIDES_INFO = ("Informazioni utili e procedure per la vita quotidiana in Italia, con fonti ufficiali.", "أدلة عملية")
 
-# Le notizie di cronaca (reati, incidenti mortali, processi) non escono da sole: diventano bozze
+# Se True, le notizie di cronaca (reati, incidenti mortali, processi) diventano bozze
 # e aspettano la conferma su GitHub ("pubblica" / "scarta").
-REVIEW_CRONACA = True
+REVIEW_CRONACA = False  # tutto automatico: anche la cronaca esce senza conferma
 
 # --- Profili social e newsletter ---
 # Scrivi il link completo del profilo; quelli vuoti non vengono mostrati sul sito.
