@@ -1,0 +1,23 @@
+name: Verifica collegamento social
+
+# Controlla che le credenziali Instagram funzionino, SENZA pubblicare nulla.
+# Si avvia da solo quando questo file cambia, oppure a mano dal tab Actions.
+on:
+  push:
+    paths: [".github/workflows/verifica-social.yml", "magazine/check_social.py"]
+  workflow_dispatch:
+
+jobs:
+  verifica:
+    runs-on: ubuntu-latest
+    env:
+      IG_USER_ID: ${{ secrets.IG_USER_ID }}
+      IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+      IG_GRAPH_HOST: ${{ vars.IG_GRAPH_HOST }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - run: python -m magazine.check_social
