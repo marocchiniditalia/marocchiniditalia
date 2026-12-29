@@ -249,11 +249,8 @@ def build_social(article: dict, out_root: str = None, save_cover: bool = True) -
         s.save(os.path.join(out_dir, name), "JPEG", quality=86, optimize=True)
         files["carousel"].append(f"{rel_dir}/{name}")
 
-    credits = sorted({p["credit"] for p in photos})
     caption = article["social_didascalia"]
     caption += "\n\nArticolo completo: link in bio" + (f" · {config.SITE_DOMAIN}" if config.SITE_DOMAIN else "")
-    if credits:
-        caption += "\nFoto: " + ", ".join(credits)
     caption += "\n\n" + " ".join(f"#{h}" for h in article["hashtag"])
     with open(os.path.join(out_dir, "didascalia.txt"), "w", encoding="utf-8") as f:
         f.write(caption)

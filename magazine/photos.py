@@ -17,6 +17,7 @@ import requests
 from PIL import Image, ImageDraw, ImageFilter
 
 PIXABAY_KEY = os.getenv("PIXABAY_API_KEY", "")
+PEXELS_KEY = os.getenv("PEXELS_API_KEY", "")
 UA = {"User-Agent": "MarocchiniDItaliaBot/1.0 (magazine)"}
 
 
@@ -177,6 +178,68 @@ def search_place(place: str, n: int = 4, topic: str = "") -> list:
         if len(out) >= n:
             break
     return out
+
+
+def _pexels(query, n):
+    r = requests.get("https://api.pexels.com/v1/search", headers={"Authorization": PEXELS_KEY}, timeout=30,
+                     params={"query": query[:100], "per_page": max(15, n * 4), "orientation": "portrait"})
+    r.raise_for_status()
+    hits = [h for h in r.json().get("photos", []) if _suitable(h.get("alt"))]
+    return [{"url": h["src"]["large2x"], "credit": f"{h.get('photographer', 'Pexels')} / Pexels"} for h in hits[:n]]
+
+
+def _thumb_b64(url):
+    """Miniatura JPEG in base64 per farla guardare a Claude."""
+    import base64
+    headers = _wiki_ua() if "wikimedia.org" in url else UA
+    r = requests.get(url, headers=headers, timeout=40)
+    r.raise_for_status()
+    img = Image.open(io.BytesIO(r.content)).convert("RGB")
+    img.thumbnail((640, 640))
+    buf = io.BytesIO()
+    img.save(buf, "JPEG", quality=80)
+    return base64.b64encode(buf.getvalue()).decode()
+
+
+def pick_photos(article: dict, n: int = 4) -> list:
+    """Raccoglie foto candidate da più fonti e le fa CONTROLLARE A CLAUDE una per una:
+    restano solo quelle che c'entrano davvero con la notizia (luogo giusto, tema giusto, niente persone
+    a caso, niente animali, niente scritte o filigrane). Se nessuna va bene: nessuna foto."""
+    luogo, query = article.get("luogo", ""), article.get("foto_query", "")
+    cands = []
+    if luogo:
+        cands += search_place(luogo, 6, query)
+    for q in dict.fromkeys(x for x in (luogo, query) if x):
+        try:
+            if PIXABAY_KEY:
+                cands += _pixabay(q, 5)
+            if PEXELS_KEY:
+                cands += _pexels(q, 5)
+        except Exception as e:
+            print(f"[foto] ricerca '{q}': {e}")
+    seen, uniq = set(), []
+    for c in cands:
+        if c["url"] not in seen:
+            seen.add(c["url"])
+            uniq.append(c)
+    uniq = uniq[:14]
+    thumbs = []
+    for c in uniq:
+        try:
+            thumbs.append((c, _thumb_b64(c["url"])))
+        except Exception as e:
+            print(f"[foto] anteprima non scaricata: {e}")
+    if not thumbs:
+        return []
+    from .rewrite import vet_photos
+    try:
+        order = vet_photos(article, [b for _, b in thumbs])
+    except Exception as e:
+        print(f"[foto] controllo non riuscito, nessuna foto: {e}")
+        return []
+    chosen = [thumbs[i][0] for i in order if 0 <= i < len(thumbs)][:n]
+    print(f"[foto] {len(chosen)} approvate su {len(thumbs)} candidate")
+    return chosen
 
 
 def search_photos(query: str, n: int = 4) -> list:

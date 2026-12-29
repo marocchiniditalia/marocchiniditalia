@@ -55,14 +55,11 @@ def collect(archive):
 
 
 def _make_article(result, item, taken):
-    from .photos import search_photos, search_place
+    from .photos import pick_photos
     from .rewrite import slugify
     return {**result,
-            # foto vere del luogo (Wikimedia Commons); solo se non ce ne sono, foto d'archivio sul tema.
-            # Per la cronaca MAI foto d'archivio generiche (persone, animali, scene a caso):
-            # solo foto del luogo, altrimenti nessuna foto.
-            "foto": (search_place(result.get("luogo", ""), 4, result["foto_query"])
-                     or ([] if result.get("cronaca") else search_photos(result["foto_query"], 4))),
+            # foto da più fonti (Wikipedia del luogo, Pixabay, Pexels), ognuna controllata da Claude
+            "foto": pick_photos(result, 4),
             "slug": unique_slug(slugify(result["titolo"]), taken),
             "source_name": item["source_name"],
             "source_url": item["source_url"],
@@ -264,6 +261,22 @@ def main():
         return
 
     if "--site" in sys.argv:  # rigenera solo il sito con gli articoli esistenti (niente AI)
+        build_site(archive)
+        return
+
+    if "--rifai-foto" in sys.argv:  # nuove foto (controllate) per gli articoli già pubblicati; non ripubblica sui social
+        from .photos import pick_photos
+        for a in archive:
+            a["foto"] = pick_photos(a, 4)
+            a.pop("cover", None); a.pop("cover_credit", None)
+            old = os.path.join(config.STATIC_DIR, "covers", f"{a['slug']}.jpg")
+            if os.path.exists(old):
+                os.remove(old)
+            media = build_social(a)
+            if media.get("cover"):
+                a["cover"], a["cover_credit"] = media["cover"], media["cover_credit"]
+            print(f"[foto] {a['titolo'][:60]}: {len(a['foto'])} foto")
+        _save(config.DATA_FILE, archive)
         build_site(archive)
         return
 

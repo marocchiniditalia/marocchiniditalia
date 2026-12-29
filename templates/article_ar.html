@@ -16,8 +16,7 @@
     {% if tr.sommario %}<p class="standfirst">{{ tr.sommario }}</p>{% endif %}
     <p class="byline"><span class="author"><img src="{{ root }}/static/logo.png" alt="" width="26" height="26">{{ t.by }}</span><time datetime="{{ when }}">{{ when|data_ar }}</time></p>
   </header>
-  {% if url %}<figure class="hero"><img src="{{ root }}/{{ url }}" width="1200" height="675" alt="" decoding="async">
-    {% if a.cover_credit %}<figcaption dir="ltr">{{ t.photo }}: {{ a.cover_credit }}</figcaption>{% endif %}</figure>{% endif %}
+  {% if url %}<figure class="hero"><img src="{{ root }}/{{ url }}" width="1200" height="675" alt="" decoding="async"></figure>{% endif %}
   {% set share_url = site_url ~ "/ar/articoli/" ~ a.slug ~ ".html" %}
   <div class="article-grid">
     <aside class="share" aria-label="{{ t.share }}">

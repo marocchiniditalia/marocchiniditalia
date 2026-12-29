@@ -201,3 +201,33 @@ def rewrite(item: dict, recent_titles: list):
     data["carosello_frasi"] = data["carosello_frasi"][:3]
     data["hashtag"] = [h.lstrip("#").replace(" ", "") for h in data["hashtag"]][:6]
     return data
+
+
+VET_SCHEMA = {"type": "object", "additionalProperties": False,
+              "properties": {"scelte": {"type": "array", "items": {"type": "integer"}}},
+              "required": ["scelte"]}
+
+
+def vet_photos(article: dict, thumbs_b64: list) -> list:
+    """Claude guarda le foto candidate e tiene solo quelle adatte alla notizia, in ordine di preferenza."""
+    content = []
+    for i, b in enumerate(thumbs_b64):
+        content.append({"type": "text", "text": f"Foto {i}:"})
+        content.append({"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": b}})
+    content.append({"type": "text", "text": (
+        f"Notizia: {article['titolo']}\nSommario: {article['sommario']}\n"
+        f"Luogo: {article.get('luogo') or '(nessuno)'}\nCategoria: {article.get('categoria')}\n"
+        f"Cronaca: {'sì' if article.get('cronaca') else 'no'}\n\n"
+        "Sei il photo editor di un giornale. Scegli le foto da usare per questa notizia (copertina e slide). "
+        "Tieni SOLO foto che un lettore troverebbe chiaramente pertinenti:\n"
+        "- se c'è un luogo: deve mostrare QUEL luogo o, se non ce ne sono, la sua città/zona in modo credibile "
+        "(scarta luoghi omonimi in altri paesi: es. una chiesa sudamericana per un paese campano)\n"
+        "- oppure un'immagine generica ma coerente con il tema (es. un tribunale per un processo, "
+        "una strada di notte con luci della polizia per un fatto di cronaca)\n"
+        "SCARTA sempre: persone riconoscibili in primo piano (sembrerebbero i protagonisti), bambini, animali, "
+        "modelle o foto in posa, cartoline turistiche allegre per notizie tragiche, mappe, bandiere, stemmi, "
+        "disegni, mosaici, murales, documenti, foto con scritte, loghi o filigrane, foto sgranate o storte.\n"
+        "Per la cronaca: niente sangue, niente vittime, niente persone.\n"
+        "Rispondi con i numeri delle foto adatte, dalla migliore. Meglio poche (anche nessuna) che una sbagliata.")})
+    data = _call("Sei un photo editor attento e severo.", content, VET_SCHEMA, "low")
+    return (data or {}).get("scelte", [])

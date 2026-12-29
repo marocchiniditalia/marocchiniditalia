@@ -33,7 +33,6 @@
   {% if url %}
   <figure class="hero">
     <img src="{{ root }}/{{ url }}" width="1200" height="675" alt="{{ a.get('luogo') or '' }}" fetchpriority="high" decoding="async">
-    {% if a.cover_credit %}<figcaption>{{ t.photo }}: {{ a.cover_credit }}</figcaption>{% endif %}
   </figure>
   {% endif %}
 

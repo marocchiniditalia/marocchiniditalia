@@ -271,6 +271,14 @@ def build_site(articles: list):
     _thumbs(articles, out)
 
     pages = load_docs("pagine")
+    # Crediti delle foto: non sotto le foto, ma tutti in una pagina (le licenze Creative Commons lo richiedono)
+    rows = [(a, c) for a in articles for c in sorted({f["credit"] for f in a.get("foto", []) if f.get("credit")})
+            if c and "Pixabay" not in c and "Pexels" not in c and c != config.SITE_NAME]
+    if rows:
+        body = "Alcune foto usate negli articoli hanno una licenza Creative Commons che chiede di citarne l'autore.\n\n"
+        body += "\n".join(f"- [{a['titolo']}](../articoli/{a['slug']}.html): {c}" for a, c in rows)
+        pages.append({"slug": "crediti-foto", "titolo": "Crediti fotografici", "sommario": "", "fonti": [],
+                      "ordine": 99, "html": Markup(markdown(body))})
     guides = load_docs("guide")
     social = {k: (SOCIAL_LABELS[k], v) for k, v in config.SOCIAL.items() if v}
     now = datetime.now(ROME)
