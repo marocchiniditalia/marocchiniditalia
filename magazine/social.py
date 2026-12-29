@@ -111,7 +111,7 @@ def make_story(article, photo):
         pill_y = min(y + 40, bottom - 120)
 
     # bottone stile "vai alla notizia" (visivo: il link va in bio)
-    label = "LEGGI SU MAROCCHINIDITALIA.IT"
+    label = f"LEGGI SU {config.SITE_DOMAIN.upper()}" if config.SITE_DOMAIN else "LEGGI L'ARTICOLO COMPLETO"
     fb = font(SANS_BOLD, 30)
     pw = int(d.textlength(label, font=fb)) + 70
     d.rounded_rectangle([x, pill_y, x + pw, pill_y + 76], radius=38, fill=WHITE)
@@ -216,8 +216,9 @@ def slide_cta(article):
     fbig = font(SERIF_BOLD, 66)
     d.text((CW // 2, cy), "Leggi l'articolo", font=fbig, fill=WHITE, anchor="mm")
     d.text((CW // 2, cy + 82), "completo", font=fbig, fill=WHITE, anchor="mm")
-    d.text((CW // 2, cy + 190), "marocchiniditalia.it", font=font(SANS_BOLD, 40), fill=GOLD_TEXT, anchor="mm")
-    d.text((CW // 2, cy + 245), "link in bio", font=font(SANS, 32), fill=GREY, anchor="mm")
+    d.text((CW // 2, cy + 190), config.SITE_DOMAIN or "Link in bio", font=font(SANS_BOLD, 40), fill=GOLD_TEXT, anchor="mm")
+    if config.SITE_DOMAIN:
+        d.text((CW // 2, cy + 245), "link in bio", font=font(SANS, 32), fill=GREY, anchor="mm")
     bars(d, y1 - 80)
     return img
 
@@ -250,7 +251,7 @@ def build_social(article: dict, out_root: str = None, save_cover: bool = True) -
 
     credits = sorted({p["credit"] for p in photos})
     caption = article["social_didascalia"]
-    caption += "\n\nArticolo completo: link in bio · marocchiniditalia.it"
+    caption += "\n\nArticolo completo: link in bio" + (f" · {config.SITE_DOMAIN}" if config.SITE_DOMAIN else "")
     if credits:
         caption += "\nFoto: " + ", ".join(credits)
     caption += "\n\n" + " ".join(f"#{h}" for h in article["hashtag"])

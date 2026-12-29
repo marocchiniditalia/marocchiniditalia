@@ -6,6 +6,9 @@ SITE_NAME = (os.getenv("SITE_NAME") or "Marocchini d'Italia")
 SITE_TAGLINE = "Le notizie che contano per i marocchini in Italia"
 # URL pubblico del sito. Serve per i link e per pubblicare su Instagram/TikTok.
 SITE_URL = (os.getenv("SITE_URL") or "http://localhost:8000").rstrip("/")
+# Dominio da scrivere su storie e caroselli: solo quando il sito ha un dominio suo (non github.io / localhost)
+_host = SITE_URL.split("//")[-1].split("/")[0]
+SITE_DOMAIN = "" if ("github.io" in _host or "localhost" in _host) else _host.removeprefix("www.")
 
 # --- Fonti RSS ---
 # "full": il feed contiene il testo completo. "headline": solo titolo e anteprima;

@@ -1,0 +1,66 @@
+name: Pubblica da link
+
+# La redazione scrive un link in richieste/link.txt: l'articolo viene scritto e pubblicato subito
+# (sito + Instagram), senza passare dalla conferma. Si avvia anche a mano dal tab Actions.
+on:
+  push:
+    paths: ["richieste/link.txt"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: magazine
+  cancel-in-progress: false
+
+jobs:
+  pubblica:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      SITE_URL: ${{ vars.SITE_URL }}
+      SITE_NAME: ${{ vars.SITE_NAME }}
+      PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+      IG_USER_ID: ${{ secrets.IG_USER_ID }}
+      IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+      IG_GRAPH_HOST: ${{ vars.IG_GRAPH_HOST }}
+      TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
+      TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
+      TIKTOK_REFRESH_TOKEN: ${{ secrets.TIKTOK_REFRESH_TOKEN }}
+      TIKTOK_PRIVACY: ${{ vars.TIKTOK_PRIVACY }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Installa dipendenze
+        run: |
+          pip install -r requirements.txt
+          sudo apt-get install -y -qq fonts-noto-core fonts-dejavu-core > /dev/null
+      - name: Scrivi e prepara l'articolo
+        run: python -m magazine.run --url "$(head -n1 richieste/link.txt)"
+      - name: Salva l'archivio
+        run: |
+          git config user.name "magazine-bot"
+          git config user.email "magazine-bot@users.noreply.github.com"
+          git add -A data/ static/covers/ social/
+          git diff --cached --quiet || git commit -m "Articolo da link"
+          git pull --rebase
+          git push
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - name: Pubblica il sito
+        uses: actions/deploy-pages@v4
+      - name: Pubblica su Instagram (e kit TikTok)
+        run: |
+          sleep 60
+          python -m magazine.publish_social

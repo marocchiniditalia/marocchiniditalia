@@ -54,6 +54,49 @@ def collect(archive):
     return candidates
 
 
+def _make_article(result, item, taken):
+    from .photos import search_photos, search_place
+    from .rewrite import slugify
+    return {**result,
+            # foto vere del luogo (Wikimedia Commons); solo se non ce ne sono, foto d'archivio sul tema.
+            # Per la cronaca MAI foto d'archivio generiche (persone, animali, scene a caso):
+            # solo foto del luogo, altrimenti nessuna foto.
+            "foto": (search_place(result.get("luogo", ""), 4, result["foto_query"])
+                     or ([] if result.get("cronaca") else search_photos(result["foto_query"], 4))),
+            "slug": unique_slug(slugify(result["titolo"]), taken),
+            "source_name": item["source_name"],
+            "source_url": item["source_url"],
+            "source_title": item["source_title"],
+            "published": item["published"],
+            "created": datetime.now(timezone.utc).isoformat()}
+
+
+def from_link(url, archive):
+    """Articolo da un link indicato dalla redazione: Claude verifica i fatti sul web e scrive il pezzo."""
+    import html
+    import re
+    import requests
+    from urllib.parse import urlparse
+    from .rewrite import rewrite
+    page = requests.get(url, timeout=30, headers={"User-Agent": "Mozilla/5.0 (magazine)"}).text
+    def meta(prop):
+        m = re.search(rf'<meta[^>]+(?:property|name)=["\']{prop}["\'][^>]+content=(["\'])(.*?)\1', page, re.S)
+        return m.group(2) if m else ""
+    title = html.unescape(meta("og:title") or (re.search(r"<title>(.*?)</title>", page, re.S) or [None, ""])[1]).strip()
+    site = html.unescape(meta("og:site_name")) or urlparse(url).netloc.removeprefix("www.")
+    item = {"kind": "headline", "source_url": url, "source_title": title, "source_name": site,
+            "source_lang": "it", "text": html.unescape(meta("og:description") or meta("description")),
+            "published": datetime.now(timezone.utc).isoformat()}
+    print(f"[link] {site}: {title}")
+    drafts = _load(config.DRAFTS_FILE, [])
+    result = rewrite(item, [a["titolo"] for a in drafts + archive[:40]])
+    if not result:
+        sys.exit("[link] notizia non verificata o non pertinente: nessun articolo")
+    article = _make_article(result, item, {a["slug"] for a in archive + drafts})
+    print(f"[ai] ✓ {article['titolo']}")
+    return article
+
+
 def write_articles(archive):
     from .photos import search_photos, search_place
     from .rewrite import rewrite, select_important, slugify
@@ -82,18 +125,7 @@ def write_articles(archive):
             continue
         if not result:
             continue
-        article = {**result,
-                   # foto vere del luogo (Wikimedia Commons); solo se non ce ne sono, foto d'archivio sul tema.
-                   # Per la cronaca MAI foto d'archivio generiche (persone, animali, scene a caso):
-                   # solo foto del luogo, altrimenti nessuna foto.
-                   "foto": (search_place(result.get("luogo", ""), 4, result["foto_query"])
-                            or ([] if result.get("cronaca") else search_photos(result["foto_query"], 4))),
-                   "slug": unique_slug(slugify(result["titolo"]), taken),
-                   "source_name": item["source_name"],
-                   "source_url": item["source_url"],
-                   "source_title": item["source_title"],
-                   "published": item["published"],
-                   "created": datetime.now(timezone.utc).isoformat()}
+        article = _make_article(result, item, taken)
         taken.add(article["slug"])
         recent_titles.insert(0, article["titolo"])
         new_articles.append(article)
@@ -213,6 +245,12 @@ def main():
 
     if "--site" in sys.argv:  # rigenera solo il sito con gli articoli esistenti (niente AI)
         build_site(archive)
+        return
+
+    if "--url" in sys.argv:  # pubblicazione immediata, già approvata dalla redazione (anche se è cronaca)
+        url = sys.argv[sys.argv.index("--url") + 1].strip()
+        publish([from_link(url, archive)], archive)
+        print("Fatto: articolo dal link pubblicato.")
         return
 
     demo = "--demo" in sys.argv
