@@ -14,6 +14,7 @@ on:
   workflow_dispatch:        # avvio manuale dal tab Actions = pubblicazione
 
 permissions:
+  actions: write   # per far ripartire una pubblicazione saltata
   contents: write
   issues: write
   pages: write
@@ -38,6 +39,11 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Raccogli notizie
         run: python -m magazine.run --collect
+      - name: Controlla se una pubblicazione è stata saltata da GitHub
+        id: recupero
+        run: |
+          python -m magazine.recupero | tee recupero.log
+          if grep -q "RECUPERA=1" recupero.log; then echo "go=1" >> "$GITHUB_OUTPUT"; fi
       - name: Salva
         run: |
           git config user.name "magazine-bot"
@@ -45,6 +51,13 @@ jobs:
           git add data/
           git diff --cached --quiet || git commit -m "Raccolta notizie $(date -u +'%Y-%m-%d %H:%M')"
           ok=0; for i in 1 2 3 4 5; do if git pull --rebase -X theirs && git push; then ok=1; break; fi; git rebase --abort 2>/dev/null; sleep $((i*15)); done; [ "$ok" = 1 ]
+      - name: Fai partire la pubblicazione saltata
+        if: steps.recupero.outputs.go == '1'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh workflow run aggiorna.yml --ref main
+          echo "::notice::Pubblicazione saltata da GitHub, recuperata ora"
 
   pubblica:
     if: github.event.schedule != '30 * * * *'
