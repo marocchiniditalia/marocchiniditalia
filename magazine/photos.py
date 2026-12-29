@@ -105,13 +105,17 @@ def _wiki_page_images(place):
         try:
             # immagine principale + tutte le immagini usate nella pagina del luogo
             r = _wiki_get(f"https://{lang}.wikipedia.org/w/api.php", {
-                "action": "query", "titles": place, "prop": "pageimages|images", "piprop": "name",
+                "action": "query", "titles": place, "prop": "pageimages|images|pageprops", "piprop": "name",
                 "imlimit": 60, "redirects": 1})
             page = next(iter(r.get("query", {}).get("pages", {}).values()), {})
             if page.get("pageimage"):
                 names.append("File:" + page["pageimage"])
+            if "missing" in page or "pageprops" in page and "disambiguation" in page["pageprops"]:
+                continue
             for im in page.get("images", []):
                 names.append("File:" + im["title"].split(":", 1)[1])  # "Fichier:x.jpg" -> "File:x.jpg"
+            if names:  # trovata la pagina del luogo: basta questa lingua (evita omonimi all'estero)
+                break
         except Exception as e:
             print(f"[foto] wikipedia '{place}' ({lang}): {e}")
     return names
@@ -137,9 +141,11 @@ def search_place(place: str, n: int = 4, topic: str = "") -> list:
     if not place:
         return []
     titles = _wiki_page_images(place)
-    if topic:
-        titles += _commons_search(f"{place} {topic}", 10)
-    titles += _commons_search(place)
+    # Ricerca libera su Commons: SOLO file che hanno nel nome il luogo scritto esattamente
+    # (niente omonimi o nomi simili: "Tufino" non deve dare "Tufiño" in Spagna o in Perù)
+    exact = re.compile(r"(?<![\w])" + re.escape(place.split(",")[0].strip()) + r"(?![\w])", re.I)
+    found = (_commons_search(f"{place} {topic}", 10) if topic else []) + _commons_search(place)
+    titles += [t for t in found if exact.search(t.replace("_", " "))]
     titles = [t for t in dict.fromkeys(titles) if not NOT_PHOTOS.search(t)][:45]
     if not titles:
         return []
