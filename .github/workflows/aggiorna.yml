@@ -42,7 +42,7 @@ jobs:
           git config user.email "magazine-bot@users.noreply.github.com"
           git add data/
           git diff --cached --quiet || git commit -m "Raccolta notizie $(date -u +'%Y-%m-%d %H:%M')"
-          git push
+          ok=0; for i in 1 2 3 4 5; do if git pull --rebase -X theirs && git push; then ok=1; break; fi; git rebase --abort 2>/dev/null; sleep $((i*15)); done; [ "$ok" = 1 ]
 
   pubblica:
     if: github.event.schedule != '30 * * * *'
@@ -85,7 +85,7 @@ jobs:
           git config user.email "magazine-bot@users.noreply.github.com"
           git add -A data/ static/covers/ bozze/ social/
           git diff --cached --quiet || git commit -m "Nuovi articoli $(date -u +'%Y-%m-%d %H:%M')"
-          git push
+          ok=0; for i in 1 2 3 4 5; do if git pull --rebase -X theirs && git push; then ok=1; break; fi; git rebase --abort 2>/dev/null; sleep $((i*15)); done; [ "$ok" = 1 ]
 
       - name: Chiedi conferma per le bozze (cronaca)
         env:
@@ -94,7 +94,7 @@ jobs:
           python -m magazine.review open
           git add -A data/
           git diff --cached --quiet || git commit -m "Richieste di conferma aperte"
-          git push
+          ok=0; for i in 1 2 3 4 5; do if git pull --rebase -X theirs && git push; then ok=1; break; fi; git rebase --abort 2>/dev/null; sleep $((i*15)); done; [ "$ok" = 1 ]
 
       - uses: actions/upload-pages-artifact@v3
         with:
@@ -116,4 +116,4 @@ jobs:
         run: |
           git add data/ig_posts.json 2>/dev/null || exit 0
           git diff --cached --quiet || git commit -m "Id post Instagram"
-          git pull --rebase && git push
+          ok=0; for i in 1 2 3 4 5; do if git pull --rebase -X theirs && git push; then ok=1; break; fi; git rebase --abort 2>/dev/null; sleep $((i*15)); done; [ "$ok" = 1 ]
