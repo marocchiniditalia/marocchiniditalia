@@ -6,6 +6,10 @@ import requests
 
 from .publish_social import IG_HOST, IG_VERSION
 
+_print = print
+def print(*a):  # ogni riga diventa anche un'annotazione visibile nel riepilogo di GitHub Actions
+    _print("::notice::" + " ".join(str(x) for x in a))
+
 uid, token = os.getenv("IG_USER_ID", "").strip(), os.getenv("IG_ACCESS_TOKEN", "").strip()
 print(f"IG_USER_ID presente: {bool(uid)} | IG_ACCESS_TOKEN presente: {bool(token)} (lunghezza {len(token)})")
 print(f"Host: {IG_HOST} | versione API: {IG_VERSION}")
