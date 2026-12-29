@@ -78,11 +78,21 @@ def from_link(url, archive):
     import requests
     from urllib.parse import urlparse
     from .rewrite import rewrite
-    page = requests.get(url, timeout=30, headers={"User-Agent": "Mozilla/5.0 (magazine)"}).text
+    try:
+        resp = requests.get(url, timeout=30, headers={"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+                                                                     "(KHTML, like Gecko) Chrome/130 Safari/537.36"})
+        print(f"[link] risposta del sito: {resp.status_code}")
+        page = resp.text if resp.ok else ""
+    except Exception as e:
+        print(f"[link] sito non raggiungibile: {e}")
+        page = ""
     def meta(prop):
         m = re.search(rf'<meta[^>]+(?:property|name)=["\']{prop}["\'][^>]+content=(["\'])(.*?)\1', page, re.S)
         return m.group(2) if m else ""
     title = html.unescape(meta("og:title") or (re.search(r"<title>(.*?)</title>", page, re.S) or [None, ""])[1]).strip()
+    if not title:  # sito che blocca i robot: il titolo si ricava dall'indirizzo, i fatti li cerca Claude sul web
+        last = [p for p in urlparse(url).path.split("/") if p][-1].rsplit(".", 1)[0]
+        title = last.replace("-", " ").capitalize()
     site = html.unescape(meta("og:site_name")) or urlparse(url).netloc.removeprefix("www.")
     item = {"kind": "headline", "source_url": url, "source_title": title, "source_name": site,
             "source_lang": "it", "text": html.unescape(meta("og:description") or meta("description")),

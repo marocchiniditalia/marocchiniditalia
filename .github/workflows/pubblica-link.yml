@@ -46,7 +46,9 @@ jobs:
           pip install -r requirements.txt
           sudo apt-get install -y -qq fonts-noto-core fonts-dejavu-core > /dev/null
       - name: Scrivi e prepara l'articolo
-        run: python -m magazine.run --url "$(head -n1 richieste/link.txt)"
+        run: |
+          set -o pipefail
+          python -u -m magazine.run --url "$(head -n1 richieste/link.txt)" 2>&1 | sed 's/^/::notice::/'
       - name: Salva l'archivio
         run: |
           git config user.name "magazine-bot"
@@ -63,4 +65,5 @@ jobs:
       - name: Pubblica su Instagram (e kit TikTok)
         run: |
           sleep 60
-          python -m magazine.publish_social
+          set -o pipefail
+          python -u -m magazine.publish_social 2>&1 | sed 's/^/::notice::/'
