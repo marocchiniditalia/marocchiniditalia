@@ -1,2 +1,2 @@
 1
-# numero di notizie da pubblicare subito, ognuna di una sezione diversa
+# numero di notizie da pubblicare subito, ognuna di una sezione diversa (avvio 29/12 sera)
