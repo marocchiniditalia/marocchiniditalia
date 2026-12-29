@@ -160,16 +160,6 @@
  },
  {
   "kind": "headline",
-  "source_name": "Telenord",
-  "source_lang": "it",
-  "source_url": "https://news.google.com/rss/articles/CBMiigFBVV95cUxOeVdkTWV3dTUxWTg5SjJoMW5xbG9FU0M2VmhfRGFOYy1QRGp0akxKYkF5OTBzMkRFTG5fZVdFQ29SdDdrRUcyd21RYWttd3RFRFo5UXd1al85MXd0cWp4WEVQaXZNc3plbEdJV1dPTl9Da3lydHpWM3RaTEt3TDI0M2xvbXVKR1pJRkE?oc=5",
-  "source_title": "La Spezia, doppio delitto: El Haouzi ha un'altra 'moglie fantasma' che vive al Sud - Telenord",
-  "source_categories": [],
-  "published": "2026-12-29T09:42:07+00:00",
-  "text": "La Spezia, doppio delitto: El Haouzi ha un'altra 'moglie fantasma' che vive al Sud    Telenord"
- },
- {
-  "kind": "headline",
   "source_name": "StileTV",
   "source_lang": "it",
   "source_url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxPQ2dVbHRGX3ZBTUJGSUdxNXJDazlDTlNldTg3d2U2SHRkX1VjeUJ0NU9MTUw5SUF6MEJycUREU1REaHhZX1dvOGU0Z0hzWmNuVmI0QnNhUXRuUENOZVl2WmtRYlhuZ0RHLXJYYkR1bFlaY3MzLW1VWnNzTzhqSVc1akNCZmdIOHgxdDdVQ2ZOSDNWaDBPbm9Ea1R0YjlZS29NaXFBUGEtVXBYYk45bzA0?oc=5",
@@ -322,6 +312,16 @@
   "source_categories": [],
   "published": "2026-12-29T07:44:00+00:00",
   "text": "United Cup, Italia-Danimarca alle tre del mattino. Gli orari in tv    GazzettaSarda.com"
+ },
+ {
+  "kind": "headline",
+  "source_name": "GazzettaSarda.com",
+  "source_lang": "it",
+  "source_url": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxNSjZxczZkdGhFRllMLWxjdElvSDVjemQ4a21rUlJmbWM0bVRpU2lNaW9EeGZSQnNRcFNlWG91ZldRWVItWkRVRmxFdW5Qb0pGSkxndkpMRzhtaGprMy04YmxnMncyZUthYnBubjhKUUI2Tkc3Z1Z0MUtTaEZRUW0wMmxGM2VSTzhxUVl5RHBLd2hnUkI5WU5lLXFkVkNzZkY4QnlLVUFlblFxUWZHbmVVQ2hSUFNWYVdyMDZMSUYxMzE?oc=5",
+  "source_title": "La Dakar torna in Africa, undici tappe su dodici si correranno in Marocco - GazzettaSarda.com",
+  "source_categories": [],
+  "published": "2026-12-29T07:44:00+00:00",
+  "text": "La Dakar torna in Africa, undici tappe su dodici si correranno in Marocco    GazzettaSarda.com"
  },
  {
   "kind": "headline",
