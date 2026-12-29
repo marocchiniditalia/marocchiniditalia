@@ -146,8 +146,12 @@ def write_articles(archive, n=None, distinct=False):
         used.append(item["source_url"])
         try:
             result = rewrite(item, recent_titles)
-        except Exception as e:
+        except Exception as e:  # errore (es. crediti finiti): la notizia resta disponibile per il prossimo giro
+            used.pop()
             print(f"[ai] errore su {item['source_url']}: {e}")
+            if "credit balance" in str(e):
+                print("[ai] crediti Anthropic finiti: mi fermo")
+                break
             continue
         if not result:
             continue

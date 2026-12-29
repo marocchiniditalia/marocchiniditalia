@@ -108,7 +108,8 @@ CONTACT_EMAIL = "redazione@marocchiniditalia.it"      # indirizzo mostrato sul s
 FORM_EMAIL = "marocchiniditalia04@gmail.com"         # dove arrivano i messaggi del modulo (già attivato su FormSubmit)
 
 # --- AI ---
-MODEL = "claude-opus-5-5"
+MODEL = "claude-sonnet-5-6"        # scrive gli articoli e verifica i fatti sul web
+MODEL_LEGGERO = "claude-haiku-5-5"  # sceglie le notizie e controlla le foto (costa molto meno)
 
 # Le credenziali di Instagram e TikTok si leggono in magazine/publish_social.py (vedi README).
 

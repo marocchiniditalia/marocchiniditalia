@@ -130,9 +130,9 @@ def slugify(text: str) -> str:
     return text[:80] or "articolo"
 
 
-def _call(system, content, schema, effort):
+def _call(system, content, schema, effort, model=None):
     response = client.beta.messages.create(
-        model=config.MODEL,
+        model=model or config.MODEL,
         max_tokens=16000,
         system=system,
         betas=["server-side-fallback-2026-07-01"],
@@ -157,7 +157,7 @@ def select_important(candidates: list, recent_titles: list, max_n: int = 5) -> l
     published = "\n".join(f"- {t}" for t in recent_titles[:20]) or "(nessuno)"
     data = _call(SELECT_SYSTEM.replace("{max_n}", str(max_n)),
                  f"Articoli già pubblicati di recente:\n{published}\n\nNotizie candidate:\n" + "\n".join(lines),
-                 SELECT_SCHEMA, "low")
+                 SELECT_SCHEMA, "low", config.MODEL_LEGGERO)
     if not data:
         return []
     order = [i for i in data["classifica"] if 0 <= i < len(candidates)]
@@ -241,5 +241,5 @@ def vet_photos(article: dict, thumbs_b64: list) -> list:
         "Per la cronaca: niente sangue, niente vittime, niente persone.\n"
         "Rispondi con i numeri delle foto adatte, dalla migliore. Meglio poche che una sbagliata: "
         "se nessuna va bene rispondi con una lista vuota (verranno cercate altre foto).")})
-    data = _call("Sei un photo editor attento e severo.", content, VET_SCHEMA, "low")
+    data = _call("Sei un photo editor attento e severo.", content, VET_SCHEMA, "low", config.MODEL_LEGGERO)
     return (data or {}).get("scelte", [])
