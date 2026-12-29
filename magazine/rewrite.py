@@ -189,6 +189,9 @@ def research(item: dict) -> str:
 
 
 def rewrite(item: dict, recent_titles: list):
+    if item.get("kind") == "headline":  # solo il titolo: prima si prova a leggere l'articolo originale
+        from .fulltext import enrich
+        enrich(item)
     body = item["text"]
     if item.get("kind") == "headline":
         body = research(item)

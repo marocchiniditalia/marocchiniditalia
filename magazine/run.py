@@ -62,7 +62,7 @@ def _make_article(result, item, taken):
             "foto": pick_photos(result, 4),
             "slug": unique_slug(slugify(result["titolo"]), taken),
             "source_name": item["source_name"],
-            "source_url": item["source_url"],
+            "source_url": item.get("original_url") or item["source_url"],
             "source_title": item["source_title"],
             "published": item["published"],
             "created": datetime.now(timezone.utc).isoformat()}

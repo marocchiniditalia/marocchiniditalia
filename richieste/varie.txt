@@ -1,2 +1,2 @@
-3
+1
 # numero di notizie da pubblicare subito, ognuna di una sezione diversa
