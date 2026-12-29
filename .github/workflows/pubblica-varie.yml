@@ -6,6 +6,8 @@ on:
   push:
     paths: ["richieste/varie.txt"]
   workflow_dispatch:
+  schedule:
+    - cron: "45 19 29 12 *"   # pubblicazione extra una tantum: 29/12/2026 verso le 21 (ora italiana)
 
 permissions:
   contents: write
@@ -18,7 +20,17 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  controlla:   # le pubblicazioni programmate una tantum valgono solo nel 2026 (niente ripetizioni l'anno dopo)
+    runs-on: ubuntu-latest
+    outputs:
+      go: ${{ steps.g.outputs.go }}
+    steps:
+      - id: g
+        run: |
+          if [ "${{ github.event_name }}" != "schedule" ] || [ "$(date -u +%Y)" = "2026" ]; then echo go=1 >> "$GITHUB_OUTPUT"; else echo go=0 >> "$GITHUB_OUTPUT"; fi
   pubblica:
+    needs: controlla
+    if: needs.controlla.outputs.go == '1'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
