@@ -1,0 +1,78 @@
+name: Pubblica notizie varie
+
+# Pubblica subito N notizie, ognuna di una sezione diversa (N = primo numero in richieste/varie.txt).
+# I social seguono SOCIAL_ATTIVI in config.py (in pausa fino al lancio).
+on:
+  push:
+    paths: ["richieste/varie.txt"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: magazine
+  cancel-in-progress: false
+
+jobs:
+  pubblica:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      SITE_URL: ${{ vars.SITE_URL }}
+      SITE_NAME: ${{ vars.SITE_NAME }}
+      PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+      PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+      IG_USER_ID: ${{ secrets.IG_USER_ID }}
+      IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+      IG_GRAPH_HOST: ${{ vars.IG_GRAPH_HOST }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
+      TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
+      TIKTOK_REFRESH_TOKEN: ${{ secrets.TIKTOK_REFRESH_TOKEN }}
+      TIKTOK_PRIVACY: ${{ vars.TIKTOK_PRIVACY }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Installa dipendenze
+        run: |
+          pip install -r requirements.txt
+          sudo apt-get install -y -qq fonts-noto-core fonts-dejavu-core > /dev/null
+      - name: Raccogli le notizie e scrivi gli articoli
+        run: |
+          set -o pipefail
+          python -u -m magazine.run --collect 2>&1 | tail -3 | sed 's/^/::notice::/'
+          python -u -m magazine.run --varie "$(grep -o '[0-9]*' richieste/varie.txt | head -n1)" 2>&1 | sed 's/^/::notice::/'
+      - name: Salva l'archivio
+        run: |
+          git config user.name "magazine-bot"
+          git config user.email "magazine-bot@users.noreply.github.com"
+          git add -A data/ static/covers/ social/
+          git diff --cached --quiet || git commit -m "Notizie varie pubblicate"
+          ok=0; for i in 1 2 3 4 5; do if git pull --rebase -X theirs && git push; then ok=1; break; fi; git rebase --abort 2>/dev/null; sleep $((i*15)); done; [ "$ok" = 1 ]
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - name: Pubblica il sito
+        uses: actions/deploy-pages@v4
+      - name: Pubblica su Instagram (e kit TikTok)
+        run: |
+          sleep 60
+          set -o pipefail
+          python -u -m magazine.publish_social 2>&1 | sed 's/^/::notice::/'
+
+      - name: Salva gli id dei post Instagram (per il riepilogo della domenica)
+        if: always()
+        run: |
+          git add data/ig_posts.json 2>/dev/null || exit 0
+          git diff --cached --quiet || git commit -m "Id post Instagram"
+          ok=0; for i in 1 2 3 4 5; do if git pull --rebase -X theirs && git push; then ok=1; break; fi; git rebase --abort 2>/dev/null; sleep $((i*15)); done; [ "$ok" = 1 ]

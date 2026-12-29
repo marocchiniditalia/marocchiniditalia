@@ -114,7 +114,9 @@ def from_link(url, archive):
     return article
 
 
-def write_articles(archive):
+def write_articles(archive, n=None, distinct=False):
+    """n articoli (default ARTICLES_PER_RUN); distinct=True: ognuno di una sezione diversa."""
+    n = n or config.ARTICLES_PER_RUN
     from .photos import search_photos, search_place
     from .rewrite import rewrite, select_important, slugify
     candidates = collect(archive)
@@ -131,9 +133,11 @@ def write_articles(archive):
         print(f"   - {c['source_title']}")
 
     new_articles = []
+    seen_cats, attempts = set(), 0
     for item in ranked:
-        if len(new_articles) >= config.ARTICLES_PER_RUN:
+        if len(new_articles) >= n or attempts >= n * 3:
             break
+        attempts += 1
         used.append(item["source_url"])
         try:
             result = rewrite(item, recent_titles)
@@ -142,6 +146,11 @@ def write_articles(archive):
             continue
         if not result:
             continue
+        if distinct and result.get("categoria") in seen_cats:  # sezione già coperta: la notizia resta per dopo
+            used.pop()
+            print(f"[varie] salto (sezione {result.get('categoria')} già presente): {item['source_title'][:60]}")
+            continue
+        seen_cats.add(result.get("categoria"))
         article = _make_article(result, item, taken)
         taken.add(article["slug"])
         recent_titles.insert(0, article["titolo"])
@@ -287,7 +296,11 @@ def main():
         return
 
     demo = "--demo" in sys.argv
-    new_articles = demo_articles({a["slug"] for a in archive}) if demo else write_articles(archive)
+    if "--varie" in sys.argv:  # N articoli di sezioni diverse, per riempire il sito
+        n = int(sys.argv[sys.argv.index("--varie") + 1])
+        new_articles = write_articles(archive, n=n, distinct=True)
+    else:
+        new_articles = demo_articles({a["slug"] for a in archive}) if demo else write_articles(archive)
 
     needs_review = lambda a: config.REVIEW_CRONACA and a.get("cronaca")
     to_review = [a for a in new_articles if needs_review(a)]
