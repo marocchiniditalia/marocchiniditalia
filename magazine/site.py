@@ -254,6 +254,8 @@ def _thumbs(articles, out):
 # ------------------------------------------------------------------ costruzione
 
 def build_site(articles: list):
+    # ordine cronologico = quando la notizia è uscita sul nostro sito (non l'orario della fonte)
+    articles = sorted(articles, key=pub_time, reverse=True)
     env = Environment(loader=FileSystemLoader(config.TEMPLATES_DIR), autoescape=select_autoescape())
     env.filters.update(data_it=data_it, data_ora_it=data_ora_it, data_ar=data_ar, catslug=catslug,
                        cover=cover_url, thumb=thumb_url, reading_time=reading_time, pub_time=pub_time)
@@ -310,7 +312,7 @@ def build_site(articles: list):
     slides = articles[:4]
     lead = slides[0] if slides else None
     secondary = articles[4:7]
-    latest = articles[7:15] if len(articles) >= 12 else articles[:8]
+    latest = articles[:8]  # le 8 più recenti in assoluto, in ordine di uscita
     above = {a["slug"] for a in slides + secondary}
     sections = []
     for cat in cats:

@@ -247,7 +247,7 @@ def publish(new_articles, archive, demo=False):
             a["cover"], a["cover_credit"] = media["cover"], media["cover_credit"]
         to_post.append({"title": a["titolo"], "url": f"articoli/{a['slug']}.html", **media})
 
-    articles = sorted(archive + new_articles, key=lambda a: a["published"], reverse=True)[: config.MAX_ARCHIVE]
+    articles = sorted(archive + new_articles, key=lambda a: a.get("created") or a["published"], reverse=True)[: config.MAX_ARCHIVE]
     if not demo:
         _prune_social(articles)
     if not demo:
