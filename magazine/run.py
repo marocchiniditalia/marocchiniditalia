@@ -127,7 +127,7 @@ def write_articles(archive, n=None, distinct=False):
     recent_titles = [a["titolo"] for a in drafts + archive[:40]]
     taken = {a["slug"] for a in archive + drafts}
 
-    ranked = select_important(candidates, recent_titles)
+    ranked = select_important(candidates, recent_titles, 15 if distinct else 5)
     print("[scelta] in ordine di importanza:")
     for c in ranked:
         print(f"   - {c['source_title']}")

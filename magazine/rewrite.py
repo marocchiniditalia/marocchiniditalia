@@ -114,7 +114,7 @@ Criteri, in ordine: impatto concreto sulla vita dei marocchini in Italia o in Ma
 non una dichiarazione di rito); quanto se ne parlerà nella comunità; varietà rispetto agli articoli già pubblicati.
 Escludi: notizie che non riguardano il Marocco o i marocchini, doppioni (anche tra fonti diverse) e doppioni
 di articoli già pubblicati, rassegne stampa, annunci minori.
-Restituisci al massimo 5 numeri."""
+Restituisci al massimo {{max_n}} numeri."""
 
 SELECT_SCHEMA = {
     "type": "object",
@@ -147,7 +147,7 @@ def _call(system, content, schema, effort):
     return json.loads(text) if text else None
 
 
-def select_important(candidates: list, recent_titles: list) -> list:
+def select_important(candidates: list, recent_titles: list, max_n: int = 5) -> list:
     """Restituisce i candidati ordinati per importanza (i migliori per primi)."""
     candidates = candidates[:150]  # le più recenti: tiene basso il costo della scelta
     lines = []
@@ -155,7 +155,7 @@ def select_important(candidates: list, recent_titles: list) -> list:
         anteprima = c["text"][:200].replace("\n", " ")
         lines.append(f"{i}. [{c['source_name']}] {c['source_title']} — {anteprima}")
     published = "\n".join(f"- {t}" for t in recent_titles[:20]) or "(nessuno)"
-    data = _call(SELECT_SYSTEM,
+    data = _call(SELECT_SYSTEM.replace("{max_n}", str(max_n)),
                  f"Articoli già pubblicati di recente:\n{published}\n\nNotizie candidate:\n" + "\n".join(lines),
                  SELECT_SCHEMA, "low")
     if not data:
