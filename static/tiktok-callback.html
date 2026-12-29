@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Collegamento TikTok – Marocchini d'Italia</title>
+<style>body{font-family:system-ui,sans-serif;background:#0d0d0d;color:#eee;max-width:680px;margin:40px auto;padding:0 16px;line-height:1.5}
+h1{color:#d4a64a;font-size:1.4rem}input,button{font-size:1rem;padding:10px;border-radius:6px;border:1px solid #555}
+input{width:100%;box-sizing:border-box;background:#1a1a1a;color:#eee}button{background:#d4a64a;color:#111;font-weight:700;cursor:pointer;margin-top:10px}
+pre{background:#1a1a1a;padding:12px;border-radius:6px;white-space:pre-wrap;word-break:break-all;font-size:.85rem}</style></head>
+<body><h1>Collegamento TikTok</h1><div id="box"></div>
+<script>
+var REDIRECT = location.origin + location.pathname;
+var p = new URLSearchParams(location.search), box = document.getElementById("box");
+if (p.get("code")) {
+  var code = p.get("code");
+  box.innerHTML = "<p>✅ Autorizzazione ricevuta. Il codice vale <b>pochi minuti</b>: apri PowerShell sul PC, incolla il comando qui sotto, " +
+    "sostituisci <b>CLIENT_KEY</b> e <b>CLIENT_SECRET</b> con i tuoi (li trovi nell'app su developers.tiktok.com) e premi Invio.</p>" +
+    "<pre id='cmd'></pre><button onclick=\"navigator.clipboard.writeText(document.getElementById('cmd').textContent)\">Copia il comando</button>" +
+    "<p>Nella risposta copia il valore di <b>refresh_token</b> e salvalo su GitHub come segreto <b>TIKTOK_REFRESH_TOKEN</b>. Non incollarlo in chat.</p>";
+  document.getElementById("cmd").textContent =
+    '(Invoke-RestMethod -Method Post -Uri "https://open.tiktokapis.com/v2/oauth/token/" -ContentType "application/x-www-form-urlencoded" ' +
+    '-Body @{client_key="CLIENT_KEY"; client_secret="CLIENT_SECRET"; code="' + code + '"; grant_type="authorization_code"; redirect_uri="' + REDIRECT + '"}) | Select-Object open_id, scope, refresh_token';
+} else if (p.get("error")) {
+  box.innerHTML = "<p>❌ TikTok ha risposto: " + (p.get("error_description") || p.get("error")).replace(/</g,"&lt;") + "</p>";
+} else {
+  box.innerHTML = "<p>Incolla il <b>Client key</b> dell'app (developers.tiktok.com → la tua app) e premi il pulsante. " +
+    "Accedi con l'account TikTok di Marocchini d'Italia e premi <b>Autorizza</b>.</p>" +
+    "<input id='ck' placeholder='Client key'><button id='go'>Collega TikTok</button>";
+  document.getElementById("go").onclick = function () {
+    var ck = document.getElementById("ck").value.trim(); if (!ck) return;
+    location.href = "https://www.tiktok.com/v2/auth/authorize/?client_key=" + encodeURIComponent(ck) +
+      "&scope=user.info.basic,video.publish&response_type=code&state=mdi&redirect_uri=" + encodeURIComponent(REDIRECT);
+  };
+}
+</script></body></html>
