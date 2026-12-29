@@ -6,6 +6,8 @@ on:
   push:
     paths: ["richieste/varie.txt"]
   workflow_dispatch:
+  schedule:
+    - cron: "25 6 31 12 *"   # prova del 31/12/2026 verso le 8: sito + Telegram + messaggio WhatsApp
 
 permissions:
   contents: write
@@ -78,6 +80,8 @@ jobs:
       - name: Pubblica il sito
         uses: actions/deploy-pages@v4
       - name: Pubblica su Instagram (e kit TikTok)
+        env:
+          SOCIAL_SOLO: ${{ github.event_name == 'schedule' && 'telegram,whatsapp' || '' }}
         run: |
           sleep 60
           set -o pipefail

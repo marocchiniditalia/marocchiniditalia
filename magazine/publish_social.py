@@ -196,7 +196,73 @@ copia la didascalia, pubblica su Instagram e TikTok. Poi chiudi questa richiesta
         print(f"[kit] richiesta aperta: {r.json().get('html_url')}")
 
 
+def whatsapp_text(item):
+    link = f"{config.SITE_URL}/{item.get('url', '')}"
+    text = f"*{item['title']}*"
+    if item.get("summary"):
+        text += f"\n\n{item['summary']}"
+    return text + f"\n\n👉 Leggi l'articolo: {link}"
+
+
+def open_whatsapp(item):
+    """Richiesta su GitHub (arriva per mail e nell'app) con il messaggio per il canale WhatsApp, pronto con un tocco.
+    I canali WhatsApp non si possono pubblicare in automatico."""
+    from urllib.parse import quote
+    repo, token = os.getenv("GITHUB_REPOSITORY", ""), os.getenv("GITHUB_TOKEN", "")
+    if not (repo and token):
+        print("[whatsapp] GITHUB_TOKEN assente: salto")
+        return
+    text = whatsapp_text(item)
+    body = f"""### 👉 [Tocca qui per aprire WhatsApp con il messaggio pronto](https://wa.me/?text={quote(text)})
+
+Si apre WhatsApp con il testo già scritto: scegli il canale **Marocchini d'Italia** e invia.
+Se il canale non compare nell'elenco, copia il testo qui sotto, apri il canale e incollalo.
+
+```
+{text}
+```
+
+Poi chiudi questa richiesta (*Close issue*).
+"""
+    head = {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"}
+    r = requests.post(f"https://api.github.com/repos/{repo}/issues", headers=head, timeout=30,
+                      json={"title": f"💬 WhatsApp: {item['title']}"[:250], "body": body})
+    if r.status_code >= 300:
+        print(f"[whatsapp] errore {r.status_code}: {r.text[:200]}")
+    else:
+        print(f"[whatsapp] messaggio pronto: {r.json().get('html_url')}")
+
+
+def solo_canali():
+    """Pubblicazione di prova con i social in pausa: solo i canali indicati in SOCIAL_SOLO (es. "telegram,whatsapp")."""
+    canali = {c.strip() for c in os.getenv("SOCIAL_SOLO", "").split(",") if c.strip()}
+    if not os.path.exists(config.NEW_STORIES_FILE):
+        print("Nessun estratto nuovo da pubblicare.")
+        return
+    items = json.load(open(config.NEW_STORIES_FILE, encoding="utf-8"))
+    failures = 0
+    for item in items:
+        print(f"--> {item['title']} (solo: {', '.join(sorted(canali))})")
+        if "telegram" in canali:
+            try:
+                post_telegram(item)
+            except Exception as e:
+                failures += 1
+                print(f"[telegram] errore: {e}")
+        if "whatsapp" in canali:
+            try:
+                open_whatsapp(item)
+            except Exception as e:
+                failures += 1
+                print(f"[whatsapp] errore: {e}")
+    os.remove(config.NEW_STORIES_FILE)
+    if failures:
+        sys.exit(1)
+
+
 def main():
+    if os.getenv("SOCIAL_SOLO"):
+        return solo_canali()
     if not config.SOCIAL_ATTIVI:
         print("Social in pausa fino al lancio: pubblico solo sul sito (SOCIAL_ATTIVI = False in config.py).")
         if os.path.exists(config.NEW_STORIES_FILE):
