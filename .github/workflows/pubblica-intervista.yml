@@ -1,0 +1,73 @@
+name: Pubblica intervista
+
+# Quando aggiungi (o modifichi) un file in interviste/ con la foto, esce l'intervista:
+# articolo sul sito + carosello e storia su Instagram (in collaborazione con l'intervistato).
+on:
+  push:
+    paths: ["interviste/*.md"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: magazine
+  cancel-in-progress: false
+
+jobs:
+  intervista:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    env:
+      SITE_URL: ${{ vars.SITE_URL }}
+      SITE_NAME: ${{ vars.SITE_NAME }}
+      IG_USER_ID: ${{ secrets.IG_USER_ID }}
+      IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+      IG_GRAPH_HOST: ${{ vars.IG_GRAPH_HOST }}
+      TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
+      TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
+      TIKTOK_REFRESH_TOKEN: ${{ secrets.TIKTOK_REFRESH_TOKEN }}
+      TIKTOK_PRIVACY: ${{ vars.TIKTOK_PRIVACY }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: |
+          pip install -r requirements.txt
+          sudo apt-get install -y -qq fonts-noto-core fonts-dejavu-core > /dev/null
+      - name: Prepara l'intervista
+        run: |
+          set -o pipefail
+          FILES=$(git diff --name-only HEAD~1 HEAD -- 'interviste/*.md' | grep -v '/_' || true)
+          echo "::notice::file: $FILES"
+          python -u -m magazine.interview $FILES 2>&1 | sed 's/^/::notice::/'
+      - name: Salva
+        run: |
+          git config user.name "magazine-bot"
+          git config user.email "magazine-bot@users.noreply.github.com"
+          git add -A data/ static/covers/ social/
+          git diff --cached --quiet || git commit -m "Intervista pubblicata"
+          git pull --rebase && git push
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - uses: actions/deploy-pages@v4
+      - name: Pubblica su Instagram
+        run: |
+          sleep 60
+          set -o pipefail
+          python -u -m magazine.publish_social 2>&1 | sed 's/^/::notice::/'
+      - name: Salva gli id dei post Instagram
+        if: always()
+        run: |
+          git add data/ig_posts.json 2>/dev/null || exit 0
+          git diff --cached --quiet || git commit -m "Id post Instagram"
+          git pull --rebase && git push

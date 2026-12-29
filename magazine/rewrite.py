@@ -84,7 +84,7 @@ SCHEMA = {
         "titolo": {"type": "string", "description": "Titolo dell'articolo, max 90 caratteri"},
         "sommario": {"type": "string", "description": "Occhiello di 1-2 frasi"},
         "paragrafi": {"type": "array", "items": {"type": "string"}},
-        "categoria": {"type": "string", "enum": list(config.CATEGORIES.keys())},
+        "categoria": {"type": "string", "enum": [c for c in config.CATEGORIES if c != "Interviste"]},
         "tag": {"type": "array", "items": {"type": "string"}},
         "social_titolo": {"type": "string", "description": "Titolo per storia e copertina carosello, max 75 caratteri"},
         "social_sommario": {"type": "string", "description": "Una frase sotto il titolo della storia, max 110 caratteri"},

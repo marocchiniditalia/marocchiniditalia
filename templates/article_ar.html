@@ -26,10 +26,10 @@
     </aside>
     <div class="body">
       {{ article_body(tr.paragrafi or []) }}
-      <section class="sources">
+      {% if a.source_url %}<section class="sources">
         <h2>{{ t.sources }}</h2>
         <ul><li><a href="{{ a.source_url }}" rel="nofollow noopener" target="_blank" dir="auto">{{ a.source_name }} – {{ a.source_title }}</a></li></ul>
-      </section>
+      </section>{% endif %}
     </div>
   </div>
 </article>

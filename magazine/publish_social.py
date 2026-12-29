@@ -66,7 +66,16 @@ def post_instagram(item):
             if status in ("ERROR", "EXPIRED"):
                 raise RuntimeError(f"Instagram: immagine carosello {status}")
             time.sleep(5)
-    post_id = _ig_publish(media_type="CAROUSEL", children=",".join(children), caption=item["caption"])
+    extra = {}
+    if item.get("collaborators"):  # interviste: post in collaborazione, esce anche sul profilo dell'intervistato
+        extra["collaborators"] = json.dumps(item["collaborators"][:3])
+    try:
+        post_id = _ig_publish(media_type="CAROUSEL", children=",".join(children), caption=item["caption"], **extra)
+    except RuntimeError as e:
+        if not extra:
+            raise
+        print(f"[instagram] collaborazione non riuscita ({e}): pubblico senza")
+        post_id = _ig_publish(media_type="CAROUSEL", children=",".join(children), caption=item["caption"])
     print(f"[instagram] carosello pubblicato: {post_id}")
     # 2) Storia
     story_id = _ig_publish(media_type="STORIES", image_url=f"{base}/{item['story']}")

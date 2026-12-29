@@ -16,7 +16,7 @@
  "articleSection": a.categoria, "inLanguage": "it", "mainEntityOfPage": canonical,
  "author": {"@type": "Organization", "name": "Redazione " ~ site_name, "url": site_url ~ "/pagine/redazione.html"},
  "publisher": {"@type": "Organization", "name": site_name, "logo": {"@type": "ImageObject", "url": site_url ~ "/static/logo.png"}},
- "isBasedOn": a.source_url}|tojson }}</script>{% endblock %}
+ "isBasedOn": a.source_url or None}|tojson }}</script>{% endblock %}
 {% block content %}
 <article class="article">
   <nav class="crumbs" aria-label="Percorso"><a href="{{ root }}/index.html">{{ t.home }}</a><span aria-hidden="true">›</span><a href="{{ root }}/categoria/{{ a.categoria|catslug }}.html">{{ a.categoria }}</a></nav>
@@ -50,6 +50,7 @@
     <div class="body">
       {{ article_body(a.paragrafi) }}
 
+      {% if a.source_url %}
       <section class="sources">
         <h2>{{ t.sources }}</h2>
         <ul>
@@ -57,6 +58,9 @@
         </ul>
         <p class="sources-note">Articolo originale della redazione basato sulla fonte indicata. Hai notato un errore? <a href="{{ root }}/pagine/fonti-e-rettifiche.html">Chiedi una rettifica</a>.</p>
       </section>
+      {% else %}
+      <p class="sources-note">Intervista della redazione di {{ site_name }}.</p>
+      {% endif %}
       {% if a.tag %}<p class="tags">{% for tg in a.tag %}<span>{{ tg }}</span>{% endfor %}</p>{% endif %}
     </div>
   </div>

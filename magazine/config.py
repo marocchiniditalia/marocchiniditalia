@@ -49,6 +49,7 @@ CATEGORIES = {
     "Cultura": "#C98BD9",
     "Musica": "#D97BA6",
     "Personaggi": "#E8735A",
+    "Interviste": "#5FB8B0",   # solo interviste della redazione (cartella interviste/), mai notizie
 }
 # Frase brevissima mostrata sotto ogni sezione nel menu da telefono (deve stare in una o due righe corte).
 MENU_DESC = {
@@ -61,6 +62,7 @@ MENU_DESC = {
     "Cultura": "Cinema, libri, eventi",
     "Musica": "Uscite e concerti",
     "Personaggi": "Volti di origine marocchina",
+    "Interviste": "Voci della comunità",
 }
 # Descrizione di ogni sezione e nome in arabo (per la versione araba del sito).
 CATEGORY_INFO = {
@@ -75,6 +77,8 @@ CATEGORY_INFO = {
     "Musica": ("Nuove uscite, concerti e classifiche dei cantanti marocchini e di origine marocchina.", "الموسيقى"),
     "Personaggi": ("Calciatori, artisti e volti noti di origine marocchina: le notizie che li riguardano.",
                    "شخصيات"),
+    "Interviste": ("Le storie dei marocchini d'Italia raccontate da loro: imprenditori, artisti, sportivi, "
+                   "volontari e volti della comunità.", "حوارات"),
 }
 # La sezione "Guide pratiche" non è scritta dall'AI: le guide sono file in content/guide/ (vedi README).
 GUIDES_NAME = "Guide pratiche"
