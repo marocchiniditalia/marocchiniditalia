@@ -68,3 +68,10 @@ jobs:
           sleep 60
           set -o pipefail
           python -u -m magazine.publish_social 2>&1 | sed 's/^/::notice::/'
+
+      - name: Salva gli id dei post Instagram (per il riepilogo della domenica)
+        if: always()
+        run: |
+          git add data/ig_posts.json 2>/dev/null || exit 0
+          git diff --cached --quiet || git commit -m "Id post Instagram"
+          git pull --rebase && git push

@@ -111,7 +111,8 @@ def make_story(article, photo):
         pill_y = min(y + 40, bottom - 120)
 
     # bottone stile "vai alla notizia" (visivo: il link va in bio)
-    label = f"LEGGI SU {config.SITE_DOMAIN.upper()}" if config.SITE_DOMAIN else "LEGGI L'ARTICOLO COMPLETO"
+    label = article.get("pulsante") or (f"LEGGI SU {config.SITE_DOMAIN.upper()}" if config.SITE_DOMAIN
+                                        else "LEGGI L'ARTICOLO COMPLETO")
     fb = font(SANS_BOLD, 30)
     pw = int(d.textlength(label, font=fb)) + 70
     d.rounded_rectangle([x, pill_y, x + pw, pill_y + 76], radius=38, fill=WHITE)
@@ -207,15 +208,15 @@ def slide_text(article, sentence, photo, n, total):
     return img
 
 
-def slide_cta(article):
+def slide_cta(article, righe=("Leggi l'articolo", "completo")):
     img = carousel_canvas()
     d = ImageDraw.Draw(img)
     x0, y0, x1, y1 = CARD_BOX
     paste_logo(img, CW // 2, (y0 + y1) // 2 - 230, 260)
     cy = (y0 + y1) // 2 + 0
     fbig = font(SERIF_BOLD, 66)
-    d.text((CW // 2, cy), "Leggi l'articolo", font=fbig, fill=WHITE, anchor="mm")
-    d.text((CW // 2, cy + 82), "completo", font=fbig, fill=WHITE, anchor="mm")
+    d.text((CW // 2, cy), righe[0], font=fbig, fill=WHITE, anchor="mm")
+    d.text((CW // 2, cy + 82), righe[1], font=fbig, fill=WHITE, anchor="mm")
     d.text((CW // 2, cy + 190), config.SITE_DOMAIN or "Link in bio", font=font(SANS_BOLD, 40), fill=GOLD_TEXT, anchor="mm")
     if config.SITE_DOMAIN:
         d.text((CW // 2, cy + 245), "link in bio", font=font(SANS, 32), fill=GREY, anchor="mm")

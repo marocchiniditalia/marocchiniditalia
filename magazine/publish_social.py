@@ -71,6 +71,7 @@ def post_instagram(item):
     # 2) Storia
     story_id = _ig_publish(media_type="STORIES", image_url=f"{base}/{item['story']}")
     print(f"[instagram] storia pubblicata: {story_id}")
+    return post_id
 
 
 # ---------------- TikTok ----------------
@@ -192,7 +193,14 @@ def main():
                 print(f"[kit] errore: {e}")
         if ig_on:
             try:
-                post_instagram(item)
+                post_id = post_instagram(item)
+                slug = (item.get("url") or "").removeprefix("articoli/").removesuffix(".html")
+                if slug:  # per il riepilogo della domenica (mi piace e commenti)
+                    path = os.path.join(config.ROOT, "data", "ig_posts.json")
+                    ids = json.load(open(path, encoding="utf-8")) if os.path.exists(path) else {}
+                    ids[slug] = post_id
+                    with open(path, "w", encoding="utf-8") as f:
+                        json.dump(ids, f, indent=0)
             except Exception as e:
                 failures += 1
                 print(f"[instagram] errore: {e}")
