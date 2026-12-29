@@ -94,8 +94,18 @@ def from_link(url, archive):
         last = [p for p in urlparse(url).path.split("/") if p][-1].rsplit(".", 1)[0]
         title = last.replace("-", " ").capitalize()
     site = html.unescape(meta("og:site_name")) or urlparse(url).netloc.removeprefix("www.")
-    item = {"kind": "headline", "source_url": url, "source_title": title, "source_name": site,
-            "source_lang": "it", "text": html.unescape(meta("og:description") or meta("description")),
+    # Testo dell'articolo originale (paragrafi della pagina): è la fonte scelta dalla redazione.
+    paras = [html.unescape(re.sub(r"<[^>]+>", "", p)).strip() for p in re.findall(r"<p[^>]*>(.*?)</p>", page, re.S)]
+    junk = re.compile(r"cookie|whatsapp|iscriversi|newsletter|abbonati|pubblicit|immagine illustrativa|generata con ia", re.I)
+    body = "\n".join(p for p in paras if len(p) > 60 and not junk.search(p))[:6000]
+    # la pagina può contenere anche titoli di ALTRE notizie (box "leggi anche"): lo diciamo esplicitamente
+    body = ("[Testo estratto dalla pagina: usa SOLO i paragrafi che riguardano la notizia del titolo; "
+            "ignora le frasi su altre notizie]\n" + body)
+    summary = html.unescape(meta("og:description") or meta("description"))
+    print(f"[link] testo trovato: {len(body)} caratteri")
+    item = {"kind": "article" if len(body) > 400 else "headline",  # senza testo: Claude cerca i fatti sul web
+            "source_url": url, "source_title": title, "source_name": site,
+            "source_lang": "it", "text": (summary + "\n\n" + body).strip(),
             "published": datetime.now(timezone.utc).isoformat()}
     print(f"[link] {site}: {title}")
     drafts = _load(config.DRAFTS_FILE, [])
