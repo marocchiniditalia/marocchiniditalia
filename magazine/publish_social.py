@@ -197,6 +197,11 @@ copia la didascalia, pubblica su Instagram e TikTok. Poi chiudi questa richiesta
 
 
 def main():
+    if not config.SOCIAL_ATTIVI:
+        print("Social in pausa fino al lancio: pubblico solo sul sito (SOCIAL_ATTIVI = False in config.py).")
+        if os.path.exists(config.NEW_STORIES_FILE):
+            os.remove(config.NEW_STORIES_FILE)
+        return
     if not os.path.exists(config.NEW_STORIES_FILE):
         print("Nessun estratto nuovo da pubblicare.")
         return
