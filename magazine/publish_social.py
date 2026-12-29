@@ -14,9 +14,11 @@ import requests
 
 from . import config
 
-IG_USER_ID = os.getenv("IG_USER_ID", "")
-IG_ACCESS_TOKEN = os.getenv("IG_ACCESS_TOKEN", "")
-IG_HOST = (os.getenv("IG_GRAPH_HOST") or "graph.instagram.com")  # graph.facebook.com se usi Facebook Login
+IG_USER_ID = os.getenv("IG_USER_ID", "").strip()
+IG_ACCESS_TOKEN = os.getenv("IG_ACCESS_TOKEN", "").strip()
+# Il tipo di token decide l'indirizzo: "IG..." = login di Instagram, "EAA..." = token Facebook/Meta Business
+IG_HOST = (os.getenv("IG_GRAPH_HOST")
+           or ("graph.facebook.com" if IG_ACCESS_TOKEN.strip().startswith("EAA") else "graph.instagram.com"))
 IG_VERSION = (os.getenv("GRAPH_API_VERSION") or "v27.0")
 
 TIKTOK_CLIENT_KEY = os.getenv("TIKTOK_CLIENT_KEY", "")
