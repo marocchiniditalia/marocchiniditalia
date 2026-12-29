@@ -85,18 +85,18 @@
 {% endif %}
 {% endmacro %}
 
-{# "Siamo anche qua": chiude ogni articolo e guida e porta i lettori su Instagram e TikTok #}
+{# "Siamo anche qua": chiude ogni articolo e guida e porta i lettori sui social e sui canali #}
 {% macro follow_us(id="fu", big=False) %}
 <section class="follow{% if big %} follow-big{% endif %}" aria-labelledby="{{ id }}-title">
   <div class="follow-glow" aria-hidden="true"></div>
   <p class="follow-kicker">Siamo anche qua</p>
-  <h2 id="{{ id }}-title">Seguici su Instagram e TikTok</h2>
-  <p>Le notizie in breve, le storie e i video della comunità, ogni giorno sui nostri social.</p>
+  <h2 id="{{ id }}-title">Seguici dove preferisci</h2>
+  <p>Le notizie in breve, le storie e i video della comunità, ogni giorno sui nostri social e sui canali WhatsApp e Telegram.</p>
   <div class="follow-btns">
-    {% for key, label in [("instagram", "Instagram"), ("tiktok", "TikTok")] %}
+    {% for key, label in [("instagram", "Instagram"), ("tiktok", "TikTok"), ("whatsapp", "WhatsApp"), ("telegram", "Telegram")] %}
     {% if social_urls.get(key) %}
     {% set handle = social_urls[key].rstrip('/').split('/')[-1] %}
-    <a class="follow-btn {{ key }}" href="{{ social_urls[key] }}" rel="noopener me" target="_blank">{{ icon(key) }}<span><small>Seguici su</small>{{ label }}<em>{{ handle if handle.startswith('@') else '@' ~ handle }}</em></span></a>
+    <a class="follow-btn {{ key }}" href="{{ social_urls[key] }}" rel="noopener me" target="_blank">{{ icon(key) }}<span><small>{{ "Unisciti al canale" if key in ("whatsapp", "telegram") else "Seguici su" }}</small>{{ label }}{% if key not in ("whatsapp",) %}<em>{{ handle if handle.startswith('@') else '@' ~ handle }}</em>{% else %}<em>Canale ufficiale</em>{% endif %}</span></a>
     {% else %}
     <span class="follow-btn {{ key }} soon" aria-disabled="true">{{ icon(key) }}<span><small>Presto su</small>{{ label }}</span></span>
     {% endif %}

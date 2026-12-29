@@ -97,7 +97,7 @@ SOCIAL = {
     "tiktok": "https://www.tiktok.com/@marocchini.ditali",
     "facebook": "",
     "telegram": "https://t.me/marocchini_ditalia",
-    "whatsapp": "",    # link del canale WhatsApp
+    "whatsapp": "https://whatsapp.com/channel/0029VbA8lzwAzNbu5eWhG92q",  # canale WhatsApp
     "youtube": "",
     "x": "",
 }
