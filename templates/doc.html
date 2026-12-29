@@ -16,7 +16,7 @@
   {% if is_guide %}<p class="note">{{ t.guide_warning }}</p>{% endif %}
   <div class="body">
     {{ doc.html }}
-    {% if doc.slug == "contatti" %}{{ contact_form(contact_email, site_url, root, "page") }}{% endif %}
+    {% if doc.slug == "contatti" %}{{ contact_form(form_email, site_url, root, "page") }}{% endif %}
     {% if doc.fonti %}
     <section class="sources">
       <h2>{{ t.sources }}</h2>

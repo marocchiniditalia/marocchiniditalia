@@ -113,7 +113,7 @@
       <div class="foot-contact">
         <h2>Contatti</h2>
         {% if contact_email %}<p><a class="mail" href="mailto:{{ contact_email }}">{{ contact_email }}</a></p>{% endif %}
-        {{ contact_form(contact_email, site_url, root, "foot") }}
+        {{ contact_form(form_email, site_url, root, "foot") }}
       </div>
     </div>
     <p class="copy">© {{ year }} Marocchini d'Italia · {{ t.rights }}

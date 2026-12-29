@@ -288,7 +288,7 @@ def build_site(articles: list):
         "categories": cats, "category_info": config.CATEGORY_INFO,
         "guides_name": config.GUIDES_NAME, "guides_info": config.GUIDES_INFO,
         "pages": {p["slug"]: p for p in pages}, "guides": guides, "social": social,
-        "newsletter_url": config.NEWSLETTER_URL, "contact_email": config.CONTACT_EMAIL, "year": now.year,
+        "newsletter_url": config.NEWSLETTER_URL, "contact_email": config.CONTACT_EMAIL, "form_email": config.FORM_EMAIL, "year": now.year,
         "ticker": articles[:10],
         "build_date": f"{now.day} {MESI[now.month - 1]} {now.year}",
     }

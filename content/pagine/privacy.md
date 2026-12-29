@@ -8,7 +8,7 @@ fonti:
 - FormSubmit (servizio usato dal modulo di contatto) | https://formsubmit.co
 - Garante per la protezione dei dati personali | https://www.garanteprivacy.it
 ---
-Contatto: [marocchiniditalia04@gmail.com](mailto:marocchiniditalia04@gmail.com)
+Contatto: [redazione@marocchiniditalia.it](mailto:redazione@marocchiniditalia.it)
 
 ## Dati raccolti dal sito
 Marocchini d'Italia è un sito statico. **Non usiamo strumenti di statistica, pubblicità o profilazione** e non ci sono registrazioni.
