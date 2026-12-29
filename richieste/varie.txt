@@ -1,2 +1,2 @@
 1
-# numero di notizie da pubblicare subito, ognuna di una sezione diversa (recupero delle 18:35)
+# numero di notizie da pubblicare subito, ognuna di una sezione diversa (notizia delle 21)

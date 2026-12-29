@@ -6,8 +6,6 @@ on:
   push:
     paths: ["richieste/varie.txt"]
   workflow_dispatch:
-  schedule:
-    - cron: "45 19 29 12 *"   # pubblicazione extra una tantum: 29/12/2026 verso le 21 (ora italiana)
 
 permissions:
   contents: write
