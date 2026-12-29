@@ -256,6 +256,7 @@ def build_social(article: dict, out_root: str = None, save_cover: bool = True) -
     with open(os.path.join(out_dir, "didascalia.txt"), "w", encoding="utf-8") as f:
         f.write(caption)
     files["caption"] = caption
+    files["summary"] = article.get("sommario", "")
     # copertina dell'articolo per il sito: salvata in static/covers (resta nel repository)
     if images and save_cover:
         covers_dir = os.path.join(config.STATIC_DIR, "covers")

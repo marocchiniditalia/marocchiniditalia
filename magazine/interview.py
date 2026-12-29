@@ -239,7 +239,7 @@ def build(path):
     with open(os.path.join(out_dir, "didascalia.txt"), "w", encoding="utf-8") as f:
         f.write(caption)
     item = {"title": titolo, "url": f"articoli/{slug}.html", "story": f"social/{slug}/storia.jpg",
-            "carousel": carousel, "caption": caption, "collaborators": [handle] if handle else []}
+            "carousel": carousel, "caption": caption, "summary": article["sommario"], "collaborators": [handle] if handle else []}
     return article, item
 
 

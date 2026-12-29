@@ -1,4 +1,4 @@
-"""Pubblica gli estratti su Instagram (carosello + storia) e TikTok (post foto).
+"""Pubblica gli estratti su Instagram (carosello + storia), Telegram (canale) e TikTok (post foto).
 
 Va eseguito DOPO che il sito è online, perché Instagram e TikTok scaricano
 immagini e video dagli URL pubblici del sito.
@@ -24,8 +24,37 @@ IG_VERSION = (os.getenv("GRAPH_API_VERSION") or "v27.0")
 TIKTOK_CLIENT_KEY = os.getenv("TIKTOK_CLIENT_KEY", "")
 TIKTOK_CLIENT_SECRET = os.getenv("TIKTOK_CLIENT_SECRET", "")
 TIKTOK_REFRESH_TOKEN = os.getenv("TIKTOK_REFRESH_TOKEN", "")
+# Telegram: il bot (token nel secret TELEGRAM_BOT_TOKEN) deve essere amministratore del canale.
+TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
+TELEGRAM_CHAT = (os.getenv("TELEGRAM_CHAT") or "@marocchini_ditalia").strip()
 # Finché l'app TikTok non supera l'audit, si può pubblicare solo in privato (SELF_ONLY).
 TIKTOK_PRIVACY = (os.getenv("TIKTOK_PRIVACY") or "SELF_ONLY")
+
+
+# ---------------- Telegram ----------------
+
+def post_telegram(item):
+    """Foto di copertina + titolo + riassunto + pulsante per leggere l'articolo."""
+    import html
+    link = f"{config.SITE_URL}/{item.get('url', '')}"
+    text = f"<b>{html.escape(item['title'])}</b>"
+    if item.get("summary"):
+        text += f"\n\n{html.escape(item['summary'])}"
+    text += f"\n\n👉 <a href=\"{link}\">Leggi l'articolo completo</a>"
+    payload = {"chat_id": TELEGRAM_CHAT, "caption": text[:1024], "parse_mode": "HTML",
+               "reply_markup": json.dumps({"inline_keyboard": [[{"text": "📰 Leggi l'articolo", "url": link}]]})}
+    photo = (item.get("carousel") or [None])[0]
+    if photo:
+        payload["photo"] = f"{config.SITE_URL}/{photo}"
+        method = "sendPhoto"
+    else:
+        payload["text"] = payload.pop("caption")
+        method = "sendMessage"
+    r = requests.post(f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/{method}", data=payload, timeout=60)
+    data = r.json()
+    if not data.get("ok"):
+        raise RuntimeError(data.get("description", r.status_code))
+    print(f"[telegram] pubblicato sul canale {TELEGRAM_CHAT}")
 
 
 # ---------------- Instagram ----------------
@@ -184,6 +213,10 @@ def main():
     if not tt_on:
         print("[tiktok] credenziali assenti: salto")
 
+    tg_on = bool(TELEGRAM_BOT_TOKEN)
+    if not tg_on:
+        print("[telegram] token assente: salto")
+
     tt_token = None
     if tt_on:
         try:
@@ -213,6 +246,12 @@ def main():
             except Exception as e:
                 failures += 1
                 print(f"[instagram] errore: {e}")
+        if tg_on:
+            try:
+                post_telegram(item)
+            except Exception as e:
+                failures += 1
+                print(f"[telegram] errore: {e}")
         if tt_token:
             try:
                 post_tiktok(item, tt_token)

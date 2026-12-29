@@ -72,7 +72,7 @@ STRINGS = {
 }
 
 SOCIAL_LABELS = {"instagram": "Instagram", "tiktok": "TikTok", "facebook": "Facebook",
-                 "whatsapp": "WhatsApp", "youtube": "YouTube", "x": "X"}
+                 "telegram": "Telegram", "whatsapp": "WhatsApp", "youtube": "YouTube", "x": "X"}
 
 
 # ------------------------------------------------------------------ utilità
