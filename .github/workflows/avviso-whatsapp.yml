@@ -1,7 +1,7 @@
-name: Avviso WhatsApp
+name: Avvisi WhatsApp e TikTok
 
-# Manda in privato sul bot Telegram il messaggio WhatsApp pronto per un articolo già pubblicato.
-# Si avvia scrivendo in richieste/whatsapp.txt lo slug dell'articolo, oppure "ultima".
+# Manda in privato sul bot Telegram il messaggio WhatsApp e il video TikTok per un articolo già pubblicato.
+# richieste/whatsapp.txt: riga 1 = slug dell'articolo oppure "ultima"; riga 2 (facoltativa) = canali, es. "tiktok".
 on:
   push:
     paths: ["richieste/whatsapp.txt"]
@@ -25,8 +25,11 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-      - run: pip install -r requirements.txt
+      - name: Installa dipendenze
+        run: |
+          pip install -r requirements.txt
+          sudo apt-get install -y -qq fonts-noto-core fonts-dejavu-core > /dev/null
       - name: Manda l'avviso
         run: |
           set -o pipefail
-          python -u -m magazine.publish_social --avviso "$(head -n1 richieste/whatsapp.txt | tr -d '[:space:]')" 2>&1 | sed 's/^/::notice::/'
+          python -u -m magazine.publish_social --avviso "$(head -n1 richieste/whatsapp.txt | tr -d '[:space:]')" "$(sed -n 2p richieste/whatsapp.txt | grep -v '^#' | tr -d '[:space:]')" 2>&1 | sed 's/^/::notice::/'

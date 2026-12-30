@@ -286,6 +286,14 @@ def solo_canali():
             except Exception as e:
                 failures += 1
                 print(f"[whatsapp] errore: {e}")
+        if "tiktok" in canali:
+            try:
+                a = _article_for(item)
+                if not (a and tiktok_alert(a)):
+                    failures += 1
+            except Exception as e:
+                failures += 1
+                print(f"[tiktok] errore: {e}")
     os.remove(config.NEW_STORIES_FILE)
     if failures:
         sys.exit(1)
@@ -358,6 +366,12 @@ def main():
             open_whatsapp(item)
         except Exception as e:
             print(f"[whatsapp] errore: {e}")
+        try:
+            a = _article_for(item)
+            if a:
+                tiktok_alert(a)
+        except Exception as e:
+            print(f"[tiktok] video non creato: {e}")
         if tt_token:
             try:
                 post_tiktok(item, tt_token)
@@ -370,21 +384,71 @@ def main():
         sys.exit(1)
 
 
-def avviso_articolo(slug="ultima"):
-    """Manda in privato l'avviso WhatsApp per un articolo già pubblicato (slug, oppure "ultima")."""
+def _article_for(item_or_slug):
     articles = json.load(open(config.DATA_FILE, encoding="utf-8"))
     articles.sort(key=lambda a: a.get("created") or a["published"], reverse=True)
-    a = articles[0] if slug in ("", "ultima") else next((x for x in articles if x["slug"] == slug), None)
+    slug = item_or_slug
+    if isinstance(item_or_slug, dict):
+        slug = (item_or_slug.get("url") or "").removeprefix("articoli/").removesuffix(".html")
+    if slug in ("", "ultima"):
+        return articles[0] if articles else None
+    return next((x for x in articles if x["slug"] == slug), None)
+
+
+def tiktok_alert(article):
+    """Crea il video flash e lo manda in privato alla redazione su Telegram, con la didascalia da copiare.
+    Su TikTok si pubblica a mano dall'app (con la musica di tendenza). Torna True se inviato."""
+    import html
+    from .photos import load_images
+    from .video import build_video
+    if not (TELEGRAM_BOT_TOKEN and TELEGRAM_ADMIN_CHAT):
+        print("[tiktok] TELEGRAM_ADMIN_CHAT assente: niente video in privato")
+        return False
+    photos = [p["image"] for p in load_images(article.get("foto", []))]
+    path = os.path.join(config.SOCIAL_DIR, article["slug"], "video.mp4")
+    print(f"[tiktok] creo il video ({len(photos)} foto)...")
+    build_video(article, photos, path)
+    caption = article.get("social_didascalia", article["titolo"])
+    caption += "\n\nArticolo completo: link in bio" + (f" · {config.SITE_DOMAIN}" if config.SITE_DOMAIN else "")
+    caption += "\n\n" + " ".join(f"#{h}" for h in article.get("hashtag", []))
+    with open(path, "rb") as f:
+        r = requests.post(f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/sendVideo", timeout=300,
+                          data={"chat_id": TELEGRAM_ADMIN_CHAT, "supports_streaming": "true", "width": 1080, "height": 1920,
+                                "caption": f"🎬 Video per TikTok: {article['titolo']}"[:1024]},
+                          files={"video": ("video.mp4", f, "video/mp4")})
+    if not r.json().get("ok"):
+        print(f"[tiktok] video non inviato: {r.json().get('description')}")
+        return False
+    msg = ("🎬 <b>Per TikTok</b>\n\n1️⃣ Tieni premuto il video sopra → <b>Salva</b>\n"
+           "2️⃣ Su TikTok carica il video e scegli la musica\n"
+           "3️⃣ <b>Tocca il riquadro</b> per copiare la didascalia e incollala\n\n"
+           f"<pre>{html.escape(caption)}</pre>")
+    requests.post(f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/sendMessage", timeout=60,
+                  data={"chat_id": TELEGRAM_ADMIN_CHAT, "text": msg[:4096], "parse_mode": "HTML"})
+    print("[tiktok] video inviato in privato su Telegram")
+    return True
+
+
+def avviso_articolo(slug="ultima", canali=("whatsapp", "tiktok")):
+    """Manda in privato gli avvisi (WhatsApp e/o video TikTok) per un articolo già pubblicato."""
+    a = _article_for(slug)
     if not a:
-        sys.exit(f"[whatsapp] articolo non trovato: {slug}")
+        sys.exit(f"[avviso] articolo non trovato: {slug}")
     item = {"title": a["titolo"], "summary": a.get("sommario", ""), "url": f"articoli/{a['slug']}.html"}
-    print(f"--> {item['title']}")
-    if not whatsapp_alert(item):
+    print(f"--> {item['title']} ({', '.join(canali)})")
+    ok = True
+    if "whatsapp" in canali:
+        ok = whatsapp_alert(item) and ok
+    if "tiktok" in canali:
+        ok = tiktok_alert(a) and ok
+    if not ok:
         sys.exit(1)
 
 
 if __name__ == "__main__":
     if "--avviso" in sys.argv:
-        avviso_articolo(sys.argv[sys.argv.index("--avviso") + 1] if len(sys.argv) > sys.argv.index("--avviso") + 1 else "ultima")
+        args = sys.argv[sys.argv.index("--avviso") + 1:]
+        canali = tuple(c for c in (args[1] if len(args) > 1 else "whatsapp,tiktok").split(",") if c) or ("whatsapp", "tiktok")
+        avviso_articolo(args[0] if args else "ultima", canali)
     else:
         main()

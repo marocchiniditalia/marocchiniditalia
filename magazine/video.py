@@ -222,7 +222,7 @@ def build_video(article: dict, photos: list, out_path: str) -> str:
     audio = out_path + ".wav"
     _silence(audio, total)
     writer = imageio_ffmpeg.write_frames(out_path, (W, H), fps=FPS, codec="libx264", pix_fmt_out="yuv420p",
-                                         quality=None, bitrate="6M", macro_block_size=8,
+                                         quality=None, bitrate="4M", macro_block_size=8,
                                          output_params=["-preset", "medium", "-movflags", "+faststart"],
                                          audio_path=audio, audio_codec="aac")
     writer.send(None)
