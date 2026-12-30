@@ -1,5 +1,54 @@
 [
  {
+  "kind": "headline",
+  "source_name": "La Pressa",
+  "source_lang": "it",
+  "source_url": "https://news.google.com/rss/articles/CBMi8wFBVV95cUxNSEoxaVBsN2tPN0tpcXk5aktVT2RvNm5uWE9ld1pzMnhPUG4xN1A5enRocXA3ZjJxZ0s0RThBaHRLLXFTVXBhMjVuRkJ3YkhaQ3FYZHU2TW9ZUWZQTmhScWM3TWs5cWlWZHlrRWJadmJ3eDlmbVdrczB1bm5fa3RGOGd1aFlVcTJNMEV2SEkzNm5ENXZjTGtjUlFiTVlRTk81ZTVsT0tPazktMmdqbXR0TE4wYjFtNG43cmJQYXUtS2E1b2hDRV82b0R6VzlZRjl3b3FpdUZsVUczemx4cy1GZFdUaC1oSS1DSlBaOWVDSnpqck0?oc=5",
+  "source_title": "Orrore a Modena, la vittima della violenza sessuale è una giovane italiana di Carpi, l'aggressore è un marocchino 46enne regolare in Italia - La Pressa",
+  "source_categories": [],
+  "published": "2026-12-30T18:49:00+00:00",
+  "text": "Orrore a Modena, la vittima della violenza sessuale è una giovane italiana di Carpi, l'aggressore è un marocchino 46enne regolare in Italia    La Pressa"
+ },
+ {
+  "kind": "headline",
+  "source_name": "Calcio a 5 Live",
+  "source_lang": "it",
+  "source_url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE1wQ2dNVVNjeVJHX1RWRHI4TnpPRnREaVBhN0ZXRHcxb0pIeTUtakVhRW5sSnRjbG9SRzZ5NGMzdVRzZmJzN1hrQUZJUE1URUZRZTFYVjdoa01Nd1Z1b1NXMlhn?oc=5",
+  "source_title": "PGS Avis Isola, Zitouni è sul #futsalmercato. Marocco si trasferisce al Cantarana - Calcio a 5 Live",
+  "source_categories": [],
+  "published": "2026-12-30T18:34:08+00:00",
+  "text": "PGS Avis Isola, Zitouni è sul #futsalmercato. Marocco si trasferisce al Cantarana    Calcio a 5 Live"
+ },
+ {
+  "kind": "full",
+  "source_name": "Hespress EN",
+  "source_lang": "en",
+  "source_url": "https://en.hespress.com/152019-french-pm-blames-ai-for-wave-of-hacks-after-parliament-site-hit.html",
+  "source_title": "French PM blames AI for 'wave' of hacks after parliament site hit",
+  "source_categories": [
+   "General",
+   "AI",
+   "cybersecurity"
+  ],
+  "published": "2026-12-30T18:31:39+00:00",
+  "text": "French Prime Minister Sebastien Lecornu warned Wednesday that the country faced an “unprecedented wave” of AI-powered cyberattacks after a hacker brought down the website of the national parliament in the latest incident.\n\n The National Assembly’s website was inaccessible on Wednesday after being targeted overnight, leading it to display a black page with the message “Defaced by 0xRuby” and a drawing of a pink-haired character.\n\n A fellow site, www.elections-legislatives.fr, which has information about parliamentary elections, was also attacked and offline on Wednesday.\n\n “France is facing an unprecedented wave of cyberattacks in scale and intensity,” Lecornu wrote on social media. “Artificial intelligence now enables attacks to be carried out on an industrial scale, putting our cyberdefense capabilities, as well as those of our international partners, under severe strain.”\n\n Experts say new AI-assisted hacking tools have outpaced cyberdefence capabilities, leaving many public institutions and companies vulnerable to intruders.\n\n The targeting of public institutions and an elections website comes ahead of multi-round presidential and parliamentary elections next year which will take place from April.\n\n On December 22, the body that issues press cards to French journalists said data it holds on nearly 157,000 people had been exposed, including working and retired media workers.\n\n A day later, a data theft from a state property registry saw a hacker access 81 million property registry records that included 35 million login details of people and of nearly 3.5 million companies, according to the economy ministry.\n\n “We have been hit by a massive wave of attacks for almost a week now, targeting public institutions in particular,” Philippe Latombe, a lawmaker from the centrist MoDem party who is specialised in digital affairs, told AFP.\n\n According to FrenchBreaches, a website specialised in hacks, the attack on the National Assembly website appears to have been done by the same person or group behind the tax registry data theft.\n\n – Companies and institutions –\n\n Major companies as well as public institutions have been hit in France recently, including the interior, health, and labour ministries, as well as the treasury.\n\n Retail chain Monoprix retail chain also said Tuesday it had fallen victim to a cyberattack, with customers’ personal data held on store loyalty accounts potentially compromised.\n\n In October, freezers and refrigerators in hundreds of supermarkets across the country saw their thermostats changed remotely so that food heated up and had to be thrown away.\n\n Paris has pointed the finger at Iran’s Islamic Revolutionary Guard Corps (IRGC) for that attack, while similar incidents were reported in at least 11 other European countries in early November.\n\n Tehran has dismissed the accusation as “baseless”.\n\n Alain Bouillé, executive director of Cesin, a body that brings together cybersecurity experts from major French companies, told AFP there has been an “exponential increase in cyberattacks since this summer.”\n\n He warned that AI tools “accessible to practically everyone” can “exploit on an industrial scale and in a systematic manner, every vulnerability that exist in systems connected to the internet,” with a particularly high success rate, “close to 100 percent”.\n\n Also Wednesday, Google revealed that an unidentified hacker had accessed and copied code from two of its AI models, known as Gemini 4 Hydrogen and Carbon, in a cloud-based “testing environment.”"
+ },
+ {
+  "kind": "full",
+  "source_name": "Hespress FR",
+  "source_lang": "fr",
+  "source_url": "https://fr.hespress.com/502354-andrea-bocelli-en-concert-au-theatre-royal-de-rabat-le-14-janvier.html",
+  "source_title": "Andrea Bocelli en concert au Théâtre Royal de Rabat le 14 janvier",
+  "source_categories": [
+   "Culture",
+   "Andrea Bocelli",
+   "Concert",
+   "Théâtre Royal de Rabat"
+  ],
+  "published": "2026-12-30T18:16:12+00:00",
+  "text": "Le Théâtre Royal de Rabat accueillera, le 14 janvier prochain, le Maestro Andrea Bocelli pour l’unique date de sa tournée mondiale « Romanza – 30th Anniversary World Tour » au Maroc, accompagné par l’Orchestre Symphonique Royal. \n\n Cette rencontre avec l’une des grandes voix de la scène internationale s’inscrit dans la célébration des 30 ans de l’album Romanza, véritable tournant dans la carrière du ténor italien, indique un communiqué du Théâtre Royal de Rabat.\n\n Porté par un succès international et des ventes qui en font l’un des albums les plus vendus au monde, Romanza, paru en 1997, marque une étape importante dans la carrière d’Andrea Bocelli, contribuant à faire connaître sa voix auprès d’un large public.\n\n L’album réunit plusieurs titres devenus emblématiques de son répertoire, parmi lesquels Con te partirò, Vivo per lei et Romanza. En 1999, avec la sortie de Sogno, le ténor confirme son rayonnement international, notamment grâce à The Prayer, interprété en duo avec Céline Dion.\n\n Au fil de sa carrière, Andrea Bocelli a fait dialoguer le répertoire lyrique et la musique populaire, touchant des publics bien au-delà des amateurs d’opéra. Sa voix l’a conduit sur de grandes scènes internationales et lors de nombreux rendez-vous artistiques à travers le monde.\n\n Cette venue s’inscrit ainsi dans l’ambition du Théâtre Royal de Rabat de faire de sa scène un espace de rencontre entre les grandes signatures internationales et les différentes expressions du spectacle vivant. A travers une programmation qui explore les styles, les disciplines et les cultures, le Théâtre Royal de Rabat s’adresse à des publics de tous horizons et de toutes générations. De l’opéra au théâtre, de la danse à la musique classique, des concerts aux créations marocaines et internationales, sa programmation fait place à des propositions variées et encourage la découverte.\n\n Une des voix les plus aimées au monde, Bocelli, né le 22 septembre 1958 à Lajatico, en Toscane, commence le piano à six ans, puis apprend la flûte et le saxophone. Il garde la musique au cœur de sa vie, mais il étudie d’abord le droit à l’Université de Pise et exerce comme avocat commis d’office.\n\n En 1994, il remporte la catégorie des nouveaux talents du 44e Festival de Sanremo avec « Il mare calmo della sera ». Le célèbre ténor a enregistré 15 albums studio solo, pop et classiques, ainsi que neuf opéras complets.\n\n Le Maestro Bocelli a établi d’innombrables records ; à ce jour, il a vendu près de 90 millions de disques et cumulé plus de 25 milliards d’écoutes en streaming. Il a porté la musique classique en tête des classements pop internationaux. Il a reçu un Golden Globe et possède son étoile sur le Hollywood Walk of Fame. En 2026 et 2027, le Maestro célèbre les 30 ans de Romanza avec le Romanza 30th Anniversary World Tour, produit par AEG Presents.\n\n Fondé le 28 août 2007, l’Orchestre Symphonique Royal (OSR) œuvre, de son côté, à promouvoir l’excellence des musiciens marocains et contribue au rayonnement de la musique symphonique et du jazz.\n\n En 17 saisons artistiques, il a donné plus de 434 concerts, répartis sur 170 programmes, couvrant un répertoire allant des grandes œuvres classiques à la création contemporaine, en passant par le jazz et la musique de chambre.\n\n Il s’est notamment illustré lors du Festival Mawazine, où il a accompagné des artistes de renommée internationale tels que Sting, Roger Hodgson, Nigel Kennedy et George Benson.\n\n L’OSR a également pris part à de prestigieux événements internationaux et accompagné plusieurs grandes productions chorégraphiques et lyriques, parmi lesquelles Casse-Noisette, Le Lac des cygnes, La Belle au bois dormant, Coppélia, Don Quichotte, La Traviata et Giselle.\n\n Imaginé par l’architecte Zaha Hadid, le Théâtre Royal de Rabat prend place au cœur de la vallée du Bouregreg. Ses lignes fluides, inspirées des ondulations du fleuve, en font un repère du paysage culturel et architectural de la capitale. Il constitue la première réalisation achevée de Zaha Hadid Architects sur le continent africain.\n\n Pensé pour accueillir toutes les formes du spectacle vivant, le Théâtre développe une programmation pluridisciplinaire qui fait dialoguer les artistes, les disciplines et les cultures. Opéra, théâtre, danse, musique classique, concerts et musiques actuelles : la diversité des propositions s’adresse à des publics de tous âges et de toutes sensibilités.\n\n À travers son architecture, ses équipements et sa programmation, le Théâtre Royal de Rabat entend faire de chaque rencontre artistique une occasion de découverte, de partage et de transmission, tout en contribuant au rayonnement culturel de Rabat."
+ },
+ {
   "kind": "full",
   "source_name": "Hespress FR",
   "source_lang": "fr",
@@ -306,6 +355,16 @@
   ],
   "published": "2026-12-30T14:12:40+00:00",
   "text": "Une loi interdisant aux enfants de moins de 15 ans l’utilisation des réseaux sociaux sera appliquée en Grèce à compter du 1er janvier, a annoncé le Premier ministre, Kyriakos Mitsotakis. \n\n Adopté en octobre dernier par le Parlement grec, ce texte législatif imposera une vérification de l’âge sur les réseaux sociaux et prévoit des sanctions en cas de non-conformité des entreprises. Cette réglementation s’applique notamment à Facebook, Instagram, TikTok, LinkedIn, Snapchat et YouTube.\n\n De son côté, le ministère grec de la Gouvernance numérique a fait savoir que Meta et TikTok se sont d’ores et déjà engagés à mettre en œuvre les nouvelles règles d’ici à la fin février, en promettant notamment de désactiver les comptes existants détenus par des utilisateurs en deçà de l’âge légal.\n\n Cette mesure prendra effet avec l’aval de la Commission européenne, qui œuvre également à la mise en place d’une interdiction à l’échelle de l’Union européenne (UE) dans le cadre du projet de loi dit « Kids Act », a précisé la même source.\n\n À l’instar de la Grèce, d’autres pays ont adopté ou annoncé des mesures d’interdiction des réseaux sociaux pour les enfants, notamment l’Australie, le Royaume-Uni, l’Italie, la France et la Norvège."
+ },
+ {
+  "kind": "headline",
+  "source_name": "BolognaToday",
+  "source_lang": "it",
+  "source_url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxNYi1wbGkwVkpualVsMWNXTXBaUm5NRDZFOE9fcWpTTnlHVG93UlRxYTJJdDZ3ZzUyMDQxZzV0Z28telZJa1F5MkU2dHg0Nkx0LVhsaEF2VUhRS0ZzUndQM2RUaGVVaWhTZ0U0V1FYTWpxVVZFMWx5Vjk5bnpuWG9RXzZ5WTFlTjFDaUk4YjJ1Z3FhNDFhcEkxaGpwSTk5MGR5dkRSSA?oc=5",
+  "source_title": "Picchia chi molesta la compagna: dovrà pagare 18mila euro - BolognaToday",
+  "source_categories": [],
+  "published": "2026-12-30T14:04:38+00:00",
+  "text": "Picchia chi molesta la compagna: dovrà pagare 18mila euro    BolognaToday"
  },
  {
   "kind": "headline",
