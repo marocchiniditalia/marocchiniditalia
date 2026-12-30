@@ -48,6 +48,10 @@
   ],
   "foto": [
    {
+    "file": "static/foto-redazione/borgo-veneto-frontale-nella-notte-muore-mariam-ragazza-italo-1.jpg",
+    "credit": "Foto inviata alla redazione"
+   },
+   {
     "url": "https://upload.wikimedia.org/wikipedia/commons/6/6c/Pieve_di_Santa_Maria_%28Maser%C3%A0_di_Padova%29_02_-_fokuso.jpg",
     "credit": "Threecharlie (CC BY-SA 4.0) via Openverse"
    }
@@ -59,7 +63,7 @@
   "published": "2026-12-30T09:36:29.468193+00:00",
   "created": "2026-12-30T09:37:29.959172+00:00",
   "cover": "static/covers/borgo-veneto-frontale-nella-notte-muore-mariam-ragazza-italo-marocchina-di-21-an.jpg",
-  "cover_credit": "Threecharlie (CC BY-SA 4.0) via Openverse"
+  "cover_credit": "Foto inviata alla redazione"
  },
  {
   "titolo": "ElGrandeToto, le denunce sui concerti passano alla polizia giudiziaria di Casablanca",
