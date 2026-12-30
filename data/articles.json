@@ -410,6 +410,10 @@
   ],
   "foto": [
    {
+    "file": "static/foto-redazione/mondiali-2030-la-stampa-sportiva-africana-sostiene-il-marocc-1.jpg",
+    "credit": "Foto inviata alla redazione"
+   },
+   {
     "url": "https://pixabay.com/get/gaaa5bd92e636fcaa6ea12290092299fdf278c670ffff561e5fbbeae842459987a70926b9f02e315023848fa9d63e3656b5b9990929e1421be56fa478d4af8952_1280.jpg",
     "credit": "c1n3ma / Pixabay"
    },
@@ -425,7 +429,7 @@
   "published": "2026-12-28T23:58:14+00:00",
   "created": "2026-12-29T12:17:34.607797+00:00",
   "cover": "static/covers/mondiali-2030-la-stampa-sportiva-africana-sostiene-il-marocco-per-la-finale.jpg",
-  "cover_credit": "c1n3ma / Pixabay"
+  "cover_credit": "Foto inviata alla redazione"
  },
  {
   "titolo": "Marocco, assegni scoperti: sbloccato il pagamento delle multe, regolarizzati 68mila casi",
