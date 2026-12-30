@@ -47,6 +47,10 @@
   ],
   "foto": [
    {
+    "file": "static/foto-redazione/marocco-via-libera-della-camera-alle-nuove-regole-per-le-ele-1.jpg",
+    "credit": "Foto inviata alla redazione"
+   },
+   {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Ahl_Fas_Mosque.jpg/1920px-Ahl_Fas_Mosque.jpg",
     "credit": "Bernard Gagnon (CC BY-SA 3.0) via Wikimedia Commons"
    },
@@ -70,7 +74,7 @@
   "published": "2026-12-30T01:23:36+00:00",
   "created": "2026-12-30T11:16:04.890017+00:00",
   "cover": "static/covers/marocco-via-libera-della-camera-alle-nuove-regole-per-le-elezioni-locali-del-202.jpg",
-  "cover_credit": "Bernard Gagnon (CC BY-SA 3.0) via Wikimedia Commons",
+  "cover_credit": "Foto inviata alla redazione",
   "traduzioni": {
    "ar": {
     "titolo": "المغرب: مجلس النواب يصادق على القواعد الجديدة للانتخابات المحلية لسنة 2027",
