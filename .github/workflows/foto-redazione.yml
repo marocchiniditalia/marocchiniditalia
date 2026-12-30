@@ -1,0 +1,56 @@
+name: Foto della redazione
+
+# Prende subito le foto mandate al bot Telegram (di solito lo fa la raccolta oraria).
+# Si avvia a mano dal tab Actions o modificando richieste/foto.txt.
+on:
+  push:
+    paths: ["richieste/foto.txt"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: magazine
+  cancel-in-progress: false
+
+jobs:
+  foto:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    env:
+      SITE_URL: ${{ vars.SITE_URL }}
+      SITE_NAME: ${{ vars.SITE_NAME }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_ADMIN_CHAT: ${{ secrets.TELEGRAM_ADMIN_CHAT }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Installa dipendenze
+        run: |
+          pip install -r requirements.txt
+          sudo apt-get install -y -qq fonts-noto-core fonts-dejavu-core > /dev/null
+      - name: Prendi le foto dal bot
+        run: |
+          set -o pipefail
+          python -u -m magazine.foto_bot 2>&1 | sed 's/^/::notice::/'
+      - name: Salva
+        run: |
+          git config user.name "magazine-bot"
+          git config user.email "magazine-bot@users.noreply.github.com"
+          git add data/ static/ social/
+          git diff --cached --quiet || git commit -m "Foto della redazione"
+          ok=0; for i in 1 2 3 4 5; do if git pull --rebase -X theirs && git push; then ok=1; break; fi; git rebase --abort 2>/dev/null; sleep $((i*15)); done; [ "$ok" = 1 ]
+      - run: python -m magazine.run --site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - uses: actions/deploy-pages@v4
