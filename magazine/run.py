@@ -68,7 +68,7 @@ def _make_article(result, item, taken):
             "created": datetime.now(timezone.utc).isoformat()}
 
 
-def from_link(url, archive):
+def from_link(url, archive, nota=""):
     """Articolo da un link indicato dalla redazione: Claude verifica i fatti sul web e scrive il pezzo."""
     import html
     import re
@@ -104,6 +104,11 @@ def from_link(url, archive):
             "source_url": url, "source_title": title, "source_name": site,
             "source_lang": "it", "text": (summary + "\n\n" + body).strip(),
             "published": datetime.now(timezone.utc).isoformat()}
+    if nota:  # fatto noto alla redazione e non scritto nella fonte (es. la vittima è marocchina): va nel pezzo e nel titolo
+        print(f"[link] nota della redazione: {nota}")
+        item["text"] = ("[INFORMAZIONE DELLA REDAZIONE, verificata direttamente dalla redazione e da considerare un fatto "
+                        "accertato anche se la fonte non la riporta. Inseriscila nel titolo e nel testo, attribuendola "
+                        f"alla redazione quando serve: {nota}]\n\n" + item["text"])
     print(f"[link] {site}: {title}")
     drafts = _load(config.DRAFTS_FILE, [])
     result = rewrite(item, [a["titolo"] for a in drafts + archive[:40]])
@@ -300,7 +305,8 @@ def main():
 
     if "--url" in sys.argv:  # pubblicazione immediata, già approvata dalla redazione (anche se è cronaca)
         url = sys.argv[sys.argv.index("--url") + 1].strip()
-        publish([from_link(url, archive)], archive)
+        nota = sys.argv[sys.argv.index("--nota") + 1].strip() if "--nota" in sys.argv else ""
+        publish([from_link(url, archive, nota)], archive)
         print("Fatto: articolo dal link pubblicato.")
         return
 
