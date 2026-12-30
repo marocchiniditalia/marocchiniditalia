@@ -10,6 +10,7 @@ on:
       - "magazine/site.py"
       - "magazine/config.py"
       - "content/**"
+      - "data/articles.json"     # correzioni a mano degli articoli
       - ".github/workflows/sito.yml"
   workflow_dispatch:
 

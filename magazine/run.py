@@ -107,8 +107,8 @@ def from_link(url, archive, nota=""):
     if nota:  # fatto noto alla redazione e non scritto nella fonte (es. la vittima è marocchina): va nel pezzo e nel titolo
         print(f"[link] nota della redazione: {nota}")
         item["text"] = ("[INFORMAZIONE DELLA REDAZIONE, verificata direttamente dalla redazione e da considerare un fatto "
-                        "accertato anche se la fonte non la riporta. Inseriscila nel titolo e nel testo, attribuendola "
-                        f"alla redazione quando serve: {nota}]\n\n" + item["text"])
+                        "accertato anche se la fonte non la riporta. Inseriscila nel titolo e nel testo come un fatto; "
+                        f"non scrivere che la redazione l'ha verificata o controllata: {nota}]\n\n" + item["text"])
     print(f"[link] {site}: {title}")
     drafts = _load(config.DRAFTS_FILE, [])
     result = rewrite(item, [a["titolo"] for a in drafts + archive[:40]])
