@@ -13,7 +13,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: magazine
+  group: foto   # separato dalle pubblicazioni: non le mette mai in attesa
   cancel-in-progress: false
 
 jobs:
