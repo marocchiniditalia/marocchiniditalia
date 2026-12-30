@@ -127,3 +127,6 @@ SOCIAL_DIR = os.path.join(ROOT, "social")
 SOCIAL_KEEP = 60  # quanti articoli recenti tengono le loro grafiche (le più vecchie vengono eliminate)
 TEMPLATES_DIR = os.path.join(ROOT, "templates")
 STATIC_DIR = os.path.join(ROOT, "static")
+
+# Traduzione automatica in arabo di ogni articolo (decisione della redazione del 30/12/2026, circa 5-6 € al mese)
+TRADUZIONE_AR = True

@@ -243,8 +243,31 @@ def _prune_social(articles):
                 shutil.rmtree(os.path.join(config.SOCIAL_DIR, name), ignore_errors=True)
 
 
+def add_arabic(articles):
+    """Aggiunge la traduzione araba agli articoli che non ce l'hanno. Se fallisce, l'articolo esce lo stesso."""
+    from .rewrite import translate_ar
+    done = 0
+    for a in articles:
+        if a.get("traduzioni", {}).get("ar"):
+            continue
+        try:
+            tr = translate_ar(a)
+        except Exception as e:
+            print(f"[arabo] errore per {a['slug']}: {e}")
+            if "credit balance" in str(e):
+                break
+            continue
+        if tr:
+            a.setdefault("traduzioni", {})["ar"] = tr
+            done += 1
+            print(f"[arabo] tradotto: {a['titolo']}")
+    return done
+
+
 def publish(new_articles, archive, demo=False):
     """Mette online i nuovi articoli: grafiche social, copertina, archivio, sito, coda per i social."""
+    if not demo and config.TRADUZIONE_AR:
+        add_arabic(new_articles)
     to_post = []
     for a in new_articles:
         media = build_social(a)
@@ -281,6 +304,12 @@ def main():
 
     if "--collect" in sys.argv:
         collect(archive)
+        return
+
+    if "--traduci-ar" in sys.argv:  # traduce in arabo gli articoli già pubblicati che non hanno la traduzione
+        if add_arabic(archive):
+            _save(config.DATA_FILE, archive)
+        build_site(archive)
         return
 
     if "--site" in sys.argv:  # rigenera solo il sito con gli articoli esistenti (niente AI)

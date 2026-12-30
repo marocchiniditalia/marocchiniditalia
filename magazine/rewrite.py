@@ -243,3 +243,38 @@ def vet_photos(article: dict, thumbs_b64: list) -> list:
         "se nessuna va bene rispondi con una lista vuota (verranno cercate altre foto).")})
     data = _call("Sei un photo editor attento e severo.", content, VET_SCHEMA, "low", config.MODEL_LEGGERO)
     return (data or {}).get("scelte", [])
+
+
+TRANSLATE_AR_SYSTEM = """Sei un traduttore professionista dall'italiano all'arabo per una redazione di notizie
+rivolta ai marocchini che vivono in Italia. Traduci l'articolo in arabo standard moderno (fuṣḥā), chiaro e
+giornalistico, comprensibile a tutti i marocchini.
+Regole:
+- Traduci fedelmente: non aggiungere, togliere o inventare fatti, numeri, nomi o citazioni.
+- Stesso numero di paragrafi, nello stesso ordine. I paragrafi che iniziano con "## " sono sottotitoli:
+  mantieni "## " all'inizio e traduci il resto.
+- Nomi di persone, città e istituzioni: usa la grafia araba corrente nella stampa marocchina; per i nomi
+  italiani poco noti scrivi la trascrizione araba seguita dal nome originale tra parentesi la prima volta.
+- Numeri con cifre occidentali (2027, 20.000), come nella stampa marocchina.
+- Valute: "درهم" per dirham, "يورو" per euro."""
+
+TRANSLATE_AR_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "titolo": {"type": "string"},
+        "sommario": {"type": "string"},
+        "paragrafi": {"type": "array", "items": {"type": "string"}},
+    },
+    "required": ["titolo", "sommario", "paragrafi"],
+    "additionalProperties": False,
+}
+
+
+def translate_ar(article: dict):
+    """Traduzione araba dell'articolo: {"titolo", "sommario", "paragrafi"}, oppure None."""
+    content = json.dumps({"titolo": article["titolo"], "sommario": article.get("sommario", ""),
+                          "paragrafi": article.get("paragrafi", [])}, ensure_ascii=False)
+    data = _call(TRANSLATE_AR_SYSTEM, content, TRANSLATE_AR_SCHEMA, "low")
+    if not data or not data.get("titolo") or len(data.get("paragrafi", [])) != len(article.get("paragrafi", [])):
+        print(f"[arabo] traduzione non valida per {article['slug']}")
+        return None
+    return data
