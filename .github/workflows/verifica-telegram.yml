@@ -11,11 +11,12 @@ jobs:
     runs-on: ubuntu-latest
     env:
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_ADMIN_CHAT: ${{ secrets.TELEGRAM_ADMIN_CHAT }}
     steps:
       - name: Controlla bot e canale
         run: |
           python3 - <<'PY'
-          import json, os, sys, urllib.request
+          import json, os, sys, urllib.parse, urllib.request
           t = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
           if not t:
               print("::error::Manca il secret TELEGRAM_BOT_TOKEN"); sys.exit(1)
@@ -38,4 +39,13 @@ jobs:
               print("::notice::Il bot è amministratore e può pubblicare: tutto pronto")
           else:
               print(f"::error::Il bot non può pubblicare sul canale (stato: {r.get('status') or m.get('description')})"); sys.exit(1)
+          admin = os.environ.get("TELEGRAM_ADMIN_CHAT", "").strip()
+          if not admin:
+              print("::warning::Manca il secret TELEGRAM_ADMIN_CHAT: niente avvisi privati per WhatsApp")
+          else:
+              d = call("sendMessage", chat_id=admin, text=urllib.parse.quote("✅ Avvisi attivi: qui riceverai le notizie da inviare sul canale WhatsApp con un tocco."))
+              if d.get("ok"):
+                  print("::notice::Messaggio di prova inviato in privato alla redazione")
+              else:
+                  print(f"::error::Messaggio privato non inviato ({d.get('description')}): hai premuto Avvia sul bot? l'Id è giusto?"); sys.exit(1)
           PY

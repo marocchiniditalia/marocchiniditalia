@@ -27,6 +27,8 @@ TIKTOK_REFRESH_TOKEN = os.getenv("TIKTOK_REFRESH_TOKEN", "")
 # Telegram: il bot (token nel secret TELEGRAM_BOT_TOKEN) deve essere amministratore del canale.
 TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
 TELEGRAM_CHAT = (os.getenv("TELEGRAM_CHAT") or "@marocchini_ditalia").strip()
+# Chat privata della redazione (secret TELEGRAM_ADMIN_CHAT): il bot ci manda il messaggio WhatsApp pronto da inviare
+TELEGRAM_ADMIN_CHAT = os.getenv("TELEGRAM_ADMIN_CHAT", "").strip()
 # Finché l'app TikTok non supera l'audit, si può pubblicare solo in privato (SELF_ONLY).
 TIKTOK_PRIVACY = (os.getenv("TIKTOK_PRIVACY") or "SELF_ONLY")
 
@@ -204,10 +206,36 @@ def whatsapp_text(item):
     return text + f"\n\n👉 Leggi l'articolo: {link}"
 
 
-def open_whatsapp(item):
-    """Richiesta su GitHub (arriva per mail e nell'app) con il messaggio per il canale WhatsApp, pronto con un tocco.
-    I canali WhatsApp non si possono pubblicare in automatico."""
+def whatsapp_alert(item):
+    """Messaggio privato del bot Telegram alla redazione con il pulsante che apre WhatsApp col testo pronto.
+    I canali WhatsApp non si possono pubblicare in automatico: così basta un tocco. Torna True se inviato."""
     from urllib.parse import quote
+    import html
+    if not (TELEGRAM_BOT_TOKEN and TELEGRAM_ADMIN_CHAT):
+        print("[whatsapp] TELEGRAM_ADMIN_CHAT assente: uso la richiesta su GitHub")
+        return False
+    text = whatsapp_text(item)
+    msg = (f"📰 <b>Nuova notizia per il canale WhatsApp</b>\n\n{html.escape(item['title'])}\n\n"
+           "Tocca il pulsante: si apre WhatsApp con il messaggio pronto, scegli il canale e invia.")
+    payload = {"chat_id": TELEGRAM_ADMIN_CHAT, "text": msg, "parse_mode": "HTML",
+               "reply_markup": json.dumps({"inline_keyboard": [[
+                   {"text": "💬 Invia su WhatsApp", "url": f"https://wa.me/?text={quote(text)}"}]]})}
+    r = requests.post(f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/sendMessage", data=payload, timeout=60)
+    if not r.json().get("ok"):
+        print(f"[whatsapp] avviso Telegram non inviato: {r.json().get('description')}")
+        return False
+    # il testo anche da copiare, se il canale non compare nell'elenco di WhatsApp
+    requests.post(f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/sendMessage", timeout=60,
+                  data={"chat_id": TELEGRAM_ADMIN_CHAT, "text": text})
+    print("[whatsapp] avviso inviato in privato su Telegram")
+    return True
+
+
+def open_whatsapp(item):
+    """Avviso per il canale WhatsApp: in privato sul bot Telegram; se non va, richiesta su GitHub come riserva."""
+    from urllib.parse import quote
+    if whatsapp_alert(item):
+        return
     repo, token = os.getenv("GITHUB_REPOSITORY", ""), os.getenv("GITHUB_TOKEN", "")
     if not (repo and token):
         print("[whatsapp] GITHUB_TOKEN assente: salto")
@@ -323,6 +351,10 @@ def main():
             except Exception as e:
                 failures += 1
                 print(f"[telegram] errore: {e}")
+        try:
+            open_whatsapp(item)
+        except Exception as e:
+            print(f"[whatsapp] errore: {e}")
         if tt_token:
             try:
                 post_tiktok(item, tt_token)
