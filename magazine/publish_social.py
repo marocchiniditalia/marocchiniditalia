@@ -215,14 +215,20 @@ def whatsapp_alert(item):
         print("[whatsapp] TELEGRAM_ADMIN_CHAT assente: uso la richiesta su GitHub")
         return False
     text = whatsapp_text(item)
+    # I canali WhatsApp non compaiono tra i destinatari della condivisione: si copia il testo e si apre il canale.
+    canale = config.SOCIAL.get("whatsapp", "")
     msg = (f"📰 <b>Nuova notizia per il canale WhatsApp</b>\n\n"
-           "1️⃣ Tocca il pulsante <b>💬 Invia su WhatsApp</b> qui sotto\n"
-           "2️⃣ Scegli il canale Marocchini d'Italia e invia\n\n"
-           "Se il canale non compare, tocca il testo qui sotto per copiarlo e incollalo nel canale:\n\n"
+           "1️⃣ Tocca <b>📋 Copia</b> qui sotto (o tieni premuto il riquadro per copiare il testo completo)\n"
+           "2️⃣ Tocca <b>📢 Apri il canale</b>, incolla e invia\n\n"
            f"<pre>{html.escape(text)}</pre>")
+    # il pulsante "copia" di Telegram accetta al massimo 256 caratteri: se il testo è più lungo copia titolo + link
+    # (su WhatsApp il link mostra comunque foto e riassunto dell'articolo)
+    breve = text if len(text) <= 256 else f"*{item['title']}*\n\n👉 {config.SITE_URL}/{item.get('url', '')}"[:256]
+    righe = [[{"text": "📋 Copia il testo" if breve == text else "📋 Copia titolo e link", "copy_text": {"text": breve}}]]
+    if canale:
+        righe.append([{"text": "📢 Apri il canale WhatsApp", "url": canale}])
     payload = {"chat_id": TELEGRAM_ADMIN_CHAT, "text": msg[:4096], "parse_mode": "HTML",
-               "reply_markup": json.dumps({"inline_keyboard": [[
-                   {"text": "💬 Invia su WhatsApp", "url": f"https://wa.me/?text={quote(text)}"}]]})}
+               "reply_markup": json.dumps({"inline_keyboard": righe})}
     r = requests.post(f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/sendMessage", data=payload, timeout=60)
     if not r.json().get("ok"):
         print(f"[whatsapp] avviso Telegram non inviato: {r.json().get('description')}")

@@ -1,2 +1,2 @@
 ultima
-# un unico messaggio con pulsante
+# copia + apri canale
