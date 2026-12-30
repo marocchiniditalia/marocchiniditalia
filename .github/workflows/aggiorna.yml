@@ -39,6 +39,16 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Raccogli notizie
         run: python -m magazine.run --collect
+      - name: Foto inviate dalla redazione al bot Telegram
+        id: foto
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_ADMIN_CHAT: ${{ secrets.TELEGRAM_ADMIN_CHAT }}
+        run: |
+          sudo apt-get install -y -qq fonts-noto-core fonts-dejavu-core > /dev/null
+          python -m magazine.foto_bot | tee foto.log
+          if grep -q "FOTO_NUOVE=1" foto.log; then echo "go=1" >> "$GITHUB_OUTPUT"; fi
       - name: Controlla se una pubblicazione è stata saltata da GitHub
         id: recupero
         run: |
@@ -48,9 +58,14 @@ jobs:
         run: |
           git config user.name "magazine-bot"
           git config user.email "magazine-bot@users.noreply.github.com"
-          git add data/
+          git add data/ static/ social/
           git diff --cached --quiet || git commit -m "Raccolta notizie $(date -u +'%Y-%m-%d %H:%M')"
           ok=0; for i in 1 2 3 4 5; do if git pull --rebase -X theirs && git push; then ok=1; break; fi; git rebase --abort 2>/dev/null; sleep $((i*15)); done; [ "$ok" = 1 ]
+      - name: Aggiorna il sito con le foto nuove
+        if: steps.foto.outputs.go == '1'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run sito.yml --ref main
       - name: Fai partire la pubblicazione saltata
         if: steps.recupero.outputs.go == '1'
         env:

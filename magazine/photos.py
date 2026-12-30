@@ -317,6 +317,12 @@ def load_images(photos: list) -> list:
         if p.get("path") == "demo":
             out.append({"image": _demo_photo(), "credit": p["credit"]})
             continue
+        if p.get("file"):  # foto della redazione salvata nel sito (static/foto-redazione)
+            try:
+                out.append({"image": Image.open(os.path.join(config.ROOT, p["file"])).convert("RGB"), "credit": p["credit"]})
+            except Exception as e:
+                print(f"[foto] file non leggibile {p['file']}: {e}")
+            continue
         try:
             headers = dict(UA)
             if "github.com/user-attachments" in p["url"] and os.getenv("GITHUB_TOKEN"):
