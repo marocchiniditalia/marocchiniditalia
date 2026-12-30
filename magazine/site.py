@@ -114,14 +114,25 @@ def pub_time(a: dict) -> str:
     return a.get("created") or a["published"]
 
 
+def _versione(rel):
+    """Impronta del file: cambia quando cambia la foto, così i browser non mostrano quella vecchia."""
+    import hashlib
+    try:
+        with open(os.path.join(config.ROOT, rel), "rb") as f:
+            return "?v=" + hashlib.md5(f.read()).hexdigest()[:8]
+    except OSError:
+        return ""
+
+
 def cover_url(article: dict):
-    """Percorso della copertina salvata in static/covers, o None."""
-    return article.get("cover")
+    """Percorso della copertina salvata in static/covers (con la versione), o None."""
+    c = article.get("cover")
+    return c + _versione(c) if c else None
 
 
 def thumb_url(article: dict):
     c = article.get("cover")
-    return f"static/covers/640/{os.path.basename(c)}" if c else None
+    return f"static/covers/640/{os.path.basename(c)}{_versione(c)}" if c else None
 
 
 def reading_time(a: dict) -> int:
