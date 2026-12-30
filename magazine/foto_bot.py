@@ -68,7 +68,9 @@ def main():
         msg = u.get("message") or {}
         if str(msg.get("chat", {}).get("id")) != ADMIN:
             continue  # solo la redazione
-        if not msg.get("photo"):
+        doc = msg.get("document") or {}
+        is_image_file = (doc.get("mime_type") or "").startswith("image/")  # foto mandata "come file" (qualità piena)
+        if not (msg.get("photo") or is_image_file):
             if msg.get("text") and not msg["text"].startswith("/"):
                 _reply("Per aggiungere una foto a una notizia: rispondi al messaggio della notizia con la foto, "
                        "oppure manda la foto con didascalia il link dell'articolo (o \"ultima\").")
@@ -80,7 +82,7 @@ def main():
                    "oppure con didascalia il link dell'articolo (o \"ultima\").")
             continue
         try:
-            file_id = msg["photo"][-1]["file_id"]  # la dimensione più grande
+            file_id = msg["photo"][-1]["file_id"] if msg.get("photo") else doc["file_id"]  # la più grande
             path = _api("getFile", file_id=file_id)["result"]["file_path"]
             raw = requests.get(f"https://api.telegram.org/file/bot{TOKEN}/{path}", timeout=60).content
             img = ImageOps.exif_transpose(Image.open(io.BytesIO(raw))).convert("RGB")
