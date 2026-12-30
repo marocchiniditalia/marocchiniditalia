@@ -218,15 +218,12 @@ def whatsapp_alert(item):
     # I canali WhatsApp non compaiono tra i destinatari della condivisione: si copia il testo e si apre il canale.
     canale = config.SOCIAL.get("whatsapp", "")
     msg = (f"📰 <b>Nuova notizia per il canale WhatsApp</b>\n\n"
-           "1️⃣ Tocca <b>📋 Copia</b> qui sotto (o tieni premuto il riquadro per copiare il testo completo)\n"
-           "2️⃣ Tocca <b>📢 Apri il canale</b>, incolla e invia\n\n"
+           "1️⃣ <b>Tocca il riquadro qui sotto</b>: si copia tutto (titolo, didascalia e link)\n"
+           "2️⃣ Tocca <b>📢 Apri il canale WhatsApp</b>, incolla e invia\n\n"
            f"<pre>{html.escape(text)}</pre>")
-    # il pulsante "copia" di Telegram accetta al massimo 256 caratteri: se il testo è più lungo copia titolo + link
-    # (su WhatsApp il link mostra comunque foto e riassunto dell'articolo)
-    breve = text if len(text) <= 256 else f"*{item['title']}*\n\n👉 {config.SITE_URL}/{item.get('url', '')}"[:256]
-    righe = [[{"text": "📋 Copia il testo" if breve == text else "📋 Copia titolo e link", "copy_text": {"text": breve}}]]
-    if canale:
-        righe.append([{"text": "📢 Apri il canale WhatsApp", "url": canale}])
+    # Il pulsante "copia" di Telegram accetta al massimo 256 caratteri (il testo è più lungo):
+    # il riquadro invece si copia intero con un tocco.
+    righe = [[{"text": "📢 Apri il canale WhatsApp", "url": canale}]] if canale else []
     payload = {"chat_id": TELEGRAM_ADMIN_CHAT, "text": msg[:4096], "parse_mode": "HTML",
                "reply_markup": json.dumps({"inline_keyboard": righe})}
     r = requests.post(f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/sendMessage", data=payload, timeout=60)

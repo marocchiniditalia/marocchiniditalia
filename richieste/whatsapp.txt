@@ -1,2 +1,2 @@
 ultima
-# copia + apri canale
+# riquadro da copiare + apri canale
