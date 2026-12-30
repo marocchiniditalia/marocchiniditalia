@@ -186,6 +186,10 @@
   ],
   "foto": [
    {
+    "file": "static/foto-redazione/elgrandetoto-le-denunce-sui-concerti-passano-alla-polizia-gi-1.jpg",
+    "credit": "Foto inviata alla redazione"
+   },
+   {
     "url": "https://pixabay.com/get/gb8c07ac0e1a4eeb9acedf804db8015e516352f2909e7d2d7f8e52433a9dd89a23a84bbdd5ca2cb7ddad8a45b198a5c450744bde95138cbbb15d1a6f7dfb62e11_1280.jpg",
     "credit": "MediaPromo / Pixabay"
    },
@@ -209,7 +213,7 @@
   "published": "2026-12-29T22:02:59+00:00",
   "created": "2026-12-30T07:41:15.975740+00:00",
   "cover": "static/covers/elgrandetoto-le-denunce-sui-concerti-passano-alla-polizia-giudiziaria-di-casabla.jpg",
-  "cover_credit": "MediaPromo / Pixabay"
+  "cover_credit": "Foto inviata alla redazione"
  },
  {
   "titolo": "Casablanca, 20mila alloggi in tre anni per chi vive nelle baraccopoli",
