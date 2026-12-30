@@ -319,7 +319,7 @@ def load_images(photos: list) -> list:
             continue
         if p.get("file"):  # foto della redazione salvata nel sito (static/foto-redazione)
             try:
-                out.append({"image": Image.open(os.path.join(config.ROOT, p["file"])).convert("RGB"), "credit": p["credit"]})
+                out.append({"image": Image.open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), p["file"])).convert("RGB"), "credit": p["credit"]})
             except Exception as e:
                 print(f"[foto] file non leggibile {p['file']}: {e}")
             continue
