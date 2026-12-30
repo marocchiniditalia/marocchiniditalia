@@ -215,18 +215,18 @@ def whatsapp_alert(item):
         print("[whatsapp] TELEGRAM_ADMIN_CHAT assente: uso la richiesta su GitHub")
         return False
     text = whatsapp_text(item)
-    msg = (f"📰 <b>Nuova notizia per il canale WhatsApp</b>\n\n{html.escape(item['title'])}\n\n"
-           "Tocca il pulsante: si apre WhatsApp con il messaggio pronto, scegli il canale e invia.")
-    payload = {"chat_id": TELEGRAM_ADMIN_CHAT, "text": msg, "parse_mode": "HTML",
+    msg = (f"📰 <b>Nuova notizia per il canale WhatsApp</b>\n\n"
+           "1️⃣ Tocca il pulsante <b>💬 Invia su WhatsApp</b> qui sotto\n"
+           "2️⃣ Scegli il canale Marocchini d'Italia e invia\n\n"
+           "Se il canale non compare, tocca il testo qui sotto per copiarlo e incollalo nel canale:\n\n"
+           f"<pre>{html.escape(text)}</pre>")
+    payload = {"chat_id": TELEGRAM_ADMIN_CHAT, "text": msg[:4096], "parse_mode": "HTML",
                "reply_markup": json.dumps({"inline_keyboard": [[
                    {"text": "💬 Invia su WhatsApp", "url": f"https://wa.me/?text={quote(text)}"}]]})}
     r = requests.post(f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/sendMessage", data=payload, timeout=60)
     if not r.json().get("ok"):
         print(f"[whatsapp] avviso Telegram non inviato: {r.json().get('description')}")
         return False
-    # il testo anche da copiare, se il canale non compare nell'elenco di WhatsApp
-    requests.post(f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/sendMessage", timeout=60,
-                  data={"chat_id": TELEGRAM_ADMIN_CHAT, "text": text})
     print("[whatsapp] avviso inviato in privato su Telegram")
     return True
 
