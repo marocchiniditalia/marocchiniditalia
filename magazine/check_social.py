@@ -25,4 +25,19 @@ print("[account]", get(uid, fields="username,name"))
 print("[permesso pubblicazione]", get(f"{uid}/content_publishing_limit", fields="quota_usage,config"))
 if token.startswith("EAA"):
     print("[permessi del token]", get("me/permissions"))
+    # scadenza della chiave: 0 = non scade mai
+    d = requests.get(f"https://{IG_HOST}/{IG_VERSION}/debug_token",
+                     params={"input_token": token, "access_token": token}, timeout=30).json().get("data", {})
+    import datetime as _dt
+    exp = d.get("expires_at")
+    if exp is None:
+        print("[scadenza chiave] non leggibile:", {k: d.get(k) for k in ("type", "is_valid")})
+    elif exp == 0:
+        print("[scadenza chiave] OK: non scade mai", f"(tipo {d.get('type')})")
+    else:
+        giorni = (_dt.datetime.fromtimestamp(exp, _dt.timezone.utc) - _dt.datetime.now(_dt.timezone.utc)).days
+        print(f"[scadenza chiave] scade il {_dt.datetime.fromtimestamp(exp).date()} (tra {giorni} giorni), tipo {d.get('type')}")
+    dexp = d.get("data_access_expires_at")
+    if dexp:
+        print(f"[accesso ai dati] fino al {_dt.datetime.fromtimestamp(dexp).date()}")
 sys.exit(0 if ok else 1)
