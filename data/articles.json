@@ -694,6 +694,10 @@
   ],
   "foto": [
    {
+    "file": "static/foto-redazione/achraf-hakimi-miglior-difensore-ai-globe-soccer-awards-di-du-1.jpg",
+    "credit": "Foto inviata alla redazione"
+   },
+   {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Dubai_2010.JPG/1920px-Dubai_2010.JPG",
     "credit": "Paul Wilhelm (Public domain) via Wikimedia Commons"
    },
@@ -717,7 +721,7 @@
   "published": "2026-12-28T20:44:36+00:00",
   "created": "2026-12-29T11:55:43.689567+00:00",
   "cover": "static/covers/achraf-hakimi-miglior-difensore-ai-globe-soccer-awards-di-dubai.jpg",
-  "cover_credit": "Paul Wilhelm (Public domain) via Wikimedia Commons"
+  "cover_credit": "Foto inviata alla redazione"
  },
  {
   "titolo": "Marocco, matrimoni di minori: Ouahbi annuncia regole più severe e sanzioni penali",
