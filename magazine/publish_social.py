@@ -367,5 +367,21 @@ def main():
         sys.exit(1)
 
 
+def avviso_articolo(slug="ultima"):
+    """Manda in privato l'avviso WhatsApp per un articolo già pubblicato (slug, oppure "ultima")."""
+    articles = json.load(open(config.DATA_FILE, encoding="utf-8"))
+    articles.sort(key=lambda a: a.get("created") or a["published"], reverse=True)
+    a = articles[0] if slug in ("", "ultima") else next((x for x in articles if x["slug"] == slug), None)
+    if not a:
+        sys.exit(f"[whatsapp] articolo non trovato: {slug}")
+    item = {"title": a["titolo"], "summary": a.get("sommario", ""), "url": f"articoli/{a['slug']}.html"}
+    print(f"--> {item['title']}")
+    if not whatsapp_alert(item):
+        sys.exit(1)
+
+
 if __name__ == "__main__":
-    main()
+    if "--avviso" in sys.argv:
+        avviso_articolo(sys.argv[sys.argv.index("--avviso") + 1] if len(sys.argv) > sys.argv.index("--avviso") + 1 else "ultima")
+    else:
+        main()
