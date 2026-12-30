@@ -18,7 +18,13 @@ from .social import (GOLD, GOLD_TEXT, GREEN, GREY, RED, SANS, SANS_BOLD, SERIF_B
 
 W, H, FPS = 1080, 1920, 30
 FADE = 0.35          # dissolvenza tra le scene (secondi)
-T_COVER, T_FACT, T_END = 3.2, 3.4, 2.6
+T_END = 3.0
+PAROLE_AL_SECONDO = 2.3   # lettura comoda sul telefono, anche per chi non è madrelingua
+
+
+def reading_time(text, minimum):
+    """Secondi per leggere il testo con calma (+1,5 s per entrare nella scena)."""
+    return max(minimum, round(len(text.split()) / PAROLE_AL_SECONDO + 1.5, 1))
 SAFE_R = 170         # a destra TikTok mette i pulsanti (mi piace, commenti...): il testo resta fuori
 SAFE_B = 330         # in basso nome e didascalia di TikTok
 
@@ -106,8 +112,10 @@ def scene_cover(article, photo):
     d.rectangle([pad, y + 30, pad + 120, y + 38], fill=RED + (255,))
     d.rectangle([pad + 132, y + 30, pad + 252, y + 38], fill=GREEN + (255,))
 
+    dur = reading_time(article["social_titolo"], 4.5)
+
     def frame(t):
-        img = _kenburns(base, t / T_COVER, 1.0, 1.12, 0.0, 0.3).convert("RGBA")
+        img = _kenburns(base, t / dur, 1.0, 1.12, 0.0, 0.3).convert("RGBA")
         img.alpha_composite(veil)
         img.alpha_composite(over)
         k = _ease((t - 0.15) / 0.6)  # il titolo sale e compare
@@ -118,7 +126,7 @@ def scene_cover(article, photo):
                 moved.putalpha(moved.getchannel("A").point(lambda a: int(a * k)))
             img.alpha_composite(moved)
         return img.convert("RGB")
-    return T_COVER, frame
+    return dur, frame
 
 
 def scene_fact(article, sentence, photo, n, total, direction):
@@ -145,8 +153,10 @@ def scene_fact(article, sentence, photo, n, total, direction):
         cd.text((pad + inner + 34, y), line, font=f, fill=WHITE + (255,))
         y += int(size * 1.22)
 
+    dur = reading_time(sentence, 5.0)
+
     def frame(t):
-        img = _kenburns(base, t / T_FACT, 1.12, 1.02, 0.9 * direction, 0.0).convert("RGBA")
+        img = _kenburns(base, t / dur, 1.12, 1.02, 0.9 * direction, 0.0).convert("RGBA")
         img.alpha_composite(veil)
         img.alpha_composite(over)
         k = _ease((t - 0.1) / 0.5)  # il riquadro entra dal basso
@@ -157,7 +167,7 @@ def scene_fact(article, sentence, photo, n, total, direction):
                 moved.putalpha(moved.getchannel("A").point(lambda a: int(a * k)))
             img.alpha_composite(moved)
         return img.convert("RGB")
-    return T_FACT, frame
+    return dur, frame
 
 
 def scene_end(article, photo):
