@@ -13,7 +13,7 @@ async function controlla(env) {
   const foto = d.result.some((u) => {
     const m = u.message || {};
     const img = m.photo || (m.document && (m.document.mime_type || "").startsWith("image/"));
-    return img && String((m.chat || {}).id) === String(env.TELEGRAM_ADMIN_CHAT);
+    return img && String((m.chat || {}).id) === String(env.TELEGRAM_ADMIN_CHAT).trim();
   });
   if (!foto) return "nessuna foto";
   const gh = {
@@ -29,7 +29,12 @@ async function controlla(env) {
   const r = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/${WORKFLOW}/dispatches`, {
     method: "POST", headers: gh, body: JSON.stringify({ ref: "main" }),
   });
-  return r.status === 204 ? "foto trovata: lavoro avviato" : `github: ${r.status}`;
+  if (r.status !== 204) return `github: ${r.status}`;
+  await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ chat_id: env.TELEGRAM_ADMIN_CHAT, text: "📥 Foto ricevuta, la sto caricando… (circa 2 minuti)" }),
+  });
+  return "foto trovata: lavoro avviato";
 }
 
 export default {

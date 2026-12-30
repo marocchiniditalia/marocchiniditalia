@@ -100,6 +100,7 @@ def main():
         print(f"[foto-bot] foto aggiunta a {slug}")
 
     json.dump(offset, open(OFFSET_FILE, "w"))
+    _api("getUpdates", offset=offset, timeout=0, limit=1)  # conferma a Telegram: i messaggi letti spariscono dalla coda
     if not changed:
         return []
     from .social import build_social
