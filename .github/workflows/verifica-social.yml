@@ -1,8 +1,11 @@
 name: Verifica collegamento social
 
 # Controlla che le credenziali Instagram funzionino, SENZA pubblicare nulla.
-# Si avvia da solo quando questo file cambia, oppure a mano dal tab Actions.
+# Si avvia da solo ogni giorno alle 9 circa, quando questo file cambia, oppure a mano dal tab Actions.
+# Se la chiave Instagram non funziona più, avvisa la redazione in privato sul bot Telegram.
 on:
+  schedule:
+    - cron: "10 8 * * *"
   push:
     paths: [".github/workflows/verifica-social.yml", "magazine/check_social.py"]
   workflow_dispatch:
@@ -23,3 +26,12 @@ jobs:
           python-version: "3.12"
       - run: pip install requests
       - run: python -m magazine.check_social
+      - name: Avvisa la redazione se Instagram non funziona
+        if: failure()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_ADMIN_CHAT: ${{ secrets.TELEGRAM_ADMIN_CHAT }}
+        run: |
+          curl -s -o /dev/null "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${TELEGRAM_ADMIN_CHAT}" \
+            --data-urlencode "text=⚠️ Instagram: la chiave non funziona più (scaduta o revocata). Scrivilo a Claude per rinnovarla."
