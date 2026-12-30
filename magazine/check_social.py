@@ -37,6 +37,17 @@ if token.startswith("EAA"):
     else:
         giorni = (_dt.datetime.fromtimestamp(exp, _dt.timezone.utc) - _dt.datetime.now(_dt.timezone.utc)).days
         print(f"[scadenza chiave] scade il {_dt.datetime.fromtimestamp(exp).date()} (tra {giorni} giorni), tipo {d.get('type')}")
+    raw = requests.get(f"https://{IG_HOST}/{IG_VERSION}/debug_token",
+                       params={"input_token": token, "access_token": token}, timeout=30).json()
+    if "error" in raw:
+        print("[scadenza chiave] debug_token:", raw["error"].get("message"))
+    info = requests.get(f"https://{IG_HOST}/oauth/access_token_info", params={"access_token": token}, timeout=30).json()
+    if "error" in info:
+        print("[scadenza chiave] access_token_info:", info["error"].get("message"))
+    else:
+        print("[scadenza chiave] access_token_info:", {k: v for k, v in info.items() if k != "access_token"})
+    tipo = requests.get(f"https://{IG_HOST}/{IG_VERSION}/me", params={"access_token": token, "fields": "id,name"}, timeout=30).json()
+    print("[tipo chiave] intestata a:", tipo.get("name") or tipo.get("error", {}).get("message"))
     dexp = d.get("data_access_expires_at")
     if dexp:
         print(f"[accesso ai dati] fino al {_dt.datetime.fromtimestamp(dexp).date()}")
