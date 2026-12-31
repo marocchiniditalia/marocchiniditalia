@@ -357,7 +357,7 @@ def solo_canali():
 def main():
     if os.getenv("SOCIAL_SOLO"):
         return solo_canali()
-    if not config.SOCIAL_ATTIVI:
+    if not config.social_accesi():
         print("Social in pausa fino al lancio: pubblico solo sul sito (SOCIAL_ATTIVI = False in config.py).")
         if os.path.exists(config.NEW_STORIES_FILE):
             os.remove(config.NEW_STORIES_FILE)

@@ -89,6 +89,13 @@ GUIDES_INFO = ("Informazioni utili e procedure per la vita quotidiana in Italia,
 REVIEW_CRONACA = False  # tutto automatico: anche la cronaca esce senza conferma
 # Social accesi dal lancio del 1/1/2027 (Instagram, Telegram; WhatsApp, TikTok e Facebook in privato sul bot).
 SOCIAL_ATTIVI = True
+# Momento del lancio (mezzanotte del 1° gennaio 2027, ora italiana = 23:00 UTC del 31/12): prima i social restano spenti
+LANCIO_UTC = "2026-12-31T23:00:00+00:00"
+
+
+def social_accesi():
+    from datetime import datetime, timezone
+    return SOCIAL_ATTIVI and datetime.now(timezone.utc) >= datetime.fromisoformat(LANCIO_UTC)
 
 # --- Profili social e newsletter ---
 # Scrivi il link completo del profilo; quelli vuoti non vengono mostrati sul sito.

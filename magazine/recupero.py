@@ -36,6 +36,8 @@ def main():
         if not (orario + ATTESA <= adesso <= orario + FINESTRA):
             continue
         chiave = orario.strftime("%Y-%m-%d %H:%M")
+        if orario < datetime.fromisoformat(config.LANCIO_UTC):
+            continue  # gli orari prima del lancio non si recuperano
         uscito = any(c >= orario - timedelta(minutes=30) for c in creati)
         if uscito or chiave in fatti:
             continue
