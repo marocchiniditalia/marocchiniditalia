@@ -61,6 +61,8 @@ if fb_page and fb_token:
         print("[facebook] pagina: ERRORE", d["error"].get("message"))
     else:
         print("[facebook] pagina: OK", d.get("name"))
+        pt = requests.get(f"{fb}/{fb_page}", params={"fields": "access_token", "access_token": fb_token}, timeout=30).json()
+        fb_token = pt.get("access_token") or fb_token
         # prova di pubblicazione NASCOSTA (published=false), cancellata subito: sulla Pagina non compare nulla
         r = requests.post(f"{fb}/{fb_page}/photos", timeout=60, data={
             "url": "https://marocchiniditalia.it/static/logo.png", "published": "false",

@@ -53,6 +53,18 @@ def facebook_text(article):
     return "\n\n".join(p for p in parts if p)
 
 
+_FB_PAGE_TOKEN_CACHE = {}
+
+
+def fb_page_token():
+    """La chiave salvata può essere dell'utente di sistema: in quel caso si chiede a Meta quella della Pagina."""
+    if "t" not in _FB_PAGE_TOKEN_CACHE:
+        r = requests.get(f"https://graph.facebook.com/{IG_VERSION}/{FB_PAGE_ID}", timeout=30,
+                         params={"fields": "access_token", "access_token": FB_PAGE_TOKEN}).json()
+        _FB_PAGE_TOKEN_CACHE["t"] = r.get("access_token") or FB_PAGE_TOKEN
+    return _FB_PAGE_TOKEN_CACHE["t"]
+
+
 def post_facebook(article, published=True):
     """Pubblica sulla Pagina Facebook la copertina con il testo. Torna l'id del post."""
     cover = article.get("cover")
@@ -60,11 +72,11 @@ def post_facebook(article, published=True):
     if cover:
         r = requests.post(f"{base}/{FB_PAGE_ID}/photos", timeout=120, data={
             "url": f"{config.SITE_URL}/{cover}", "message": facebook_text(article),
-            "published": "true" if published else "false", "access_token": FB_PAGE_TOKEN}).json()
+            "published": "true" if published else "false", "access_token": fb_page_token()}).json()
     else:
         r = requests.post(f"{base}/{FB_PAGE_ID}/feed", timeout=120, data={
             "message": facebook_text(article), "link": f"{config.SITE_URL}/articoli/{article['slug']}.html",
-            "published": "true" if published else "false", "access_token": FB_PAGE_TOKEN}).json()
+            "published": "true" if published else "false", "access_token": fb_page_token()}).json()
     if "error" in r:
         raise RuntimeError(r["error"].get("message"))
     print(f"[facebook] pubblicato: {r.get('post_id') or r.get('id')}")
