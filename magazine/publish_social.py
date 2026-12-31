@@ -40,17 +40,9 @@ TIKTOK_PRIVACY = (os.getenv("TIKTOK_PRIVACY") or "SELF_ONLY")
 # ---------------- Facebook ----------------
 
 def facebook_text(article):
-    """Testo del post Facebook: più lungo di Instagram, con il link cliccabile all'articolo."""
+    """Testo del post Facebook: la descrizione e il link alla notizia (il titolo è già nell'immagine)."""
     url = f"{config.SITE_URL}/articoli/{article['slug']}.html"
-    parts = [article["titolo"], article.get("sommario", "")]
-    frasi = article.get("carosello_frasi", [])[:3]
-    if frasi:
-        parts.append("\n".join(f"▪️ {f}" for f in frasi))
-    parts.append(f"👉 Leggi l'articolo completo: {url}")
-    tags = " ".join(f"#{h}" for h in article.get("hashtag", [])[:4])
-    if tags:
-        parts.append(tags)
-    return "\n\n".join(p for p in parts if p)
+    return f"{article.get('sommario', '')}\n\n👉 Leggi la notizia: {url}"
 
 
 _FB_PAGE_TOKEN_CACHE = {}
@@ -67,7 +59,11 @@ def fb_page_token():
 
 def post_facebook(article, published=True):
     """Pubblica sulla Pagina Facebook la copertina con il testo. Torna l'id del post."""
-    cover = article.get("cover")
+    folder = os.path.join(config.SOCIAL_DIR, article["slug"])
+    if not os.path.exists(os.path.join(folder, "facebook.jpg")):
+        from .social import build_social
+        build_social(article)
+    cover = f"social/{article['slug']}/facebook.jpg" if os.path.exists(os.path.join(folder, "facebook.jpg")) else article.get("cover")
     base = f"https://graph.facebook.com/{IG_VERSION}"
     if cover:
         r = requests.post(f"{base}/{FB_PAGE_ID}/photos", timeout=120, data={

@@ -120,6 +120,42 @@ def make_story(article, photo):
     return img
 
 
+# ---------------------------------------------------------------- FACEBOOK
+
+def make_facebook(article, photo):
+    """Immagine unica per Facebook (1080x1350): foto a tutto schermo, titolo ad effetto, logo e sito."""
+    import numpy as np
+    W, H = 1080, 1350
+    src = photo if photo is not None else Image.open(TEMPLATE)
+    img = ImageOps.fit(src.convert("RGB"), (W, H), Image.LANCZOS, centering=(0.5, 0.4))
+    if photo is None:
+        img = ImageEnhance.Brightness(img.filter(ImageFilter.GaussianBlur(18))).enhance(0.6)
+    y = np.linspace(0, 1, H)[:, None]
+    alpha = np.maximum(np.clip(0.6 - y * 2.2, 0, 1), np.clip((y - 0.42) / 0.58, 0, 1) ** 1.3 * 0.94)
+    veil = Image.fromarray((np.repeat(alpha, W, axis=1) * 255).astype("uint8"), "L")
+    img = Image.composite(Image.new("RGB", (W, H), (10, 10, 12)), img, veil)
+    d = ImageDraw.Draw(img)
+    # in alto: logo e nome
+    paste_logo(img, 115, 115, 120)
+    d.text((200, 115), "MAROCCHINI D'ITALIA", font=font(SANS_BOLD, 38), fill=GOLD_TEXT, anchor="lm")
+    # in basso: sezione, titolo, sito
+    pad, width = 70, W - 140
+    f, lines, size = fit(d, article["social_titolo"], SERIF_BOLD, width, 4, 88, 56)
+    title_h = int(len(lines) * size * 1.15)
+    ty = 1215 - title_h
+    occ = occhiello(article)
+    fo = font(SANS_BOLD, 30)
+    ow = int(d.textlength(occ, font=fo)) + 44
+    d.rounded_rectangle([pad, ty - 80, pad + ow, ty - 28], radius=26, fill=GOLD)
+    d.text((pad + 22, ty - 54), occ, font=fo, fill=(16, 16, 18), anchor="lm")
+    draw_lines(d, lines, f, pad, ty, WHITE, 1.15, size)
+    site = (config.SITE_DOMAIN or "marocchiniditalia.it").upper()
+    d.text((pad, 1268), f"LEGGI SU {site}  ›", font=font(SANS_BOLD, 28), fill=GOLD_TEXT, anchor="lm")
+    d.rectangle([0, H - 12, W // 2, H], fill=RED)
+    d.rectangle([W // 2, H - 12, W, H], fill=GREEN)
+    return img
+
+
 # ---------------------------------------------------------------- CAROSELLO
 
 CW, CH = 1080, 1350
@@ -239,6 +275,8 @@ def build_social(article: dict, out_root: str = None, save_cover: bool = True) -
     files = {}
     make_story(article, get(0)).save(os.path.join(out_dir, "storia.jpg"), "JPEG", quality=86, optimize=True)
     files["story"] = f"{rel_dir}/storia.jpg"
+    make_facebook(article, get(0)).save(os.path.join(out_dir, "facebook.jpg"), "JPEG", quality=86, optimize=True)
+    files["facebook"] = f"{rel_dir}/facebook.jpg"
 
     frasi = article["carosello_frasi"][:3]
     slides = [slide_cover(article, get(0))]
