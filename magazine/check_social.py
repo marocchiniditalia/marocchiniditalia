@@ -51,4 +51,26 @@ if token.startswith("EAA"):
     dexp = d.get("data_access_expires_at")
     if dexp:
         print(f"[accesso ai dati] fino al {_dt.datetime.fromtimestamp(dexp).date()}")
+import os as _os
+fb_page, fb_token = _os.getenv("FB_PAGE_ID", "").strip(), _os.getenv("FB_PAGE_TOKEN", "").strip()
+if fb_page and fb_token:
+    fb = f"https://graph.facebook.com/{IG_VERSION}"
+    d = requests.get(f"{fb}/{fb_page}", params={"fields": "name", "access_token": fb_token}, timeout=30).json()
+    if "error" in d:
+        ok = False
+        print("[facebook] pagina: ERRORE", d["error"].get("message"))
+    else:
+        print("[facebook] pagina: OK", d.get("name"))
+        # prova di pubblicazione NASCOSTA (published=false), cancellata subito: sulla Pagina non compare nulla
+        r = requests.post(f"{fb}/{fb_page}/photos", timeout=60, data={
+            "url": "https://marocchiniditalia.it/static/logo.png", "published": "false",
+            "message": "prova automatica", "access_token": fb_token}).json()
+        if "error" in r:
+            ok = False
+            print("[facebook] permesso di pubblicare: ERRORE", r["error"].get("message"))
+        else:
+            requests.delete(f"{fb}/{r['id']}", params={"access_token": fb_token}, timeout=30)
+            print("[facebook] permesso di pubblicare: OK (prova nascosta creata e cancellata)")
+else:
+    print("[facebook] FB_PAGE_ID / FB_PAGE_TOKEN non ancora impostati")
 sys.exit(0 if ok else 1)

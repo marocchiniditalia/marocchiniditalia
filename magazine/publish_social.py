@@ -21,6 +21,10 @@ IG_HOST = (os.getenv("IG_GRAPH_HOST")
            or ("graph.facebook.com" if IG_ACCESS_TOKEN.strip().startswith("EAA") else "graph.instagram.com"))
 IG_VERSION = (os.getenv("GRAPH_API_VERSION") or "v27.0")
 
+# Facebook: Pagina (secret FB_PAGE_ID) e chiave con permesso pages_manage_posts (secret FB_PAGE_TOKEN)
+FB_PAGE_ID = os.getenv("FB_PAGE_ID", "").strip()
+FB_PAGE_TOKEN = os.getenv("FB_PAGE_TOKEN", "").strip()
+
 TIKTOK_CLIENT_KEY = os.getenv("TIKTOK_CLIENT_KEY", "")
 TIKTOK_CLIENT_SECRET = os.getenv("TIKTOK_CLIENT_SECRET", "")
 TIKTOK_REFRESH_TOKEN = os.getenv("TIKTOK_REFRESH_TOKEN", "")
@@ -31,6 +35,40 @@ TELEGRAM_CHAT = (os.getenv("TELEGRAM_CHAT") or "@marocchini_ditalia").strip()
 TELEGRAM_ADMIN_CHAT = os.getenv("TELEGRAM_ADMIN_CHAT", "").strip()
 # Finché l'app TikTok non supera l'audit, si può pubblicare solo in privato (SELF_ONLY).
 TIKTOK_PRIVACY = (os.getenv("TIKTOK_PRIVACY") or "SELF_ONLY")
+
+
+# ---------------- Facebook ----------------
+
+def facebook_text(article):
+    """Testo del post Facebook: più lungo di Instagram, con il link cliccabile all'articolo."""
+    url = f"{config.SITE_URL}/articoli/{article['slug']}.html"
+    parts = [article["titolo"], article.get("sommario", "")]
+    frasi = article.get("carosello_frasi", [])[:3]
+    if frasi:
+        parts.append("\n".join(f"▪️ {f}" for f in frasi))
+    parts.append(f"👉 Leggi l'articolo completo: {url}")
+    tags = " ".join(f"#{h}" for h in article.get("hashtag", [])[:4])
+    if tags:
+        parts.append(tags)
+    return "\n\n".join(p for p in parts if p)
+
+
+def post_facebook(article, published=True):
+    """Pubblica sulla Pagina Facebook la copertina con il testo. Torna l'id del post."""
+    cover = article.get("cover")
+    base = f"https://graph.facebook.com/{IG_VERSION}"
+    if cover:
+        r = requests.post(f"{base}/{FB_PAGE_ID}/photos", timeout=120, data={
+            "url": f"{config.SITE_URL}/{cover}", "message": facebook_text(article),
+            "published": "true" if published else "false", "access_token": FB_PAGE_TOKEN}).json()
+    else:
+        r = requests.post(f"{base}/{FB_PAGE_ID}/feed", timeout=120, data={
+            "message": facebook_text(article), "link": f"{config.SITE_URL}/articoli/{article['slug']}.html",
+            "published": "true" if published else "false", "access_token": FB_PAGE_TOKEN}).json()
+    if "error" in r:
+        raise RuntimeError(r["error"].get("message"))
+    print(f"[facebook] pubblicato: {r.get('post_id') or r.get('id')}")
+    return r.get("post_id") or r.get("id")
 
 
 # ---------------- Telegram ----------------
@@ -286,6 +324,14 @@ def solo_canali():
             except Exception as e:
                 failures += 1
                 print(f"[whatsapp] errore: {e}")
+        if "facebook" in canali:
+            try:
+                a = _article_for(item)
+                if a:
+                    post_facebook(a)
+            except Exception as e:
+                failures += 1
+                print(f"[facebook] errore: {e}")
         if "tiktok" in canali:
             try:
                 a = _article_for(item)
@@ -326,6 +372,9 @@ def main():
     tg_on = bool(TELEGRAM_BOT_TOKEN)
     if not tg_on:
         print("[telegram] token assente: salto")
+    fb_on = bool(FB_PAGE_ID and FB_PAGE_TOKEN)
+    if not fb_on:
+        print("[facebook] credenziali assenti: salto")
 
     tt_token = None
     if tt_on:
@@ -334,7 +383,7 @@ def main():
         except Exception as e:
             print(f"[tiktok] {e}")
 
-    missing = [n for n, on in (("Instagram", ig_on), ("TikTok", tt_on)) if not on]
+    missing = [] if ig_on else ["Instagram"]  # TikTok: video in privato sul bot, si pubblica a mano
     failures = 0
     for item in items:
         print(f"--> {item['title']}")
@@ -362,6 +411,14 @@ def main():
             except Exception as e:
                 failures += 1
                 print(f"[telegram] errore: {e}")
+        if fb_on:
+            try:
+                a = _article_for(item)
+                if a:
+                    post_facebook(a)
+            except Exception as e:
+                failures += 1
+                print(f"[facebook] errore: {e}")
         try:
             open_whatsapp(item)
         except Exception as e:
