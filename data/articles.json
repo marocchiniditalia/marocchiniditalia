@@ -45,6 +45,10 @@
   ],
   "foto": [
    {
+    "file": "static/foto-redazione/mariam-ragazza-marocchina-morta-a-21-anni-non-si-sentiva-ben-1.jpg",
+    "credit": "Foto inviata alla redazione"
+   },
+   {
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/Chiesa_San_Silvestro_Saletto.jpg/1920px-Chiesa_San_Silvestro_Saletto.jpg",
     "credit": "DanteGottardo (CC0) via Wikimedia Commons"
    },
@@ -60,7 +64,7 @@
   "published": "2026-12-31T14:58:11.557741+00:00",
   "created": "2026-12-31T14:59:50.034446+00:00",
   "cover": "static/covers/mariam-ragazza-marocchina-morta-a-21-anni-non-si-sentiva-bene-andava-in-ospedale.jpg",
-  "cover_credit": "DanteGottardo (CC0) via Wikimedia Commons",
+  "cover_credit": "Foto inviata alla redazione",
   "traduzioni": {
    "ar": {
     "titolo": "مريم، شابة مغربية توفيت عن 21 عاماً: «لم تكن تشعر بأنها بخير، وكانت متجهة إلى المستشفى»",
