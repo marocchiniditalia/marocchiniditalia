@@ -429,6 +429,42 @@ def tiktok_alert(article):
     return True
 
 
+def carosello_alert(article):
+    """Manda in privato alla redazione carosello, storia e didascalia Instagram (da pubblicare a mano)."""
+    import html
+    if not (TELEGRAM_BOT_TOKEN and TELEGRAM_ADMIN_CHAT):
+        return False
+    folder = os.path.join(config.SOCIAL_DIR, article["slug"])
+    if not os.path.exists(os.path.join(folder, "carosello-1.jpg")):
+        from .social import build_social
+        build_social(article)
+    api = f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}"
+    slides = sorted((f for f in os.listdir(folder) if f.startswith("carosello-") and f.endswith(".jpg")),
+                    key=lambda f: int(f.split("-")[1].split(".")[0]))[:10]
+    files = {f"f{i}": open(os.path.join(folder, f), "rb") for i, f in enumerate(slides)}
+    media = [{"type": "photo", "media": f"attach://f{i}"} for i in range(len(slides))]
+    media[0]["caption"] = f"📸 Carosello Instagram: {article['titolo']}"[:1024]
+    r = requests.post(f"{api}/sendMediaGroup", data={"chat_id": TELEGRAM_ADMIN_CHAT, "media": json.dumps(media)},
+                      files=files, timeout=120).json()
+    for f in files.values():
+        f.close()
+    if not r.get("ok"):
+        print(f"[carosello] non inviato: {r.get('description')}")
+        return False
+    with open(os.path.join(folder, "storia.jpg"), "rb") as f:
+        requests.post(f"{api}/sendPhoto", data={"chat_id": TELEGRAM_ADMIN_CHAT, "caption": "📱 Storia Instagram"},
+                      files={"photo": f}, timeout=120)
+    cap_path = os.path.join(folder, "didascalia.txt")
+    caption = open(cap_path, encoding="utf-8").read() if os.path.exists(cap_path) else article.get("social_didascalia", "")
+    msg = ("📸 <b>Per Instagram</b>\n\n1️⃣ Salva le foto del carosello e la storia\n"
+           "2️⃣ <b>Tocca il riquadro</b> per copiare la didascalia del carosello\n\n"
+           f"<pre>{html.escape(caption)}</pre>")
+    requests.post(f"{api}/sendMessage", timeout=60,
+                  data={"chat_id": TELEGRAM_ADMIN_CHAT, "text": msg[:4096], "parse_mode": "HTML"})
+    print("[carosello] inviato in privato su Telegram")
+    return True
+
+
 def avviso_articolo(slug="ultima", canali=("whatsapp", "tiktok")):
     """Manda in privato gli avvisi (WhatsApp e/o video TikTok) per un articolo già pubblicato."""
     a = _article_for(slug)
@@ -437,6 +473,8 @@ def avviso_articolo(slug="ultima", canali=("whatsapp", "tiktok")):
     item = {"title": a["titolo"], "summary": a.get("sommario", ""), "url": f"articoli/{a['slug']}.html"}
     print(f"--> {item['title']} ({', '.join(canali)})")
     ok = True
+    if "carosello" in canali:
+        ok = carosello_alert(a) and ok
     if "whatsapp" in canali:
         ok = whatsapp_alert(item) and ok
     if "tiktok" in canali:
