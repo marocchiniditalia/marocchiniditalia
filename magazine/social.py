@@ -270,6 +270,11 @@ def build_social(article: dict, out_root: str = None, save_cover: bool = True) -
 
     photos = load_images(article.get("foto", []))
     images = [p["image"] for p in photos]
+    if not images and article.get("cover"):  # foto scadute (es. link Pixabay): si usa la copertina salvata nel sito
+        try:
+            images = [Image.open(os.path.join(config.ROOT, article["cover"])).convert("RGB")]
+        except OSError:
+            pass
     get = lambda i: images[i % len(images)] if images else None   # meno foto che slide: si ripetono
 
     files = {}
