@@ -40,9 +40,10 @@ TIKTOK_PRIVACY = (os.getenv("TIKTOK_PRIVACY") or "SELF_ONLY")
 # ---------------- Facebook ----------------
 
 def facebook_text(article):
-    """Testo del post Facebook: la descrizione e il link alla notizia (il titolo è già nell'immagine)."""
+    """Testo del post Facebook: breve descrizione di tutta la notizia e link (il titolo è già nell'immagine)."""
     url = f"{config.SITE_URL}/articoli/{article['slug']}.html"
-    return f"{article.get('sommario', '')}\n\n👉 Leggi la notizia: {url}"
+    descr = article.get("social_didascalia") or article.get("sommario", "")
+    return f"{descr}\n\n👉 Leggi la notizia completa: {url}"
 
 
 _FB_PAGE_TOKEN_CACHE = {}
