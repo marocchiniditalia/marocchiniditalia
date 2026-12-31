@@ -135,7 +135,7 @@ def scene_fact(article, sentence, photo, n, total, direction):
     over = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     _brand_header(over)
     od = ImageDraw.Draw(over)
-    od.text((W - 80, 380), f"{n}/{total}", font=font(SANS_BOLD, 36), fill=GOLD_TEXT + (255,), anchor="ra")
+    # niente numerazione (1/4...) nei video: decisione della redazione
     _pill(od, 80, 360, occhiello(article), (0, 0, 0, 170), GOLD_TEXT + (255,), 30)
 
     pad, inner = 70, 60
