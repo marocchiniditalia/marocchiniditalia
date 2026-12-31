@@ -6,8 +6,6 @@ on:
   push:
     paths: ["richieste/varie.txt"]
   workflow_dispatch:
-  schedule:
-    - cron: "25 6 30 12 *"   # prova del 30/12/2026 verso le 8: sito + Telegram + messaggio WhatsApp
 
 permissions:
   contents: write

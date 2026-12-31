@@ -3,14 +3,12 @@ name: Aggiorna magazine
 on:
   schedule:
     - cron: "30 * * * *"   # ogni ora: raccoglie le notizie nuove (gratis, senza AI)
-    # GitHub avvia gli orari automatici spesso con 20-40 minuti di ritardo: partiamo prima
-    - cron: "35 10 * * *"  # verso le 12:00 (ora italiana e marocchina): pubblicazione
-    - cron: "35 17 * * *"  # verso le 19:00: pubblicazione
-    # --- NUOVI ORARI (non ancora attivi): mattina, pomeriggio, sera. Per attivarli togli il # qui sotto
-    # --- e metti il # davanti alle due righe delle 12:00 e delle 19:00 qui sopra.
-    # - cron: "35 5 * * *"   # verso le 8:00
-    # - cron: "35 12 * * *"  # verso le 14:00
-    # - cron: "35 18 * * *"  # verso le 20:00
+    # Dal lancio (1/1/2027): 3 pubblicazioni al giorno. Orari in UTC (ora italiana d'inverno = UTC+1).
+    # GitHub parte spesso con 40-75 minuti di ritardo (di più la mattina presto): partiamo prima.
+    # Con l'ora legale (fine marzo) l'ora italiana diventa UTC+2: anticipare tutto di un'ora.
+    - cron: "0 5 * * *"    # obiettivo verso le 7:30
+    - cron: "35 10 * * *"  # obiettivo verso le 12:30
+    - cron: "35 18 * * *"  # obiettivo verso le 20:30
   workflow_dispatch:        # avvio manuale dal tab Actions = pubblicazione
 
 permissions:

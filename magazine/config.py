@@ -87,8 +87,8 @@ GUIDES_INFO = ("Informazioni utili e procedure per la vita quotidiana in Italia,
 # Se True, le notizie di cronaca (reati, incidenti mortali, processi) diventano bozze
 # e aspettano la conferma su GitHub ("pubblica" / "scarta").
 REVIEW_CRONACA = False  # tutto automatico: anche la cronaca esce senza conferma
-# Social spenti fino al lancio (2027): le notizie escono solo sul sito. Al lancio: True.
-SOCIAL_ATTIVI = False
+# Social accesi dal lancio del 1/1/2027 (Instagram, Telegram; WhatsApp, TikTok e Facebook in privato sul bot).
+SOCIAL_ATTIVI = True
 
 # --- Profili social e newsletter ---
 # Scrivi il link completo del profilo; quelli vuoti non vengono mostrati sul sito.

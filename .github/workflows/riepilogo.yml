@@ -2,8 +2,8 @@ name: Riepilogo della domenica
 
 # Carosello + storia con le notizie più seguite della settimana (mi piace e commenti su Instagram).
 on:
-  # schedule:               # NON ANCORA ATTIVO: togli il # da queste due righe per partire
-  #   - cron: "35 9 * * 0"  # domenica verso le 11:00
+  schedule:                 # attivo dal lancio (1/1/2027)
+    - cron: "35 9 * * 0"    # domenica verso le 11:00
   push:
     paths: ["richieste/riepilogo.txt"]   # prova a mano: modifica questo file
   workflow_dispatch:
