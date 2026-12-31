@@ -74,5 +74,21 @@ if fb_page and fb_token:
             requests.delete(f"{fb}/{r['id']}", params={"access_token": fb_token}, timeout=30)
             print("[facebook] permesso di pubblicare: OK (prova nascosta creata e cancellata)")
 else:
-    print("[facebook] FB_PAGE_ID / FB_PAGE_TOKEN non ancora impostati")
+    print("[facebook] FB_PAGE_ID / FB_PAGE_TOKEN non impostati: provo con la chiave di Instagram")
+    fb = f"https://graph.facebook.com/{IG_VERSION}"
+    acc = requests.get(f"{fb}/me/accounts", params={"fields": "id,name,access_token,tasks", "access_token": token}, timeout=30).json()
+    if "error" in acc:
+        print("[facebook] pagine: ERRORE", acc["error"].get("message"))
+    else:
+        pages = acc.get("data", [])
+        print("[facebook] pagine viste dalla chiave:", [(p.get("name"), p.get("tasks")) for p in pages])
+        for pg in pages:
+            r = requests.post(f"{fb}/{pg['id']}/photos", timeout=60, data={
+                "url": "https://marocchiniditalia.it/static/logo.png", "published": "false",
+                "message": "prova automatica", "access_token": pg.get("access_token") or token}).json()
+            if "error" in r:
+                print(f"[facebook] prova su {pg.get('name')}: ERRORE", r["error"].get("message"))
+            else:
+                requests.delete(f"{fb}/{r['id']}", params={"access_token": pg.get("access_token") or token}, timeout=30)
+                print(f"[facebook] prova su {pg.get('name')}: OK, si può pubblicare (prova nascosta creata e cancellata)")
 sys.exit(0 if ok else 1)
