@@ -420,14 +420,15 @@ def main():
             except Exception as e:
                 failures += 1
                 print(f"[telegram] errore: {e}")
-        if fb_on:
-            try:
-                a = _article_for(item)
-                if a:
-                    post_facebook(a)
-            except Exception as e:
-                failures += 1
-                print(f"[facebook] errore: {e}")
+        try:
+            a = _article_for(item)
+            if a and fb_on:
+                post_facebook(a)
+            elif a:
+                facebook_alert(a)  # senza collegamento alla Pagina: si pubblica a mano dal bot
+        except Exception as e:
+            failures += 1 if fb_on else 0
+            print(f"[facebook] errore: {e}")
         try:
             open_whatsapp(item)
         except Exception as e:
@@ -495,6 +496,31 @@ def tiktok_alert(article):
     return True
 
 
+def facebook_alert(article):
+    """Senza collegamento automatico alla Pagina: manda in privato immagine e testo da pubblicare su Facebook."""
+    import html
+    if not (TELEGRAM_BOT_TOKEN and TELEGRAM_ADMIN_CHAT):
+        return False
+    folder = os.path.join(config.SOCIAL_DIR, article["slug"])
+    if not os.path.exists(os.path.join(folder, "facebook.jpg")):
+        from .social import build_social
+        build_social(article)
+    api = f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}"
+    with open(os.path.join(folder, "facebook.jpg"), "rb") as f:
+        r = requests.post(f"{api}/sendPhoto", data={"chat_id": TELEGRAM_ADMIN_CHAT, "caption": "📘 Immagine per Facebook"},
+                          files={"photo": f}, timeout=120).json()
+    if not r.get("ok"):
+        print(f"[facebook] immagine non inviata: {r.get('description')}")
+        return False
+    msg = ("📘 <b>Per Facebook</b>\n\n1️⃣ Tieni premuta l'immagine sopra → <b>Salva</b>\n"
+           "2️⃣ Sulla Pagina crea un post con la foto\n3️⃣ <b>Tocca il riquadro</b> per copiare il testo e incollalo\n\n"
+           f"<pre>{html.escape(facebook_text(article))}</pre>")
+    requests.post(f"{api}/sendMessage", timeout=60,
+                  data={"chat_id": TELEGRAM_ADMIN_CHAT, "text": msg[:4096], "parse_mode": "HTML"})
+    print("[facebook] immagine e testo inviati in privato su Telegram")
+    return True
+
+
 def carosello_alert(article):
     """Manda in privato alla redazione carosello, storia e didascalia Instagram (da pubblicare a mano)."""
     import html
@@ -541,6 +567,8 @@ def avviso_articolo(slug="ultima", canali=("whatsapp", "tiktok")):
     ok = True
     if "carosello" in canali:
         ok = carosello_alert(a) and ok
+    if "facebook" in canali:
+        ok = facebook_alert(a) and ok
     if "whatsapp" in canali:
         ok = whatsapp_alert(item) and ok
     if "tiktok" in canali:
