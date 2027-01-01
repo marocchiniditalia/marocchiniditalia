@@ -1,7 +1,7 @@
 """Riporta sui social le notizie uscite solo sul sito: UNA alla volta, dalla più vecchia alla più nuova.
 
 Per ogni notizia: carosello su Instagram (senza storia: sono notizie dei giorni scorsi) e carosello TikTok
-in privato sul bot. Niente Telegram né WhatsApp. Non usa l'AI: nessun costo di API.
+in privato sul bot, canale Telegram e testo per il canale WhatsApp sul bot. Non usa l'AI: nessun costo di API.
 Quando non resta niente da pubblicare non fa nulla. Avviato dal workflow pubblica-arretrati.yml.
 """
 import json
@@ -9,7 +9,7 @@ import os
 import re
 
 from . import config
-from .publish_social import IG_USER_ID, IG_ACCESS_TOKEN, _ig, _ig_publish, tiktok_alert
+from .publish_social import IG_USER_ID, IG_ACCESS_TOKEN, _ig, _ig_publish, tiktok_alert, post_telegram, whatsapp_alert
 import time
 
 IG_POSTS = os.path.join(config.ROOT, "data", "ig_posts.json")
@@ -53,6 +53,16 @@ def main():
     else:
         raise SystemExit("[arretrati] credenziali Instagram assenti")
 
+    item = {"url": f"articoli/{a['slug']}.html", "title": a["titolo"], "summary": a.get("sommario", ""),
+            "carousel": [f"social/{a['slug']}/carosello-1.jpg"]}
+    try:
+        post_telegram(item)   # canale Telegram
+    except Exception as e:
+        print(f"[telegram] non pubblicato: {e}")
+    try:
+        whatsapp_alert(item)  # testo pronto per il canale WhatsApp, in privato sul bot
+    except Exception as e:
+        print(f"[whatsapp] avviso non inviato: {e}")
     try:
         tiktok_alert(a)
     except Exception as e:
