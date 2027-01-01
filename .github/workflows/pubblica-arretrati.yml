@@ -4,8 +4,8 @@ name: Pubblica arretrati sui social
 # una ogni ora circa, dalle 8 alle 23 (ora italiana), dalla più vecchia alla più nuova.
 # Quando sono finite non fa più niente. Per fermarlo: metti il # davanti alle righe "schedule" e "cron".
 on:
-  schedule:
-    - cron: "50 6-21 * * *"
+  # schedule:   # IN PAUSA: controllo delle foto in corso
+  #   - cron: "50 6-21 * * *"
   push:
     paths: ["richieste/arretrati.txt"]   # per farne partire una subito: modifica questo file
   workflow_dispatch:
