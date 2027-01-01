@@ -1,11 +1,11 @@
 name: Pubblica arretrati sui social
 
 # Riporta su Instagram (e TikTok, in privato sul bot) le notizie uscite solo sul sito:
-# una ogni mezz'ora circa, dalle 7 alle 23 (ora italiana), dalla più vecchia alla più nuova.
+# una ogni ora circa, dalle 8 alle 23 (ora italiana), dalla più vecchia alla più nuova.
 # Quando sono finite non fa più niente. Per fermarlo: metti il # davanti alle righe "schedule" e "cron".
 on:
   schedule:
-    - cron: "20,50 6-21 * * *"
+    - cron: "50 6-21 * * *"
   workflow_dispatch:
 
 permissions:
