@@ -217,7 +217,7 @@ def slide_text(article, sentence, photo, n, total):
     pad = 60
     top = y0 + 110
     d.text((x0 + pad, top), occhiello(article), font=font(SANS_BOLD, 30), fill=GOLD_TEXT)
-    d.text((x1 - pad, top), f"{n}/{total}", font=font(SANS_BOLD, 30), fill=GOLD_TEXT, anchor="ra")
+    # niente numerazione delle slide (regola della redazione)
 
     photo_h = 470 if photo is not None else 0
     text_bottom = (y1 - 30 - photo_h - 40) if photo is not None else (y1 - 110)

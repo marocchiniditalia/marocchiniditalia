@@ -1,0 +1,50 @@
+name: Pubblica arretrati sui social
+
+# Riporta su Instagram (e TikTok, in privato sul bot) le notizie uscite solo sul sito:
+# una ogni mezz'ora circa, dalle 7 alle 23 (ora italiana), dalla più vecchia alla più nuova.
+# Quando sono finite non fa più niente. Per fermarlo: metti il # davanti alle righe "schedule" e "cron".
+on:
+  schedule:
+    - cron: "20,50 6-21 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: magazine
+  cancel-in-progress: false
+
+jobs:
+  arretrati:
+    runs-on: ubuntu-latest
+    env:
+      SITE_URL: ${{ vars.SITE_URL }}
+      SITE_NAME: ${{ vars.SITE_NAME }}
+      IG_USER_ID: ${{ secrets.IG_USER_ID }}
+      IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+      IG_GRAPH_HOST: ${{ vars.IG_GRAPH_HOST }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_ADMIN_CHAT: ${{ secrets.TELEGRAM_ADMIN_CHAT }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Pubblica la prossima notizia arretrata
+        run: |
+          set -o pipefail
+          python -u -m magazine.arretrati 2>&1 | sed 's/^/::notice::/'
+      - name: Salva l'id del post Instagram
+        if: always()
+        run: |
+          git config user.name "magazine-bot"
+          git config user.email "magazine-bot@users.noreply.github.com"
+          git add data/ig_posts.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Arretrati: id post Instagram"
+          ok=0; for i in 1 2 3 4 5; do if git pull --rebase -X theirs && git push; then ok=1; break; fi; git rebase --abort 2>/dev/null; sleep $((i*15)); done; [ "$ok" = 1 ]
