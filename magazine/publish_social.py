@@ -463,12 +463,10 @@ def _article_for(item_or_slug):
 
 
 def _foto_video(article):
-    """Foto per il video: la principale dell'articolo + le altre mandate dalla redazione (sicuramente pertinenti).
-    Le foto di repertorio in più non si usano: spesso finivano fuori contesto."""
+    """Foto per il video: tutte quelle dell'articolo (come il primo video flash, per dare varietà).
+    Se una non va bene, la redazione risponde al messaggio del bot con la foto giusta e il video si rifà."""
     from .photos import load_images
-    foto = article.get("foto", [])
-    scelte = foto[:1] + [f for f in foto[1:] if f.get("file")]
-    imgs = [p["image"] for p in load_images(scelte)]
+    imgs = [p["image"] for p in load_images(article.get("foto", [])[:4])]
     if not imgs and article.get("cover"):  # foto scadute: copertina salvata nel sito
         try:
             from PIL import Image

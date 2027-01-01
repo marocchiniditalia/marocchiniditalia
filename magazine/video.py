@@ -208,16 +208,15 @@ def _silence(path, seconds):
 def build_video(article: dict, photos: list, out_path: str) -> str:
     """photos: immagini PIL (le stesse del carosello). Scrive un MP4 H.264 e ne restituisce il percorso."""
     import imageio_ffmpeg
-    # Basta UNA foto: la principale apre il video; le scene delle frasi usano le foto in più se ci sono
-    # (solo quelle pertinenti, es. mandate dalla redazione), altrimenti la principale sfocata con movimento.
-    main = photos[0] if photos else None
-    extra = photos[1:]
+    # Formato originale: una foto diversa per ogni scena (varietà). Con una sola foto,
+    # le scene delle frasi usano la principale sfocata con movimento.
+    get = lambda i: photos[i % len(photos)] if photos else None
+    sola = len(photos) <= 1
     frasi = article["carosello_frasi"][:3]
-    scenes = [scene_cover(article, main)]
-    scenes += [scene_fact(article, s, extra[i] if i < len(extra) else main, i + 2, len(frasi) + 1,
-                          1 if i % 2 == 0 else -1, sfocata=i >= len(extra))
+    scenes = [scene_cover(article, get(0))]
+    scenes += [scene_fact(article, s, get(i + 1), i + 2, len(frasi) + 1, 1 if i % 2 == 0 else -1, sfocata=sola)
                for i, s in enumerate(frasi)]
-    scenes.append(scene_end(article, main))
+    scenes.append(scene_end(article, get(0)))
 
     starts, t = [], 0.0
     for dur, _ in scenes:
