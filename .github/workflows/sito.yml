@@ -11,6 +11,7 @@ on:
       - "magazine/config.py"
       - "content/**"
       - "data/articles.json"     # correzioni a mano degli articoli
+      - "social/**"              # grafiche social ritoccate a mano (servono dal sito a Instagram)
       - ".github/workflows/sito.yml"
   workflow_dispatch:
 
