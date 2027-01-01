@@ -171,6 +171,8 @@ def main():
     testo = riepilogo(ieri)
     print(testo)
     print("::notice::Riepilogo visite pronto (" + str(len(testo)) + " caratteri)")
+    import re as _re
+    print("::notice::" + _re.sub(r"<[^>]+>", "", testo).replace("\n", " | "))
     if TELEGRAM_BOT_TOKEN and TELEGRAM_ADMIN_CHAT:
         r = requests.post(f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/sendMessage", timeout=60,
                           data={"chat_id": TELEGRAM_ADMIN_CHAT, "text": testo[:4096], "parse_mode": "HTML",
