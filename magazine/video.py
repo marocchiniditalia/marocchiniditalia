@@ -1,7 +1,7 @@
 """Video flash verticale (1080x1920) per TikTok / Reels, nello stile Marocchini d'Italia.
 
 Scene: apertura con il titolo sulla foto principale (zoom lento), una scena per ogni frase chiave
-del carosello su foto diverse (movimento + testo che entra), chiusura con logo e sito.
+(testo che entra, sulla principale sfocata o su una foto in più pertinente), chiusura con logo e sito.
 Senza musica: il suono di tendenza si aggiunge dall'app quando si pubblica.
 Usa solo testi e foto già pronti per il carosello: nessuna chiamata all'AI.
 """
@@ -129,8 +129,10 @@ def scene_cover(article, photo):
     return dur, frame
 
 
-def scene_fact(article, sentence, photo, n, total, direction):
+def scene_fact(article, sentence, photo, n, total, direction, sfocata=False):
     base = _photo_base(photo)
+    if sfocata and photo is not None:  # stessa foto principale, sfocata e scura: resta in tema senza ripetersi
+        base = ImageEnhance.Brightness(base.filter(ImageFilter.GaussianBlur(14))).enhance(0.55)
     veil = _gradient(0.25, 0.55, 0.0)
     over = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     _brand_header(over)
@@ -206,12 +208,16 @@ def _silence(path, seconds):
 def build_video(article: dict, photos: list, out_path: str) -> str:
     """photos: immagini PIL (le stesse del carosello). Scrive un MP4 H.264 e ne restituisce il percorso."""
     import imageio_ffmpeg
-    get = lambda i: photos[i % len(photos)] if photos else None
+    # Basta UNA foto: la principale apre il video; le scene delle frasi usano le foto in più se ci sono
+    # (solo quelle pertinenti, es. mandate dalla redazione), altrimenti la principale sfocata con movimento.
+    main = photos[0] if photos else None
+    extra = photos[1:]
     frasi = article["carosello_frasi"][:3]
-    scenes = [scene_cover(article, get(0))]
-    scenes += [scene_fact(article, s, get(i + 1), i + 2, len(frasi) + 1, 1 if i % 2 == 0 else -1)
+    scenes = [scene_cover(article, main)]
+    scenes += [scene_fact(article, s, extra[i] if i < len(extra) else main, i + 2, len(frasi) + 1,
+                          1 if i % 2 == 0 else -1, sfocata=i >= len(extra))
                for i, s in enumerate(frasi)]
-    scenes.append(scene_end(article, get(0)))
+    scenes.append(scene_end(article, main))
 
     starts, t = [], 0.0
     for dur, _ in scenes:

@@ -1,8 +1,10 @@
 name: Foto della redazione
 
-# Prende subito le foto mandate al bot Telegram (di solito lo fa la raccolta oraria).
+# Prende le foto mandate al bot Telegram (ogni mezz'ora; anche la raccolta oraria lo fa) e rimanda il video TikTok.
 # Si avvia a mano dal tab Actions o modificando richieste/foto.txt.
 on:
+  schedule:
+    - cron: "10,40 * * * *"   # ogni mezz'ora circa: le foto mandate al bot arrivano prima
   push:
     paths: ["richieste/foto.txt"]
   workflow_dispatch:

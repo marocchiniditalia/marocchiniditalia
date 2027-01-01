@@ -44,7 +44,14 @@ def _slug_from(text, articles):
         return m.group(1)
     slugs = {a["slug"] for a in articles}
     t = text.lower().strip("/ ")
-    return t if t in slugs else None
+    if t in slugs:
+        return t
+    # risposta ai messaggi del bot (video TikTok, testo WhatsApp): si riconosce il titolo della notizia
+    for a in sorted(articles, key=lambda a: a.get("created") or a["published"], reverse=True):
+        for k in ("tiktok_titolo", "titolo", "social_titolo"):
+            if a.get(k) and a[k].strip() in text:
+                return a["slug"]
+    return None
 
 
 def main():
@@ -75,7 +82,8 @@ def main():
                 _reply("Per aggiungere una foto a una notizia: rispondi al messaggio della notizia con la foto, "
                        "oppure manda la foto con didascalia il link dell'articolo (o \"ultima\").")
             continue
-        reply_text = (msg.get("reply_to_message") or {}).get("text", "")
+        rep = msg.get("reply_to_message") or {}
+        reply_text = rep.get("text") or rep.get("caption") or ""
         slug = _slug_from(msg.get("caption", ""), articles) or _slug_from(reply_text, articles)
         if not slug or slug not in by_slug:
             _reply("❌ Non ho capito a quale notizia va la foto. Rimandala come risposta al messaggio della notizia, "
@@ -110,7 +118,12 @@ def main():
         if media.get("cover"):
             a["cover"], a["cover_credit"] = media["cover"], media["cover_credit"]
         _reply(f"✅ Foto aggiunta: «{a['titolo']}». Tra pochi minuti la vedi sul sito "
-               f"{config.SITE_URL}/articoli/{slug}.html (anche carosello e video la usano).")
+               f"{config.SITE_URL}/articoli/{slug}.html. Ti rimando il video TikTok con la nuova foto.")
+        try:
+            from .publish_social import tiktok_alert
+            tiktok_alert(a)
+        except Exception as e:
+            print(f"[foto-bot] video non rifatto: {e}")
     with open(config.DATA_FILE, "w", encoding="utf-8") as f:
         json.dump(articles, f, ensure_ascii=False, indent=1)
     print("FOTO_NUOVE=1")

@@ -288,8 +288,11 @@ def build_social(article: dict, out_root: str = None, save_cover: bool = True) -
 
     frasi = article["carosello_frasi"][:3]
     slides = [slide_cover(article, get(0))]
-    # slide interne solo testo: le foto di repertorio in più finivano spesso fuori contesto (scelta della redazione, 1/1/2027)
-    slides += [slide_text(article, s, None, i + 2, len(frasi) + 2) for i, s in enumerate(frasi)]
+    # slide interne: solo foto sicuramente pertinenti (mandate dalla redazione); le foto di repertorio in più
+    # finivano spesso fuori contesto (1/1/2027). Senza foto pertinenti la slide è solo testo, grande.
+    extra = [p["image"] for p in photos[1:] if p.get("credit") == "Foto inviata alla redazione"]
+    slides += [slide_text(article, s, extra[i] if i < len(extra) else None, i + 2, len(frasi) + 2)
+               for i, s in enumerate(frasi)]
     slides.append(slide_cta(article))
     files["carousel"] = []
     for i, s in enumerate(slides, 1):
