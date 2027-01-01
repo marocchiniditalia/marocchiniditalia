@@ -1,5 +1,90 @@
 [
  {
+  "titolo": "Marocco, il gasolio torna sotto i 15 dirham al litro per la prima volta dalla guerra USA-Iran",
+  "sommario": "Da giovedì a mezzanotte previsto un calo dei prezzi alla pompa. Anche la benzina dovrebbe scendere sotto i 14 dirham, ma il rischio di nuove tensioni tra Washington e Teheran resta.",
+  "paragrafi": [
+   "Buone notizie per chi fa il pieno in Marocco. A mezzanotte di giovedì i prezzi dei carburanti dovrebbero scendere, portando il gasolio sotto la soglia dei 15 dirham al litro, circa 1,40 euro indicativi. Non succedeva dallo scoppio della guerra tra Stati Uniti e Iran, iniziata nel febbraio 2026. Lo riporta il quotidiano Hespress.",
+   "Oggi il diesel si vende tra 15,20 e 15,50 dirham al litro, a seconda del distributore. Il ribasso è legato alla stabilizzazione dei mercati petroliferi internazionali. Anche la benzina dovrebbe seguire la stessa strada e scendere sotto i 14 dirham al litro, poco più di 1,30 euro.",
+   "## Mesi di rincari",
+   "Da marzo il Marocco ha vissuto una serie di aumenti consecutivi alla pompa. Il prezzo del greggio si era avvicinato ai 120 dollari al barile, spinto dalle interruzioni delle forniture causate dal conflitto. In quel periodo il gasolio aveva sfiorato i 17 dirham al litro, circa 1,55 euro, con effetti pesanti sui bilanci delle famiglie e sui costi dei trasporti.",
+   "Il carburante pesa molto sull'economia marocchina. Il Paese importa quasi tutto il petrolio che consuma e, dalla liberalizzazione del 2015, i prezzi alla pompa seguono da vicino l'andamento dei mercati internazionali. Ogni oscillazione del greggio si ripercuote quindi sui trasporti, sulle merci e sulla spesa quotidiana.",
+   "## Le prospettive per le prossime settimane",
+   "Se il mercato petrolifero continuerà a calmarsi, il gasolio potrebbe scendere ancora e avvicinarsi ai 14 dirham al litro nelle prossime settimane. Il quadro però resta fragile. La possibilità di nuovi scontri militari tra Washington e Teheran continua a minacciare le forniture energetiche mondiali. Una nuova escalation potrebbe invertire la tendenza e riportare i rincari anche nelle stazioni di servizio marocchine.",
+   "Il calo arriva mentre le famiglie entrano nel 2027 dopo mesi di prezzi alti, dovuti alla volatilità dei mercati dell'energia. Per i marocchini che vivono in Italia la notizia conta per due motivi. Il caro carburante incide sul costo della vita dei familiari rimasti in Marocco, spesso sostenuti con le rimesse. Inoltre un pieno più economico alleggerisce le spese di chi programma di scendere in auto durante le vacanze e di muoversi nel Paese."
+  ],
+  "categoria": "Economia e lavoro",
+  "tag": [
+   "carburanti",
+   "gasolio",
+   "prezzi",
+   "petrolio",
+   "Marocco",
+   "costo della vita"
+  ],
+  "social_titolo": "Marocco, il gasolio torna sotto i 15 dirham al litro",
+  "social_sommario": "Prima volta dall'inizio della guerra tra USA e Iran. In calo anche la benzina, sotto i 14 dirham.",
+  "carosello_frasi": [
+   "Da giovedì a mezzanotte in Marocco il gasolio dovrebbe scendere sotto i 15 dirham al litro, circa 1,40 euro.",
+   "Nei mesi della guerra tra USA e Iran il diesel aveva sfiorato i 17 dirham, con il greggio vicino ai 120 dollari al barile.",
+   "Il prezzo potrebbe calare ancora verso i 14 dirham, ma una nuova escalation tra Washington e Teheran può invertire la tendenza."
+  ],
+  "foto_query": "Morocco fuel station",
+  "luogo": "",
+  "zona": "",
+  "foto_alternative": [
+   "diesel pump nozzle",
+   "gas station night",
+   "oil barrels"
+  ],
+  "cronaca": false,
+  "social_didascalia": "In Marocco il gasolio torna sotto i 15 dirham al litro per la prima volta dallo scoppio della guerra tra Stati Uniti e Iran. Scende anche la benzina, che dovrebbe andare sotto i 14 dirham. Il calo potrebbe continuare, ma dipende dall'andamento del conflitto.",
+  "hashtag": [
+   "Marocco",
+   "carburanti",
+   "gasolio",
+   "economia",
+   "MarocchinidItalia"
+  ],
+  "foto": [
+   {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/4/48/Une_pompe_%C3%A0_essence_Petrom_%C3%A0_Casablanca-photo_Bertrand_SOUBEYRAND.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "credit": "Bertrand SOUBEYRAND (CC BY-SA 4.0) via Openverse"
+   },
+   {
+    "url": "https://pixabay.com/get/g914ce4da57d4d153fb8aa687a2e1ea66fd21b3b0d36dcbaeac22c475fbb0769438b234d6f4a29a39c3fa99189cc13f319b227b153741a7f6d5e1251f03af13e9_1280.jpg",
+    "credit": "Engin_Akyurt / Pixabay"
+   },
+   {
+    "url": "https://pixabay.com/get/gb3ec9abfdced8e461ebbd0416c6f64f945c4143cf53c899fb311ee3450f4bf1c7db14c6b15b54bd446d165616e2675e28a7ce3860f27087f33953b5b700544a9_1280.jpg",
+    "credit": "Bennian / Pixabay"
+   }
+  ],
+  "slug": "marocco-il-gasolio-torna-sotto-i-15-dirham-al-litro-per-la-prima-volta-dalla-gue",
+  "source_name": "Hespress EN",
+  "source_url": "https://en.hespress.com/152062-moroccos-diesel-prices-to-fall-below-mad-15-for-first-time-since-outbreak-of-us-iran-war.html",
+  "source_title": "Morocco’s diesel prices to fall below MAD 15 for first time since outbreak of US-Iran war",
+  "published": "2026-12-31T15:37:10+00:00",
+  "created": "2027-01-01T05:46:29.693026+00:00",
+  "traduzioni": {
+   "ar": {
+    "titolo": "المغرب: سعر الغازوال يعود إلى ما دون 15 درهما للتر لأول مرة منذ الحرب الأمريكية الإيرانية",
+    "sommario": "انخفاض مرتقب في أسعار المحروقات بمحطات الوقود ابتداء من منتصف ليل الخميس. ومن المنتظر أن ينخفض سعر البنزين أيضا إلى ما دون 14 درهما، غير أن خطر تجدد التوترات بين واشنطن وطهران لا يزال قائما.",
+    "paragrafi": [
+     "أخبار سارة لمن يملؤون خزانات سياراتهم في المغرب. فمن المرتقب أن تنخفض أسعار المحروقات عند منتصف ليل الخميس، ليصبح سعر الغازوال دون عتبة 15 درهما للتر، أي ما يعادل تقريبا 1,40 يورو على سبيل الإشارة. ولم يحدث ذلك منذ اندلاع الحرب بين الولايات المتحدة وإيران، التي بدأت في فبراير 2026. وهذا ما أوردته جريدة هسبريس.",
+     "ويباع الديزل حاليا بسعر يتراوح بين 15,20 و15,50 درهما للتر، حسب محطة الوقود. ويرتبط هذا الانخفاض باستقرار الأسواق النفطية الدولية. ومن المنتظر أن يسلك البنزين المسار نفسه وينخفض إلى ما دون 14 درهما للتر، أي ما يزيد قليلا على 1,30 يورو.",
+     "## أشهر من الزيادات",
+     "منذ شهر مارس، شهد المغرب سلسلة من الزيادات المتتالية في أسعار المحروقات بمحطات الوقود. فقد اقترب سعر النفط الخام من 120 دولارا للبرميل، مدفوعا باضطرابات الإمدادات الناجمة عن النزاع. وخلال تلك الفترة، لامس سعر الغازوال 17 درهما للتر، أي حوالي 1,55 يورو، مما أثقل كاهل ميزانيات الأسر ورفع تكاليف النقل.",
+     "وتحتل المحروقات وزنا كبيرا في الاقتصاد المغربي. إذ يستورد البلد تقريبا كل ما يستهلكه من نفط، ومنذ تحرير الأسعار سنة 2015، باتت أسعار المحروقات في المحطات تتبع عن كثب تطورات الأسواق الدولية. ولذلك فإن كل تقلب في أسعار النفط الخام ينعكس على النقل والسلع والمصاريف اليومية.",
+     "## الآفاق خلال الأسابيع المقبلة",
+     "إذا استمر هدوء السوق النفطية، فقد يواصل سعر الغازوال انخفاضه ليقترب من 14 درهما للتر خلال الأسابيع المقبلة. غير أن الوضع يظل هشا، إذ لا يزال احتمال اندلاع مواجهات عسكرية جديدة بين واشنطن وطهران يهدد إمدادات الطاقة العالمية. وقد يؤدي أي تصعيد جديد إلى عكس هذا الاتجاه وعودة الزيادات إلى محطات الوقود المغربية.",
+     "ويأتي هذا الانخفاض في وقت تدخل فيه الأسر سنة 2027 بعد أشهر من الأسعار المرتفعة، الناجمة عن تقلب أسواق الطاقة. وبالنسبة للمغاربة المقيمين في إيطاليا، تكتسي هذه الأخبار أهمية لسببين: فغلاء المحروقات يؤثر على تكلفة معيشة ذويهم المقيمين في المغرب، الذين كثيرا ما يعيلونهم بالتحويلات المالية. كما أن انخفاض تكلفة ملء الخزان يخفف مصاريف من يعتزمون النزول بسياراتهم خلال العطل والتنقل داخل البلاد."
+    ]
+   }
+  },
+  "cover": "static/covers/marocco-il-gasolio-torna-sotto-i-15-dirham-al-litro-per-la-prima-volta-dalla-gue.jpg",
+  "cover_credit": "Bertrand SOUBEYRAND (CC BY-SA 4.0) via Openverse"
+ },
+ {
   "titolo": "Rabat, il cardinale López Romero accusato di abusi chiede perdono dopo le dimissioni",
   "sommario": "L'arcivescovo di Rabat, accusato da almeno cinque donne di violenze sessuali e comportamenti inappropriati, ha lasciato l'incarico. Il Vaticano ha aperto un'indagine e la guida della diocesi passa a Mario León Dorado.",
   "paragrafi": [
