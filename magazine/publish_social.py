@@ -148,14 +148,24 @@ def post_reel(article, video_path):
     caption = article.get("social_didascalia", article["titolo"])
     caption += "\n\nArticolo completo: link in bio" + (f" · {config.SITE_DOMAIN}" if config.SITE_DOMAIN else "")
     caption += "\n\n" + " ".join(f"#{h}" for h in article.get("hashtag", []))
-    c = _ig(f"{IG_USER_ID}/media", "POST", media_type="REELS", upload_type="resumable",
-            caption=caption, share_to_feed="false")
     size = os.path.getsize(reel)
-    with open(reel, "rb") as f:
-        r = requests.post(c["uri"], data=f, timeout=600, headers={
-            "Authorization": f"OAuth {IG_ACCESS_TOKEN}", "offset": "0", "file_size": str(size)})
-    if not r.ok:
-        raise RuntimeError(f"Instagram: caricamento reel non riuscito ({r.status_code}) {r.text[:200]}")
+    data = open(reel, "rb").read()
+    errori = []
+    for tentativo in range(3):  # a volte Instagram rifiuta il caricamento ("ProcessingFailedError"): si riprova da capo
+        c = _ig(f"{IG_USER_ID}/media", "POST", media_type="REELS", upload_type="resumable",
+                caption=caption, share_to_feed="false")
+        uri = c.get("uri") or f"https://rupload.facebook.com/ig-api-upload/{IG_VERSION}/{c['id']}"
+        print(f"[reel] caricamento ({size // 1024} KB) su {uri.split('/ig-api-upload')[0]}")
+        r = requests.post(uri, data=data, timeout=600, headers={
+            "Authorization": f"OAuth {IG_ACCESS_TOKEN}", "offset": "0", "file_size": str(size),
+            "Content-Type": "application/octet-stream"})
+        if r.ok:
+            break
+        errori.append(f"{r.status_code} {r.text[:160]}")
+        print(f"[reel] tentativo {tentativo + 1} non riuscito: {errori[-1]}")
+        time.sleep(20)
+    else:
+        raise RuntimeError("Instagram: caricamento reel non riuscito: " + " | ".join(errori))
     for _ in range(40):  # l'elaborazione del video richiede qualche minuto
         status = _ig(c["id"], fields="status_code").get("status_code")
         if status == "FINISHED":
