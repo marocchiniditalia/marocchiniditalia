@@ -424,8 +424,8 @@ def main():
             a = _article_for(item)
             if a and fb_on:
                 post_facebook(a)
-            elif a:
-                facebook_alert(a)  # senza collegamento alla Pagina: si pubblica a mano dal bot
+            # senza collegamento alla Pagina non mando più niente sul bot:
+            # Facebook si condivide con un tocco direttamente da Instagram (scelta dell'utente, 1/1/2027)
         except Exception as e:
             failures += 1 if fb_on else 0
             print(f"[facebook] errore: {e}")
