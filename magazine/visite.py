@@ -114,7 +114,9 @@ def riepilogo(giorno):
     visite_prima, _ = _tot(prima)
     titoli = _titoli()
 
-    righe = [f"📊 <b>Visite al sito di ieri</b>, {GIORNI[giorno.weekday()]} {giorno.day} {MESI[giorno.month - 1]}", ""]
+    oggi_it = datetime.now(ROMA).date()
+    quando = "di oggi" if giorno == oggi_it else ("di ieri" if giorno == oggi_it - timedelta(days=1) else "del")
+    righe = [f"📊 <b>Visite al sito {quando}</b>, {GIORNI[giorno.weekday()]} {giorno.day} {MESI[giorno.month - 1]}", ""]
     conf = ""
     if visite_prima:
         diff = round((visite - visite_prima) * 100 / visite_prima)
@@ -155,7 +157,7 @@ def riepilogo(giorno):
     if pagine:
         righe.append(f"🇲🇦 Pagine lette in arabo: {round(arabe * 100 / pagine)}%")
     if not visite:
-        righe += ["", "Nessuna visita registrata ieri."]
+        righe += ["", "Nessuna visita registrata."]
     return "\n".join(righe)
 
 

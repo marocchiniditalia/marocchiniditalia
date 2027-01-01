@@ -6,6 +6,7 @@ name: Riepilogo visite
 on:
   schedule:
     - cron: "15 6 * * *"
+    - cron: "40 22 1 1 *"   # una volta sola: recap della serata del lancio (1/1/2027, verso le 23:40)
   push:
     paths: ["richieste/visite.txt"]
   workflow_dispatch:
@@ -29,5 +30,6 @@ jobs:
       # prova a mano: se richieste/visite.txt contiene una data (AAAA-MM-GG) mostra quel giorno
       - run: |
           GIORNO=""
+          if [ "${{ github.event.schedule }}" = "40 22 1 1 *" ]; then GIORNO=$(TZ=Europe/Rome date +%F); fi
           if [ "${{ github.event_name }}" = "push" ]; then GIORNO=$(grep -oE '^[0-9]{4}-[0-9]{2}-[0-9]{2}' richieste/visite.txt | head -1 || true); fi
           python -m magazine.visite $GIORNO
