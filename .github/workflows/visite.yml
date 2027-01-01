@@ -1,0 +1,29 @@
+name: Riepilogo visite
+
+# Ogni mattina verso le 8 (ora italiana) manda in privato sul bot Telegram le visite al sito del giorno prima.
+# Usa Cloudflare Web Analytics (gratis, niente AI). Servono i secret CF_API_TOKEN e CF_ACCOUNT_ID.
+# Prova a mano: tab Actions → Riepilogo visite → Run workflow, oppure modifica richieste/visite.txt.
+on:
+  schedule:
+    - cron: "15 6 * * *"
+  push:
+    paths: ["richieste/visite.txt"]
+  workflow_dispatch:
+
+jobs:
+  visite:
+    runs-on: ubuntu-latest
+    env:
+      CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+      CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_ADMIN_CHAT: ${{ secrets.TELEGRAM_ADMIN_CHAT }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - run: python -m magazine.visite
