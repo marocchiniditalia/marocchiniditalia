@@ -2,7 +2,7 @@ name: Riepilogo visite
 
 # Ogni mattina verso le 8 (ora italiana) manda in privato sul bot Telegram le visite al sito del giorno prima.
 # Usa Cloudflare Web Analytics (gratis, niente AI). Servono i secret CF_API_TOKEN e CF_ACCOUNT_ID.
-# Prova a mano: tab Actions → Riepilogo visite → Run workflow, oppure modifica richieste/visite.txt.
+# Prova a mano: tab Actions → Riepilogo visite → Run workflow, oppure scrivi una data (es. 2027-01-01) in richieste/visite.txt.
 on:
   schedule:
     - cron: "15 6 * * *"
@@ -26,4 +26,8 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install requests
-      - run: python -m magazine.visite
+      # prova a mano: se richieste/visite.txt contiene una data (AAAA-MM-GG) mostra quel giorno
+      - run: |
+          GIORNO=""
+          if [ "${{ github.event_name }}" = "push" ]; then GIORNO=$(grep -oE '^[0-9]{4}-[0-9]{2}-[0-9]{2}' richieste/visite.txt | head -1 || true); fi
+          python -m magazine.visite $GIORNO
