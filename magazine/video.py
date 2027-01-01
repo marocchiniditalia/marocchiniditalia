@@ -246,3 +246,25 @@ def build_video(article: dict, photos: list, out_path: str) -> str:
         if os.path.exists(audio):
             os.remove(audio)
     return out_path
+
+
+MUSICA_REELS = os.path.join(config.ROOT, "brand", "musica-reels.mp3")  # sottofondo TG della redazione (dal 15° secondo)
+
+
+def add_music(video_path: str, out_path: str, music: str = MUSICA_REELS) -> str:
+    """Copia il video aggiungendo la musica di sottofondo: parte con il video, dissolvenza in entrata
+    e sfumatura finale sulla chiusura col logo; ripetuta se più corta del video."""
+    import subprocess
+    import imageio_ffmpeg
+    ff = imageio_ffmpeg.get_ffmpeg_exe()
+    info = subprocess.run([ff, "-i", video_path], capture_output=True, text=True).stderr
+    h, m, sec = info.split("Duration: ")[1].split(",")[0].split(":")
+    dur = int(h) * 3600 + int(m) * 60 + float(sec)
+    fade_out = max(0.0, dur - 2.0)
+    subprocess.run([ff, "-y", "-hide_banner", "-loglevel", "error", "-i", video_path,
+                    "-stream_loop", "-1", "-i", music,
+                    "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy",
+                    "-af", f"volume=0.85,afade=t=in:st=0:d=0.6,afade=t=out:st={fade_out:.2f}:d=2",
+                    "-c:a", "aac", "-b:a", "160k", "-t", f"{dur:.2f}", "-movflags", "+faststart", out_path],
+                   check=True)
+    return out_path

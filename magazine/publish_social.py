@@ -131,6 +131,46 @@ def _ig_publish(**container_params):
     return _ig(f"{IG_USER_ID}/media_publish", "POST", creation_id=container)["id"]
 
 
+IG_REELS = os.path.join(config.ROOT, "data", "ig_reels.json")
+
+
+def post_reel(article, video_path):
+    """Pubblica il video flash (con la musica della redazione) come Reel SOLO nella sezione Reels:
+    share_to_feed=false, quindi non compare nella griglia del profilo (regola della redazione).
+    Caricamento diretto del file (resumable upload): il video non deve stare sul sito. Una volta sola per notizia."""
+    fatti = json.load(open(IG_REELS, encoding="utf-8")) if os.path.exists(IG_REELS) else {}
+    if article["slug"] in fatti:
+        print("[reel] già pubblicato")
+        return fatti[article["slug"]]
+    from .video import add_music
+    reel = os.path.join(os.path.dirname(video_path), "reel.mp4")
+    add_music(video_path, reel)
+    caption = article.get("social_didascalia", article["titolo"])
+    caption += "\n\nArticolo completo: link in bio" + (f" · {config.SITE_DOMAIN}" if config.SITE_DOMAIN else "")
+    caption += "\n\n" + " ".join(f"#{h}" for h in article.get("hashtag", []))
+    c = _ig(f"{IG_USER_ID}/media", "POST", media_type="REELS", upload_type="resumable",
+            caption=caption, share_to_feed="false")
+    size = os.path.getsize(reel)
+    with open(reel, "rb") as f:
+        r = requests.post(c["uri"], data=f, timeout=600, headers={
+            "Authorization": f"OAuth {IG_ACCESS_TOKEN}", "offset": "0", "file_size": str(size)})
+    if not r.ok:
+        raise RuntimeError(f"Instagram: caricamento reel non riuscito ({r.status_code}) {r.text[:200]}")
+    for _ in range(40):  # l'elaborazione del video richiede qualche minuto
+        status = _ig(c["id"], fields="status_code").get("status_code")
+        if status == "FINISHED":
+            break
+        if status in ("ERROR", "EXPIRED"):
+            raise RuntimeError(f"Instagram: reel {status}")
+        time.sleep(15)
+    post_id = _ig(f"{IG_USER_ID}/media_publish", "POST", creation_id=c["id"])["id"]
+    fatti[article["slug"]] = post_id
+    with open(IG_REELS, "w", encoding="utf-8") as f:
+        json.dump(fatti, f, indent=0)
+    print(f"[reel] pubblicato solo nella sezione Reels: {post_id}")
+    return post_id
+
+
 def post_instagram(item):
     base = config.SITE_URL
     # 1) Carosello nel feed (copertina + slide di testo + slide finale)
@@ -436,7 +476,7 @@ def main():
         try:
             a = _article_for(item)
             if a:
-                tiktok_alert(a)
+                tiktok_alert(a, reel=True)
         except Exception as e:
             print(f"[tiktok] video non creato: {e}")
         if tt_token:
@@ -476,7 +516,7 @@ def _foto_video(article):
     return imgs[:4]
 
 
-def tiktok_alert(article):
+def tiktok_alert(article, reel=False):
     """Crea il video flash (basta una foto) e lo manda in privato alla redazione su Telegram,
     con il testo da copiare. Su TikTok si pubblica a mano dall'app, con la musica di tendenza.
     (1/1/2027: tornati al video, fa più visualizzazioni del carosello.) Torna True se inviato."""
@@ -490,6 +530,11 @@ def tiktok_alert(article):
     path = os.path.join(config.SOCIAL_DIR, article["slug"], "video.mp4")
     print(f"[tiktok] creo il video ({len(photos)} foto)...")
     build_video(article, photos, path)
+    if reel and IG_USER_ID and IG_ACCESS_TOKEN and config.social_accesi():
+        try:
+            post_reel(article, path)   # Instagram: stesso video con la musica, solo sezione Reels
+        except Exception as e:
+            print(f"[reel] non pubblicato: {e}")
     with open(path, "rb") as f:
         r = requests.post(f"{api}/sendVideo", timeout=300,
                           data={"chat_id": TELEGRAM_ADMIN_CHAT, "supports_streaming": "true", "width": 1080, "height": 1920,

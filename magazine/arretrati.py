@@ -64,7 +64,7 @@ def main():
     except Exception as e:
         print(f"[whatsapp] avviso non inviato: {e}")
     try:
-        tiktok_alert(a)
+        tiktok_alert(a, reel=True)
     except Exception as e:
         print(f"[tiktok] carosello non inviato: {e}")
     print(f"[arretrati] ne restano {len(da_fare) - 1}")
