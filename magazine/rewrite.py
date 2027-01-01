@@ -112,6 +112,10 @@ Ricevi un elenco numerato di notizie delle ultime ore (stampa marocchina e itali
 Ordinale dalla più alla meno importante per questo lettore, includendo solo quelle che meritano un articolo.
 Criteri, in ordine: impatto concreto sulla vita dei marocchini in Italia o in Marocco; novità (un fatto,
 non una dichiarazione di rito); quanto se ne parlerà nella comunità; varietà rispetto agli articoli già pubblicati.
+ATTUALITÀ DEL MOMENTO, da mettere in cima: le notizie legate a un momento preciso dell'anno o a un evento che
+capita una volta sola (Capodanno, Ramadan e Aid, Festa del Trono, Marcia Verde, auguri e messaggi del Re per una
+ricorrenza, grandi eventi sportivi o politici in corso). Valgono solo in quei giorni e poi non tornano più:
+qui gli auguri e i messaggi ufficiali legati alla ricorrenza NON sono "dichiarazioni di rito" da escludere.
 Escludi: notizie che non riguardano il Marocco o i marocchini, doppioni (anche tra fonti diverse) e doppioni
 di articoli già pubblicati, rassegne stampa, annunci minori.
 Restituisci al massimo {{max_n}} numeri."""
