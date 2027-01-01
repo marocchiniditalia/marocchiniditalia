@@ -392,7 +392,7 @@ def main():
         except Exception as e:
             print(f"[tiktok] {e}")
 
-    missing = [] if ig_on else ["Instagram"]  # TikTok: video in privato sul bot, si pubblica a mano
+    missing = [] if ig_on else ["Instagram"]  # TikTok: carosello in privato sul bot, si pubblica a mano
     failures = 0
     for item in items:
         print(f"--> {item['title']}")
@@ -438,7 +438,7 @@ def main():
             if a:
                 tiktok_alert(a)
         except Exception as e:
-            print(f"[tiktok] video non creato: {e}")
+            print(f"[tiktok] carosello non inviato: {e}")
         if tt_token:
             try:
                 post_tiktok(item, tt_token)
@@ -463,36 +463,40 @@ def _article_for(item_or_slug):
 
 
 def tiktok_alert(article):
-    """Crea il video flash e lo manda in privato alla redazione su Telegram, con la didascalia da copiare.
-    Su TikTok si pubblica a mano dall'app (con la musica di tendenza). Torna True se inviato."""
+    """Manda in privato alla redazione il carosello (le stesse slide di Instagram) e la didascalia per TikTok.
+    Su TikTok si pubblica a mano dall'app come post di foto, con la musica. Torna True se inviato.
+    (Dal 1/1/2027 niente più video flash: scelta dell'utente.)"""
     import html
-    from .photos import load_images
-    from .video import build_video
     if not (TELEGRAM_BOT_TOKEN and TELEGRAM_ADMIN_CHAT):
-        print("[tiktok] TELEGRAM_ADMIN_CHAT assente: niente video in privato")
+        print("[tiktok] TELEGRAM_ADMIN_CHAT assente: niente carosello in privato")
         return False
-    photos = [p["image"] for p in load_images(article.get("foto", []))]
-    path = os.path.join(config.SOCIAL_DIR, article["slug"], "video.mp4")
-    print(f"[tiktok] creo il video ({len(photos)} foto)...")
-    build_video(article, photos, path)
+    folder = os.path.join(config.SOCIAL_DIR, article["slug"])
+    if not os.path.exists(os.path.join(folder, "carosello-1.jpg")):
+        from .social import build_social
+        build_social(article)
+    api = f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}"
+    slides = sorted((f for f in os.listdir(folder) if f.startswith("carosello-") and f.endswith(".jpg")),
+                    key=lambda f: int(f.split("-")[1].split(".")[0]))[:10]
+    files = {f"f{i}": open(os.path.join(folder, f), "rb") for i, f in enumerate(slides)}
+    media = [{"type": "photo", "media": f"attach://f{i}"} for i in range(len(slides))]
+    media[0]["caption"] = f"🎵 Carosello per TikTok: {article['titolo']}"[:1024]
+    r = requests.post(f"{api}/sendMediaGroup", data={"chat_id": TELEGRAM_ADMIN_CHAT, "media": json.dumps(media)},
+                      files=files, timeout=120).json()
+    for f in files.values():
+        f.close()
+    if not r.get("ok"):
+        print(f"[tiktok] carosello non inviato: {r.get('description')}")
+        return False
     caption = article.get("social_didascalia", article["titolo"])
     caption += "\n\nArticolo completo: link in bio" + (f" · {config.SITE_DOMAIN}" if config.SITE_DOMAIN else "")
     caption += "\n\n" + " ".join(f"#{h}" for h in article.get("hashtag", []))
-    with open(path, "rb") as f:
-        r = requests.post(f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/sendVideo", timeout=300,
-                          data={"chat_id": TELEGRAM_ADMIN_CHAT, "supports_streaming": "true", "width": 1080, "height": 1920,
-                                "caption": f"🎬 Video per TikTok: {article['titolo']}"[:1024]},
-                          files={"video": ("video.mp4", f, "video/mp4")})
-    if not r.json().get("ok"):
-        print(f"[tiktok] video non inviato: {r.json().get('description')}")
-        return False
-    msg = ("🎬 <b>Per TikTok</b>\n\n1️⃣ Tieni premuto il video sopra → <b>Salva</b>\n"
-           "2️⃣ Su TikTok carica il video e scegli la musica\n"
+    msg = ("🎵 <b>Per TikTok</b>\n\n1️⃣ Salva le foto del carosello qui sopra\n"
+           "2️⃣ Su TikTok scegli <b>Foto</b>, seleziona le slide in ordine e metti la musica\n"
            "3️⃣ <b>Tocca il riquadro</b> per copiare la didascalia e incollala\n\n"
            f"<pre>{html.escape(caption)}</pre>")
-    requests.post(f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/sendMessage", timeout=60,
+    requests.post(f"{api}/sendMessage", timeout=60,
                   data={"chat_id": TELEGRAM_ADMIN_CHAT, "text": msg[:4096], "parse_mode": "HTML"})
-    print("[tiktok] video inviato in privato su Telegram")
+    print("[tiktok] carosello inviato in privato su Telegram")
     return True
 
 
@@ -558,7 +562,7 @@ def carosello_alert(article):
 
 
 def avviso_articolo(slug="ultima", canali=("whatsapp", "tiktok")):
-    """Manda in privato gli avvisi (WhatsApp e/o video TikTok) per un articolo già pubblicato."""
+    """Manda in privato gli avvisi (WhatsApp e/o carosello TikTok) per un articolo già pubblicato."""
     a = _article_for(slug)
     if not a:
         sys.exit(f"[avviso] articolo non trovato: {slug}")
