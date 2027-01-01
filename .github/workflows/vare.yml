@@ -1,0 +1,54 @@
+name: Vare
+
+# Avvisa il bot WhatsApp di VareBot quando il sito ha finito di pubblicare una notizia nuova: il bot legge il feed,
+# la mette nel canale e la inoltra nel gruppo. Non usa chiavi né segreti: GitHub firma la richiesta e il bot
+# controlla che arrivi proprio da questa repo. Non modifica il sito e non cambia gli altri file.
+# Per spegnere tutto basta cancellare questo file (si può anche disattivare dalla scheda Actions).
+on:
+  workflow_run:
+    workflows:
+      - Aggiorna magazine
+      - Conferma bozza
+      - Pubblica intervista
+      - Pubblica da link
+      - Pubblica notizie varie
+    types: [completed]
+  workflow_dispatch:   # prova a mano dalla scheda Actions
+
+permissions:
+  id-token: write   # serve per farsi firmare la richiesta da GitHub
+  actions: read
+  contents: read
+
+concurrency:
+  group: vare
+  cancel-in-progress: false
+
+jobs:
+  avvisa:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # "Aggiorna magazine" parte anche ogni ora solo per raccogliere le notizie: lì non c'è niente da avvisare.
+      - name: Controlla che sia uscito qualcosa
+        id: controllo
+        if: github.event_name == 'workflow_run' && github.event.workflow_run.name == 'Aggiorna magazine'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          n=$(gh api "repos/${{ github.repository }}/actions/runs/${{ github.event.workflow_run.id }}/jobs" \
+                --jq '[.jobs[] | select(.name == "pubblica" and .conclusion == "success")] | length')
+          echo "Pubblicazioni riuscite in quell'esecuzione: $n"
+          if [ "$n" = "0" ]; then echo "salta=1" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Avvisa il bot
+        if: steps.controllo.outputs.salta != '1'
+        run: |
+          token=$(curl -fsS -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+                    "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=varebot-notizie" | jq -r .value)
+          echo "::add-mask::$token"
+          # Se il bot è spento non è un errore: le notizie mancanti le recupera quando riparte.
+          curl -fsS --max-time 20 -X POST -H "Authorization: Bearer $token" \
+            https://files.varebot.com/notizie/marocchini \
+            || echo "::warning::Bot non raggiungibile: recupererà le notizie al prossimo avvio"
