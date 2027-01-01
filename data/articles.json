@@ -563,20 +563,16 @@
   ],
   "foto": [
    {
-    "url": "https://pixabay.com/get/g4a94d4f03bb520bfe90ac8d171e7e3f8e28285fa9dac8f6e1f3c7d1779ed1737532df1deff0609f826d3d3dbdda884a1a398724fc51965a5084d17962ff5b189_1280.jpg",
-    "credit": "GregMontani / Pixabay"
+    "file": "static/foto/marocco-dal-1-gennaio-meno-tasse-sugli-stipendi-pensioni-min-dirham-1.jpg",
+    "credit": "Freepius (CC0) via Wikimedia Commons"
    },
    {
-    "url": "https://pixabay.com/get/g054cb7a9f84d14428d79342c06ae39d8cfed2d6890deba3b2fc1ed09ed21a78e416220bf8c2457c10dc02b4bcb55c91bf11c0e9bda203a4af0283ab8daefe729_1280.jpg",
-    "credit": "jillrose999 / Pixabay"
+    "file": "static/foto/marocco-dal-1-gennaio-meno-tasse-sugli-stipendi-pensioni-min-dirham-2.jpg",
+    "credit": "Michelle Ward (CC BY 2.0) via Wikimedia Commons"
    },
    {
-    "url": "https://pixabay.com/get/g18451038052cea60638b4ef14c39790ec89398d089603624f4e828fca31ae410bdf378f7f82bad68fcdb6f7c179e39a2696a0a0c4636a03af0f4601c30f0ffba_1280.jpg",
-    "credit": "MonicaVolpin / Pixabay"
-   },
-   {
-    "url": "https://pixabay.com/get/gb886a90314c873965d64ad6f8f5857b385c2b4a4c4f5d48573562ce8cded4f776be79a8b15194d4b5a248076068ab3e65b2579520de9eeb972edcb15a7b1e54b_1280.jpg",
-    "credit": "GregMontani / Pixabay"
+    "file": "static/foto/marocco-dal-1-gennaio-meno-tasse-sugli-stipendi-pensioni-min-dirham-3.jpg",
+    "credit": "Michelle Ward (CC BY 2.0) via Wikimedia Commons"
    }
   ],
   "slug": "marocco-dal-1-gennaio-meno-tasse-sugli-stipendi-pensioni-minime-piu-alte-e-bolle",
@@ -603,7 +599,7 @@
    }
   },
   "cover": "static/covers/marocco-dal-1-gennaio-meno-tasse-sugli-stipendi-pensioni-minime-piu-alte-e-bolle.jpg",
-  "cover_credit": "GregMontani / Pixabay"
+  "cover_credit": "Freepius (CC0) via Wikimedia Commons"
  },
  {
   "titolo": "Marocco, via libera della Camera alle nuove regole per le elezioni locali del 2027",
@@ -1016,20 +1012,16 @@
   ],
   "foto": [
    {
-    "url": "https://pixabay.com/get/gaa4b1b819edf0be9ed99f3a6f20bff9a8d9c65b47f1c32e959c3ed7b2b3802230a25ccac327b49d769f09a3794396c77b98b98e842006d30cb0a64c76885add3_1280.jpg",
-    "credit": "blueMix / Pixabay"
+    "file": "static/foto/marocco-piu-aiuti-sociali-dal-1-gennaio-il-ramadan-sara-il-p-dirham-1.jpg",
+    "credit": "Berdaiothmane10 (CC0) via Wikimedia Commons"
    },
    {
-    "url": "https://pixabay.com/get/g3b574f1a5c0ee3cdba01c0479f9d8b4a6c291ee7bcaec03d61a9bff7a0f293d77b3ffbf421823f7a140e456063caf2874b4fbe199cd04a5d02c7b6d799b7e63c_1280.jpg",
-    "credit": "MonicaVolpin / Pixabay"
+    "file": "static/foto/marocco-piu-aiuti-sociali-dal-1-gennaio-il-ramadan-sara-il-p-dirham-2.jpg",
+    "credit": "Bouhada Mbark (CC BY-SA 4.0) via Wikimedia Commons"
    },
    {
-    "url": "https://pixabay.com/get/g9a6f6036b350938a1279f6a96ea549ea0d94de16c72d97bf030dbd11d7c8b4cf3e4bd944beb4bebeb492542bd46f7bf99627699a4a66079008b3ea3cc958d840_1280.jpg",
-    "credit": "mkultra / Pixabay"
-   },
-   {
-    "url": "https://pixabay.com/get/gb58dd6fb99a52946315ce12f77050f66540507739ba6b615c7f6d33db983e5cdda5036d98ace5703c2773f701b435d70_1280.jpg",
-    "credit": "Hans / Pixabay"
+    "file": "static/foto/marocco-piu-aiuti-sociali-dal-1-gennaio-il-ramadan-sara-il-p-dirham-3.jpg",
+    "credit": "Freepius (CC0) via Wikimedia Commons"
    }
   ],
   "slug": "marocco-piu-aiuti-sociali-dal-1-gennaio-il-ramadan-sara-il-primo-banco-di-prova",
@@ -1039,7 +1031,7 @@
   "published": "2026-12-29T12:34:15+00:00",
   "created": "2026-12-29T18:39:53.812061+00:00",
   "cover": "static/covers/marocco-piu-aiuti-sociali-dal-1-gennaio-il-ramadan-sara-il-primo-banco-di-prova.jpg",
-  "cover_credit": "blueMix / Pixabay",
+  "cover_credit": "Berdaiothmane10 (CC0) via Wikimedia Commons",
   "traduzioni": {
    "ar": {
     "titolo": "المغرب: دعم اجتماعي أكبر ابتداءً من فاتح يناير ورمضان أول اختبار حقيقي",
@@ -1288,20 +1280,16 @@
   ],
   "foto": [
    {
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/Bab_Rouah2.jpg/1920px-Bab_Rouah2.jpg",
-    "credit": "Omar-toons (CC BY-SA 3.0) via Wikimedia Commons"
+    "file": "static/foto/marocco-assegni-scoperti-sbloccato-il-pagamento-delle-multe--dirham-1.jpg",
+    "credit": "Aemazy (CC BY-SA 4.0) via Wikimedia Commons"
    },
    {
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/Bab_El_Hadd_2.jpg/1920px-Bab_El_Hadd_2.jpg",
-    "credit": "Omar-toons (CC BY-SA 3.0) via Wikimedia Commons"
+    "file": "static/foto/marocco-assegni-scoperti-sbloccato-il-pagamento-delle-multe--dirham-2.jpg",
+    "credit": "فاطمة الزهراء (CC BY-SA 4.0) via Wikimedia Commons"
    },
    {
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Ahl_Fas_Mosque.jpg/1920px-Ahl_Fas_Mosque.jpg",
-    "credit": "Bernard Gagnon (CC BY-SA 3.0) via Wikimedia Commons"
-   },
-   {
-    "url": "https://pixabay.com/get/g7def7a23261f9ac0c143987f4660b2cb954febe8bf9c02cc8891ecc8ea3bc9daf91a5117d24e834892162a75712fd23bb3728d6d5d880773ecc4e3875a73d24f_1280.jpg",
-    "credit": "Azzahrae / Pixabay"
+    "file": "static/foto/marocco-assegni-scoperti-sbloccato-il-pagamento-delle-multe--dirham-3.jpg",
+    "credit": "Michelle Ward (CC BY 2.0) via Wikimedia Commons"
    }
   ],
   "slug": "marocco-assegni-scoperti-sbloccato-il-pagamento-delle-multe-regolarizzati-68mila",
@@ -1311,7 +1299,7 @@
   "published": "2026-12-28T21:25:48+00:00",
   "created": "2026-12-29T12:15:57.064495+00:00",
   "cover": "static/covers/marocco-assegni-scoperti-sbloccato-il-pagamento-delle-multe-regolarizzati-68mila.jpg",
-  "cover_credit": "Omar-toons (CC BY-SA 3.0) via Wikimedia Commons",
+  "cover_credit": "Aemazy (CC BY-SA 4.0) via Wikimedia Commons",
   "traduzioni": {
    "ar": {
     "titolo": "المغرب، الشيكات بدون رصيد: رفع العراقيل عن أداء الغرامات وتسوية 68 ألف ملف",
@@ -1795,12 +1783,16 @@
   ],
   "foto": [
    {
-    "url": "https://pixabay.com/get/g06af43c228103a58a12cd75775ee4faf787b5f2d0646c7bff0da1c027ebfa5d2b3fe91b8c8816572084385369af4ce905c9ce5713e98352ce2d93c7f0c6e9569_1280.jpg",
-    "credit": "GregMontani / Pixabay"
+    "file": "static/foto/marocco-legge-di-bilancio-2027-incentivi-a-chi-esce-dal-nero-dirham-1.jpg",
+    "credit": "Carlos ZGZ from Paris, France (CC0) via Wikimedia Commons"
    },
    {
-    "url": "https://pixabay.com/get/gd1449e5990ce67e9f654db7de1fd4daa478bde28a34f33016ce435cb7766118b1eb1661ae88df3ad3c946818ba1da76f75a59b93c224db186860fcdefc59d153_1280.jpg",
-    "credit": "MonicaVolpin / Pixabay"
+    "file": "static/foto/marocco-legge-di-bilancio-2027-incentivi-a-chi-esce-dal-nero-dirham-2.jpg",
+    "credit": "Freepius (CC0) via Wikimedia Commons"
+   },
+   {
+    "file": "static/foto/marocco-legge-di-bilancio-2027-incentivi-a-chi-esce-dal-nero-dirham-3.jpg",
+    "credit": "Aemazy (CC BY-SA 4.0) via Wikimedia Commons"
    }
   ],
   "slug": "marocco-legge-di-bilancio-2027-incentivi-a-chi-esce-dal-nero-e-piu-controlli-sui",
@@ -1811,7 +1803,7 @@
   "created": "2026-12-28T11:24:09.687787+00:00",
   "cronaca": false,
   "cover": "static/covers/marocco-legge-di-bilancio-2027-incentivi-a-chi-esce-dal-nero-e-piu-controlli-sui.jpg",
-  "cover_credit": "GregMontani / Pixabay",
+  "cover_credit": "Carlos ZGZ from Paris, France (CC0) via Wikimedia Commons",
   "traduzioni": {
    "ar": {
     "titolo": "المغرب، قانون مالية 2027: تحفيزات للخروج من القطاع غير المهيكل ومراقبة أشد للأموال النقدية",
