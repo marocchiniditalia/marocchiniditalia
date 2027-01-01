@@ -200,9 +200,12 @@ def slide_cover(article, photo):
     else:
         title_area_bottom = y1 - 120
     d.text((x0 + pad, text_top), occhiello(article), font=font(SANS_BOLD, 30), fill=GOLD_TEXT)
-    max_lines = 4 if photo is not None else 7
-    f, lines, size = fit(d, article["social_titolo"], SERIF_BOLD, x1 - x0 - 2 * pad, max_lines, 76, 48)
-    draw_lines(d, lines, f, x0 + pad, text_top + 60, WHITE, 1.15, size)
+    max_lines = 4 if photo is not None else 6
+    f, lines, size = fit(d, article["social_titolo"], SERIF_BOLD, x1 - x0 - 2 * pad, max_lines, 76 if photo is not None else 100, 48)
+    ty = text_top + 60
+    if photo is None:  # senza foto: titolo grande, al centro del riquadro
+        ty = text_top + 60 + max(0, (title_area_bottom - (text_top + 60) - len(lines) * int(size * 1.15)) // 2)
+    draw_lines(d, lines, f, x0 + pad, ty, WHITE, 1.15, size)
     paste_logo(img, CW // 2, y0, 150)
     if photo is None:
         bars(ImageDraw.Draw(img), y1 - 70)
@@ -223,7 +226,7 @@ def slide_text(article, sentence, photo, n, total):
     text_bottom = (y1 - 30 - photo_h - 40) if photo is not None else (y1 - 110)
     text_w = x1 - x0 - 2 * pad - 40
     max_h = text_bottom - (top + 70)
-    size = 58
+    size = 58 if photo is not None else 80
     while True:  # la dimensione più grande che entra nello spazio
         f = font(SERIF_BOLD, size)
         lines = wrap(d, sentence, f, text_w)
@@ -285,7 +288,8 @@ def build_social(article: dict, out_root: str = None, save_cover: bool = True) -
 
     frasi = article["carosello_frasi"][:3]
     slides = [slide_cover(article, get(0))]
-    slides += [slide_text(article, s, get(i + 1), i + 2, len(frasi) + 2) for i, s in enumerate(frasi)]
+    # slide interne solo testo: le foto di repertorio in più finivano spesso fuori contesto (scelta della redazione, 1/1/2027)
+    slides += [slide_text(article, s, None, i + 2, len(frasi) + 2) for i, s in enumerate(frasi)]
     slides.append(slide_cta(article))
     files["carousel"] = []
     for i, s in enumerate(slides, 1):
