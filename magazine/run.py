@@ -335,7 +335,12 @@ def main():
     if "--url" in sys.argv:  # pubblicazione immediata, già approvata dalla redazione (anche se è cronaca)
         url = sys.argv[sys.argv.index("--url") + 1].strip()
         nota = sys.argv[sys.argv.index("--nota") + 1].strip() if "--nota" in sys.argv else ""
-        publish([from_link(url, archive, nota)], archive)
+        foto = sys.argv[sys.argv.index("--foto") + 1].strip() if "--foto" in sys.argv else ""
+        article = from_link(url, archive, nota)
+        if foto and os.path.exists(os.path.join(config.ROOT, foto)):  # foto mandata dalla redazione: diventa la copertina
+            print(f"[link] foto della redazione: {foto}")
+            article["foto"] = [{"file": foto, "credit": "Foto inviata alla redazione"}] + article.get("foto", [])[:3]
+        publish([article], archive)
         print("Fatto: articolo dal link pubblicato.")
         return
 

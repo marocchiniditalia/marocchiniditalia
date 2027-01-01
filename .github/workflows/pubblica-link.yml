@@ -1,7 +1,8 @@
 name: Pubblica da link
 
 # La redazione scrive un link in richieste/link.txt: l'articolo viene scritto e pubblicato subito
-# (sito + Instagram), senza passare dalla conferma. Si avvia anche a mano dal tab Actions.
+# (sito + Instagram), senza passare dalla conferma. Righe facoltative: "nota: ..." e "foto: static/foto-redazione/x.jpg" (copertina).
+# Si avvia anche a mano dal tab Actions.
 on:
   push:
     paths: ["richieste/link.txt"]
@@ -55,7 +56,7 @@ jobs:
       - name: Scrivi e prepara l'articolo
         run: |
           set -o pipefail
-          python -u -m magazine.run --url "$(head -n1 richieste/link.txt)" --nota "$(sed -n 2p richieste/link.txt | grep -i '^nota:' | sed 's/^[Nn]ota:[[:space:]]*//')" 2>&1 | sed 's/^/::notice::/'
+          python -u -m magazine.run --url "$(head -n1 richieste/link.txt)" --nota "$(grep -i '^nota:' richieste/link.txt | head -1 | sed 's/^[Nn]ota:[[:space:]]*//')" --foto "$(grep -i '^foto:' richieste/link.txt | head -1 | sed 's/^[Ff]oto:[[:space:]]*//')" 2>&1 | sed 's/^/::notice::/'
       - name: Salva l'archivio
         run: |
           git config user.name "magazine-bot"
