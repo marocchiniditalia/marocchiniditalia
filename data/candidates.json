@@ -1,5 +1,38 @@
 [
  {
+  "kind": "headline",
+  "source_name": "Sbircia la Notizia",
+  "source_lang": "it",
+  "source_url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxQdE9uNm5rT1l2RUF5VUVoOVZKbTlMdmhyZDNqMVh6TVYtR2V4dHJFMVhJQ05IaExjSkRUTFlMVkZsN2hmZmJxNFl4Q1dvcm9nRFRscDd5Ri16cmN4NDc2TlQ5QUhmd2I1YW9uYlpmUWZaYklDUlZMeVhmb25oU1FFbUM0UUVMU050RURsbGNXaFhwQQ?oc=5",
+  "source_title": "La Dakar 2027 scatta il 9 gennaio da Portimão verso Marrakech - Sbircia la Notizia",
+  "source_categories": [],
+  "published": "2027-01-01T06:10:00+00:00",
+  "text": "La Dakar 2027 scatta il 9 gennaio da Portimão verso Marrakech    Sbircia la Notizia"
+ },
+ {
+  "kind": "full",
+  "source_name": "Hespress FR",
+  "source_lang": "fr",
+  "source_url": "https://fr.hespress.com/502476-le-temps-quil-fera-ce-vendredi-1er-janvier-2027.html",
+  "source_title": "Le temps qu'il fera ce vendredi 1er janvier 2027",
+  "source_categories": [
+   "Regions",
+   "Météo"
+  ],
+  "published": "2027-01-01T05:59:50+00:00",
+  "text": "Voici les prévisions météorologiques établies par la Direction générale de la météorologie pour le vendredi 1er janvier 2027 \n\n – Temps assez froid sur l’Atlas, le Rif, les Hauts plateaux, le Sud-Est, le Loukkos et localement sur le Gharb et Oulmès, avec gelée par endroits.\n\n – Nuages bas assez denses matinaux et nocturnes sur le Tangérois, les plaines atlantiques nord et centre, le Saiss et le Nord-ouest des provinces du Sud.\n\n – Rafales de vent localement modérées sur les côtes sud.\n\n – Températures minimales de l’ordre de -04/03°C sur l’Atlas, le Rif, les Hauts plateaux, le Sud-est et le Nord-Est des provinces du Sud, de 12/15°C près des côtes sud, et de 06/12°C partout ailleurs.\n\n – Température en hausse sur l’Atlas et ses plaines ouest voisines, la Méditerranée et le Nord des provinces sahariennes et en baisse ailleurs.\n\n – Mer belle à peu agitée sur la Méditerranée et le Détroit, agitée à forte entre Mehdia et Tarfaya et peu agitée à agitée ailleurs."
+ },
+ {
+  "kind": "headline",
+  "source_name": "informazionecattolica.it",
+  "source_lang": "it",
+  "source_url": "https://news.google.com/rss/articles/CBMiygFBVV95cUxNTFhxN05FYUJheGVEUVF0dTBob19tR251d2t2MlpWLVNMX0ZaSzhSM3BpalJ4cU1OcnhhY3JOeXlKTmFWOFc5Vmw1Umx5b042OTl1UHcyeWRRb19BT0VXT2FydUV1em4wTExtVmVQR3lTTXhDTUhXMktKelh6Ujc1dmdkc0VzUTlEVUE2TVYzMk1FVlJFN204N185QWRhQW1kYzJ5YzR5Ykt6YXo3LUlsNUQ4TndWTEhIT3Y5RU5TXzVyOEtXdGJ3SkNR?oc=5",
+  "source_title": "MAROCCO, A RABAT PASSA IL TESTIMONE: L’OBLATO LEÓN DORADO SUCCEDE AL CARDINALE LÓPEZ - informazionecattolica.it",
+  "source_categories": [],
+  "published": "2027-01-01T05:50:30+00:00",
+  "text": "MAROCCO, A RABAT PASSA IL TESTIMONE: L’OBLATO LEÓN DORADO SUCCEDE AL CARDINALE LÓPEZ    informazionecattolica.it"
+ },
+ {
   "kind": "full",
   "source_name": "Hespress FR",
   "source_lang": "fr",
@@ -966,65 +999,5 @@
   "source_categories": [],
   "published": "2026-12-31T12:21:00+00:00",
   "text": "Modena, 25enne violentata nella zona della stazione    Tgcom24"
- },
- {
-  "kind": "headline",
-  "source_name": "SetteCalcio",
-  "source_lang": "it",
-  "source_url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxPUWhSa09qM2VYODZSRmhHb096Y1ZKZWlFU21McmEwcDhyaTBzNVdRTHdzMkQ1Yk9KSDgyWmdTTVdtbGdkLS0ya1BiTDZlaFZRZ2NqbG8wQkJUWmE5b1FibFVjNnk0NWJtbDFDNHpnd1hmcXl5OUhwTF9MNEgyVldmanI4Q1lZWlRTNzdPVmY4ZWpETk1wdTloWjVmWDRFcnFXWWVydmFpc0tsSTJCbkItS09Hdk0?oc=5",
-  "source_title": "Bologna, El Azzouzi tra Auxerre e Utrecht: dove può giocare - SetteCalcio",
-  "source_categories": [],
-  "published": "2026-12-31T12:17:00+00:00",
-  "text": "Bologna, El Azzouzi tra Auxerre e Utrecht: dove può giocare    SetteCalcio"
- },
- {
-  "kind": "full",
-  "source_name": "Hespress EN",
-  "source_lang": "en",
-  "source_url": "https://en.hespress.com/152040-morocco-introduces-50-tax-base-reduction-for-small-businesses-accepting-electronic-payments.html",
-  "source_title": "Morocco introduces 50% tax base reduction for small businesses accepting electronic payments",
-  "source_categories": [
-   "News",
-   "small businesses",
-   "Tax"
-  ],
-  "published": "2026-12-31T12:16:10+00:00",
-  "text": "Moroccan small businesses, artisans and self-employed workers will benefit from a new tax incentive for electronically processed transactions starting January 1, 2027.\n\n The measure introduces a 50% reduction in the portion of the taxable base corresponding to turnover generated through electronic payments.\n\n It applies to eligible individuals operating under the simplified net income regime, the unified professional contribution system or Morocco’s auto-entrepreneur taxation framework.\n\n The exemption does not amount to a 50% reduction in the taxpayer’s entire tax bill. Only the taxable portion associated with qualifying electronic transactions will benefit from the measure.\n\n Businesses generating part of their turnover in cash and part through electronic payments will therefore receive a tax benefit proportional to the eligible electronically processed activity.\n\n The provision forms part of efforts to reduce reliance on cash transactions, encourage greater use of digital payment infrastructure and increase the traceability of commercial activity.\n\n Under the transitional provisions of the 2027 Finance Law, the incentive will remain in effect for five years, until December 31, 2031."
- },
- {
-  "kind": "headline",
-  "source_name": "Elbotola",
-  "source_lang": "it",
-  "source_url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE5fZEhoMi01bjhUVHZuOXpiQ2Z3RkNpZlk2MTB4WjBJNHRiVmh2MkNIbkNqckN5b1VKRXplQWxRck5rUGxiT1lCTDlZdmh3YkJyZWVDaGloUVFHOW00ek5DMG1wLVBodFh0S3NYVzRR?oc=5",
-  "source_title": "Van der Vaart: «Ziyech avrebbe dovuto giocare molte più partite internazionali» - Elbotola",
-  "source_categories": [],
-  "published": "2026-12-31T12:15:00+00:00",
-  "text": "Van der Vaart: «Ziyech avrebbe dovuto giocare molte più partite internazionali»    Elbotola"
- },
- {
-  "kind": "headline",
-  "source_name": "IndexBox",
-  "source_lang": "it",
-  "source_url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxNSGp3dHVvZmhEUkdUSHNnWEp3WFhqeEZTZXI0SzJGRk1GRTM4eTBzQllUbUNONHRvU001UkpFRDRnTVdGTUVZaFhWemp3ZUxIZGxQM2EwNDVNdVNvX0FQVWFvSUgxeE1TLUlkYUZpbE1jam1TckJjNkRMVktmX0NMck9tcjV6cDctdWFJY2t6NldXbjhWM0s0bXdqT0U?oc=5",
-  "source_title": "Marocco, prezzi alla produzione manifatturiera in aumento dello 0,3% a novembre 2026 - IndexBox",
-  "source_categories": [],
-  "published": "2026-12-31T12:11:23+00:00",
-  "text": "Marocco, prezzi alla produzione manifatturiera in aumento dello 0,3% a novembre 2026    IndexBox"
- },
- {
-  "kind": "full",
-  "source_name": "Hespress FR",
-  "source_lang": "fr",
-  "source_url": "https://fr.hespress.com/502439-502439.html",
-  "source_title": "La SRM Fès-Meknès prévoit un investissement de 11,5 milliards de DH sur cinq ans",
-  "source_categories": [
-   "Regions",
-   "Electricité",
-   "Fès-Meknès",
-   "ivestissement",
-   "SRM"
-  ],
-  "published": "2026-12-31T12:11:19+00:00",
-  "text": "La Société régionale multiservices (SRM) Fès-Meknès prévoit de mobiliser une enveloppe d’investissement de plus de 11,5 milliards de dirhams (MMDH) sur la période 2027-2031, dont plus de 2 milliards de DH au titre de l’année 2027, pour renforcer les infrastructures de l’eau potable, de l’électricité et de l’assainissement liquide et améliorer la qualité des services dans la région. \n\n Ce programme a été approuvé à l’unanimité lors d’une réunion du Conseil d’administration de la société, tenue mercredi, sous la présidence du wali de la région Fès-Meknès, gouverneur de la préfecture de Fès, Khalid Aït Taleb. Cette réunion a également été consacrée à l’examen et à l’approbation du projet de budget de la société au titre de l’exercice 2027, ainsi qu’à l’évaluation de son bilan stratégique et de l’état d’avancement des chantiers engagés.\n\n Présentant le bilan des réalisations de l’année 2026, le directeur général de la SRM Fès-Meknès, Mohamed Chaoui, a mis en avant la dynamique d’investissement et opérationnelle de l’entreprise, marquée notamment par le lancement et la réalisation de plusieurs projets structurants dans les secteurs de l’eau potable, de l’électricité et de l’assainissement liquide au niveau des neuf préfectures et provinces de la région.\n\n Le responsable, cité dans un communiqué de la SRM, a également mis en lumière les efforts déployés pour moderniser les agences de services, améliorer l’accueil des usagers et rapprocher les prestations publiques des citoyens, parallèlement à la poursuite du chantier de transformation numérique visant à simplifier les procédures, renforcer la transparence et améliorer l’efficacité de la gestion.\n\n Dans cette perspective, la SRM ambitionne de franchir une nouvelle étape, axée sur la consolidation de ses performances opérationnelles, l’optimisation de la gestion des ressources et le renforcement de la qualité et de la continuité des services, à travers un modèle de gestion intégré reposant notamment sur la modernisation des infrastructures et l’anticipation des risques, a-t-il souligné.\n\n Pour l’année 2027, le Conseil d’administration a approuvé un budget d’investissement de plus de 2,03 milliards de DH, réparti entre le secteur de l’eau potable (667,2 millions de DH), l’électricité (632,9 millions de DH), l’assainissement liquide (602,7 millions de DH) et les projets communs (127,9 millions de DH).\n\n Au-delà de la modernisation des équipements et des réseaux, ce programme vise, selon la SRM, à consolider la sécurité de l’approvisionnement en eau potable et en électricité, à améliorer le rendement des réseaux de distribution et à réduire les pertes en ressources hydriques, tout en développant des infrastructures capables de répondre aux défis climatiques et démographiques.\n\n Les investissements projetés ambitionnent également d’accompagner le développement économique et territorial de la région, en mettant à disposition des infrastructures adaptées aux besoins des activités industrielles et économiques, de nature à améliorer les conditions d’accueil des investissements, renforcer la compétitivité territoriale et favoriser la création d’emplois.\n\n La mise en œuvre de ce plan quinquennal s’inscrit, poursuit-on, dans une approche intégrée visant à assurer un développement territorial équilibré et durable, à travers une meilleure répartition des investissements entre les différentes provinces et préfectures de la région et une réponse adaptée aux besoins prioritaires des populations.\n\n Les travaux du Conseil d’administration ont, par ailleurs, mis l’accent sur la nécessité de renforcer la coordination avec les partenaires institutionnels et territoriaux, d’accélérer la réalisation des projets programmés et d’assurer un suivi régulier de leur exécution, en vue de traduire les objectifs du plan d’investissement en résultats concrets au bénéfice des citoyens et des acteurs économiques."
  }
 ]
