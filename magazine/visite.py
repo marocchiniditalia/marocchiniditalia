@@ -100,6 +100,13 @@ def _fonte(host):
     return h
 
 
+def _bandiera(codice):
+    c = (codice or "").upper()
+    if len(c) == 2 and c.isalpha():
+        return "".join(chr(0x1F1E6 + ord(x) - 65) for x in c)
+    return escape(codice or "?")
+
+
 def riepilogo(giorno):
     oggi = _giorno(giorno)
     prima = _giorno(giorno - timedelta(days=1))
@@ -136,7 +143,7 @@ def riepilogo(giorno):
     if fonti:
         righe += ["", "🔗 <b>Da dove arrivano</b> (visite)", " · ".join(fonti)]
 
-    paesi = [f"{escape(g['dimensions']['countryName'] or '?')} {(g['sum'] or {}).get('visits', 0)}"
+    paesi = [f"{_bandiera(g['dimensions']['countryName'])} {(g['sum'] or {}).get('visits', 0)}"
              for g in oggi.get("paesi") or [] if (g["sum"] or {}).get("visits")][:3]
     if paesi:
         righe += ["", "🌍 " + " · ".join(paesi)]
