@@ -6,6 +6,8 @@ name: Pubblica arretrati sui social
 on:
   schedule:
     - cron: "50 6-21 * * *"
+  push:
+    paths: ["richieste/arretrati.txt"]   # per farne partire una subito: modifica questo file
   workflow_dispatch:
 
 permissions:
