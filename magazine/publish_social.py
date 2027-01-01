@@ -555,6 +555,19 @@ def tiktok_alert(article, reel=False):
     requests.post(f"{api}/sendMessage", timeout=60,
                   data={"chat_id": TELEGRAM_ADMIN_CHAT, "text": msg[:4096], "parse_mode": "HTML"})
     print("[tiktok] video inviato in privato su Telegram")
+    # collaboratori (variabile TELEGRAM_COLLAB_CHAT, codici separati da virgola): solo video + descrizione
+    for chat in [c.strip() for c in os.getenv("TELEGRAM_COLLAB_CHAT", "").split(",") if c.strip()]:
+        try:
+            with open(path, "rb") as f:
+                requests.post(f"{api}/sendVideo", timeout=300, files={"video": ("video.mp4", f, "video/mp4")},
+                              data={"chat_id": chat, "supports_streaming": "true", "width": 1080, "height": 1920,
+                                    "caption": f"🎬 Video per TikTok: {article['titolo']}"[:1024]})
+            requests.post(f"{api}/sendMessage", timeout=60, data={"chat_id": chat, "parse_mode": "HTML", "text": (
+                "🎬 <b>Per TikTok</b>: salva il video, caricalo con un suono di tendenza e incolla la descrizione\n\n"
+                f"<pre>{html.escape(caption[:2100])}</pre>")[:4096]})
+            print("[tiktok] video inviato anche al collaboratore")
+        except Exception as e:
+            print(f"[tiktok] collaboratore non raggiunto: {e}")
     return True
 
 

@@ -74,6 +74,9 @@ def main():
         offset = max(offset, u["update_id"] + 1)
         msg = u.get("message") or {}
         if str(msg.get("chat", {}).get("id")) != ADMIN:
+            # chi scrive al bot (es. un collaboratore): si segna il codice per poterlo aggiungere
+            c = msg.get("chat", {})
+            print(f"[foto-bot] messaggio da un'altra chat: codice {c.get('id')} ({c.get('first_name', '')} {c.get('username', '')})")
             continue  # solo la redazione
         doc = msg.get("document") or {}
         is_image_file = (doc.get("mime_type") or "").startswith("image/")  # foto mandata "come file" (qualità piena)

@@ -19,6 +19,7 @@ jobs:
       CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
       TELEGRAM_ADMIN_CHAT: ${{ secrets.TELEGRAM_ADMIN_CHAT }}
+      TELEGRAM_COLLAB_CHAT: ${{ vars.TELEGRAM_COLLAB_CHAT }}
     steps:
       - uses: actions/checkout@v4
         with:
