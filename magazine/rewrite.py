@@ -88,6 +88,9 @@ SCHEMA = {
         "tag": {"type": "array", "items": {"type": "string"}},
         "social_titolo": {"type": "string", "description": "Titolo per storia e copertina carosello, max 75 caratteri"},
         "social_sommario": {"type": "string", "description": "Una frase sotto il titolo della storia, max 110 caratteri"},
+        "tiktok_titolo": {"type": "string", "description": "Titolo a effetto per il post TikTok, max 80 caratteri: deve far fermare "
+                          "chi scorre e incuriosire, ma dire solo fatti della notizia (niente esagerazioni o promesse false). "
+                          "Al massimo 1 emoji. Per lutti e cronaca nera tono sobrio e rispettoso, senza emoji"},
         "carosello_frasi": {
             "type": "array", "items": {"type": "string"},
             "description": "Esattamente 3 frasi che raccontano la notizia in ordine, una per slide, max 130 caratteri ciascuna",
@@ -101,7 +104,7 @@ SCHEMA = {
         "hashtag": {"type": "array", "items": {"type": "string"}, "description": "4-6 hashtag senza #"},
     },
     "required": ["pubblicare", "titolo", "sommario", "paragrafi", "categoria", "tag", "social_titolo",
-                 "social_sommario", "carosello_frasi", "foto_query", "luogo", "zona", "foto_alternative", "cronaca", "social_didascalia", "hashtag"],
+                 "social_sommario", "tiktok_titolo", "carosello_frasi", "foto_query", "luogo", "zona", "foto_alternative", "cronaca", "social_didascalia", "hashtag"],
     "additionalProperties": False,
 }
 

@@ -490,12 +490,19 @@ def tiktok_alert(article):
     caption = article.get("social_didascalia", article["titolo"])
     caption += "\n\nArticolo completo: link in bio" + (f" · {config.SITE_DOMAIN}" if config.SITE_DOMAIN else "")
     caption += "\n\n" + " ".join(f"#{h}" for h in article.get("hashtag", []))
-    msg = ("🎵 <b>Per TikTok</b>\n\n1️⃣ Salva le foto del carosello qui sopra\n"
-           "2️⃣ Su TikTok scegli <b>Foto</b>, seleziona le slide in ordine e metti la musica\n"
-           "3️⃣ <b>Tocca il riquadro</b> per copiare la didascalia e incollala\n\n"
+    # titolo a effetto per il campo "titolo" dei caroselli TikTok (massimo 90 caratteri), in un messaggio a parte
+    titolo = (article.get("tiktok_titolo") or article.get("social_titolo") or article["titolo"]).strip()
+    if len(titolo) > 90:
+        titolo = titolo[:89].rsplit(" ", 1)[0].rstrip(",;:") + "…"
+    msg_titolo = ("🎵 <b>Per TikTok</b>\n\n1️⃣ Salva le foto del carosello qui sopra\n"
+                  "2️⃣ Su TikTok scegli <b>Foto</b>, seleziona le slide in ordine e metti la musica\n"
+                  "3️⃣ <b>Tocca il riquadro</b> per copiare il <b>titolo</b> e incollalo in \"Aggiungi un titolo accattivante\"\n\n"
+                  f"<pre>{html.escape(titolo)}</pre>")
+    msg = ("4️⃣ <b>Tocca il riquadro</b> per copiare la <b>didascalia</b> e incollala sotto il titolo\n\n"
            f"<pre>{html.escape(caption)}</pre>")
-    requests.post(f"{api}/sendMessage", timeout=60,
-                  data={"chat_id": TELEGRAM_ADMIN_CHAT, "text": msg[:4096], "parse_mode": "HTML"})
+    for testo in (msg_titolo, msg):
+        requests.post(f"{api}/sendMessage", timeout=60,
+                      data={"chat_id": TELEGRAM_ADMIN_CHAT, "text": testo[:4096], "parse_mode": "HTML"})
     print("[tiktok] carosello inviato in privato su Telegram")
     return True
 
