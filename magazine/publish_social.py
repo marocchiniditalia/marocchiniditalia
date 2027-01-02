@@ -39,14 +39,30 @@ TIKTOK_PRIVACY = (os.getenv("TIKTOK_PRIVACY") or "SELF_ONLY")
 
 # ---------------- Facebook ----------------
 
-def facebook_text(article):
-    """Testo del post Facebook, come sul canale WhatsApp: titolo, breve riepilogo, link in fondo, hashtag."""
+def facebook_text(article, max_chars=900):
+    """Testo del post Facebook, stile pagine di notizie: il titolo è già nell'immagine, sotto
+    un racconto più ampio della notizia (i primi paragrafi dell'articolo, tagliati a fine frase),
+    poi il link all'articolo completo. Niente hashtag (su Facebook non servono)."""
+    import re
     url = f"{config.SITE_URL}/articoli/{article['slug']}.html"
-    titolo = article.get("social_titolo") or article["titolo"]
-    descr = article.get("social_didascalia") or article.get("sommario", "")
-    testo = f"{titolo}\n\n{descr}\n\n👉 Leggi l'articolo completo: {url}"
-    tag = " ".join(f"#{h}" for h in article.get("hashtag", [])[:5])
-    return testo + (f"\n\n{tag}" if tag else "")
+    corpo = ""
+    for par in article.get("paragrafi") or []:
+        par = re.sub(r"<[^>]+>", "", par).strip()
+        if not par or par.startswith(("#", "**")):
+            continue
+        if corpo and len(corpo) + len(par) > max_chars:
+            break
+        corpo = f"{corpo} {par}".strip()
+    if len(corpo) > max_chars:
+        frasi = re.split(r"(?<=[.!?»])\s+", corpo)
+        corpo = ""
+        for f in frasi:
+            if corpo and len(corpo) + len(f) > max_chars:
+                break
+            corpo = f"{corpo} {f}".strip()
+    if not corpo:
+        corpo = article.get("social_didascalia") or article.get("sommario", "")
+    return f"{corpo}\n\n🔗 Leggi l'articolo completo:\n{url}"
 
 
 _FB_PAGE_TOKEN_CACHE = {}
