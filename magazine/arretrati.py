@@ -35,7 +35,8 @@ def main():
 
     if IG_USER_ID and IG_ACCESS_TOKEN:
         base = config.SITE_URL
-        figli = [_ig(f"{IG_USER_ID}/media", "POST", image_url=f"{base}/social/{a['slug']}/{s}",
+        v = int(time.time())  # ?v=: evita che il sito (CDN) serva una versione vecchia in memoria
+        figli = [_ig(f"{IG_USER_ID}/media", "POST", image_url=f"{base}/social/{a['slug']}/{s}?v={v}",
                      is_carousel_item="true")["id"] for s in slide]
         for f in figli:
             for _ in range(10):

@@ -191,7 +191,8 @@ def post_reel(article, video_path):
 def post_instagram(item):
     base = config.SITE_URL
     # 1) Carosello nel feed (copertina + slide di testo + slide finale)
-    children = [_ig(f"{IG_USER_ID}/media", "POST", image_url=f"{base}/{s}", is_carousel_item="true")["id"]
+    v = int(time.time())  # ?v=: il sito (CDN) non serve una versione vecchia in memoria delle grafiche rifatte
+    children = [_ig(f"{IG_USER_ID}/media", "POST", image_url=f"{base}/{s}?v={v}", is_carousel_item="true")["id"]
                 for s in item["carousel"]]
     for child in children:  # attende che ogni immagine sia pronta
         for _ in range(10):
