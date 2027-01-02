@@ -1,5 +1,90 @@
 [
  {
+  "titolo": "Migranti, quasi mille morti nel 2026 sulle rotte tra Marocco e Spagna",
+  "sommario": "Il rapporto annuale della ong spagnola Caminando Fronteras conta almeno 984 vittime tra chi ha tentato di raggiungere la Spagna dal Marocco. Cresce soprattutto la rotta atlantica verso le Canarie.",
+  "paragrafi": [
+   "Almeno 984 persone sono morte nel 2026 tentando di raggiungere la Spagna partendo dal Marocco, via mare o via terra. È il bilancio, aggiornato al 15 dicembre, dell'organizzazione spagnola Caminando Fronteras, che ogni anno pubblica un rapporto sul diritto alla vita alle frontiere, intitolato \"Monitoreo derecho a la vida\".",
+   "Il dato più pesante riguarda le traversate verso lo Stretto di Gibilterra e Ceuta, l'enclave spagnola sulla costa marocchina che in Marocco si chiama Sebta: 443 vittime. Di queste, 145 sono morte in soli due giorni, il 30 e 31 luglio, durante i tentativi di passaggio collettivo verso la città. Secondo l'ong, 82 decessi sono avvenuti sul lato spagnolo e 63 su quello marocchino.",
+   "## La rotta atlantica sempre più pericolosa",
+   "Sulla rotta che dalle coste tra Agadir e Dakhla porta alle isole Canarie i morti sono stati 408, il 66% in più rispetto al 2025. Solo a ottobre se ne contano 177. Per Caminando Fronteras, l'aumento dei controlli sulle coste settentrionali del Marocco ha spinto molti a tentare la via atlantica, più lunga e rischiosa, su piccole barche di legno o gommoni che possono trasportare oltre 130 persone.",
+   "Tra le cause indicate ci sono il maltempo, la durata delle traversate, i guasti in mare aperto e i soccorsi in ritardo o assenti. Il rapporto segnala anche problemi di coordinamento e disaccordi tra autorità marocchine e spagnole su chi debba gestire i salvataggi.",
+   "Sulle vie di terra i decessi sono stati 68, tutti durante i tentativi di superare la recinzione di Ceuta, per cadute, traumi e condizioni climatiche. Nel Mare di Alborán le vittime sono passate da cinque nel 2025 a 65 nel 2026. Verso lo Stretto e Ceuta sono proseguiti per tutto l'anno anche i tentativi di attraversare a nuoto, perfino durante le tempeste.",
+   "## Il quadro su tutte le rotte africane",
+   "Allargando lo sguardo a tutte le rotte dall'Africa verso la Spagna, il rapporto conta 5.735 morti, tra cui 418 donne e 510 bambini e adolescenti, oltre a 79 imbarcazioni scomparse con tutti gli occupanti. La rotta delle Canarie resta la più letale, con 3.893 vittime, mentre quelle dall'Algeria nel Mediterraneo occidentale ne registrano 1.266 in 127 naufragi.",
+   "L'ong denuncia interventi di soccorso tardivi o passivi anche quando la posizione delle barche era nota, e le difficoltà delle famiglie nell'identificare i dispersi: alcune aspettano da due anni i risultati del DNA. Un tema che tocca da vicino anche molte famiglie marocchine, in patria e in Europa."
+  ],
+  "categoria": "Marocco",
+  "tag": [
+   "migrazione",
+   "Spagna",
+   "Ceuta",
+   "Canarie",
+   "Caminando Fronteras",
+   "rotta atlantica"
+  ],
+  "social_titolo": "Quasi mille migranti morti nel 2026 tra Marocco e Spagna",
+  "social_sommario": "Il rapporto di Caminando Fronteras: 984 vittime, cresce del 66% la rotta atlantica verso le Canarie.",
+  "tiktok_titolo": "984 morti in un anno tra Marocco e Spagna: il rapporto di una ong",
+  "carosello_frasi": [
+   "Nel 2026 almeno 984 persone sono morte cercando di arrivare in Spagna dal Marocco, secondo Caminando Fronteras.",
+   "Solo il 30 e 31 luglio, nei passaggi collettivi verso Ceuta, le vittime sono state 145.",
+   "Sulla rotta atlantica verso le Canarie i morti sono saliti a 408, il 66% in più rispetto al 2025."
+  ],
+  "foto_query": "migrant boat sea",
+  "luogo": "Ceuta",
+  "zona": "Ceuta",
+  "foto_alternative": [
+   "Strait of Gibraltar coast",
+   "Canary Islands ocean",
+   "border fence"
+  ],
+  "cronaca": false,
+  "social_didascalia": "Almeno 984 persone sono morte nel 2026 sulle rotte tra Marocco e Spagna, secondo il rapporto annuale di Caminando Fronteras. La rotta atlantica verso le Canarie è sempre più letale. L'ong denuncia soccorsi tardivi e famiglie che attendono da anni di identificare i propri cari.",
+  "hashtag": [
+   "migranti",
+   "Marocco",
+   "Spagna",
+   "Ceuta",
+   "Canarie",
+   "dirittiumani"
+  ],
+  "foto": [
+   {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/b/b3/Panor%C3%A1mica_de_Ceuta_desde_el_mirador_de_Isabel_II.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "credit": "Mario Sánchez Bueno (CC BY-SA 2.0) via Openverse"
+   },
+   {
+    "url": "https://upload.wikimedia.org/wikipedia/commons/6/62/Rif-mountains-from-tarifa.jpg",
+    "credit": "Łukasz Ciesielski - Guma89 (CC BY-SA 4.0) via Openverse"
+   }
+  ],
+  "slug": "migranti-quasi-mille-morti-nel-2026-sulle-rotte-tra-marocco-e-spagna",
+  "source_name": "Hespress FR",
+  "source_url": "https://fr.hespress.com/502515-migration-pres-de-1-000-morts-sur-les-routes-entre-le-maroc-et-lespagne-en-2026.html",
+  "source_title": "Migration : près de 1.000 morts sur les routes entre le Maroc et l’Espagne en 2026",
+  "published": "2027-01-01T16:50:04+00:00",
+  "created": "2027-01-02T05:31:02.070076+00:00",
+  "traduzioni": {
+   "ar": {
+    "titolo": "المهاجرون: قرابة ألف وفاة في 2026 على طرق الهجرة بين المغرب وإسبانيا",
+    "sommario": "أحصى التقرير السنوي لمنظمة \"كاميناندو فرونتيراس\" (Caminando Fronteras) الإسبانية غير الحكومية ما لا يقل عن 984 ضحية في صفوف من حاولوا الوصول إلى إسبانيا انطلاقا من المغرب. ويشهد الطريق الأطلسي نحو جزر الكناري على وجه الخصوص تزايدا ملحوظا.",
+    "paragrafi": [
+     "لقي ما لا يقل عن 984 شخصا حتفهم خلال سنة 2026 أثناء محاولتهم الوصول إلى إسبانيا انطلاقا من المغرب، عبر البحر أو البر. هذه هي الحصيلة، المحدّثة إلى غاية 15 دجنبر، التي أعلنتها المنظمة الإسبانية \"كاميناندو فرونتيراس\"، التي تنشر كل سنة تقريرا حول الحق في الحياة على الحدود بعنوان \"Monitoreo derecho a la vida\" (رصد الحق في الحياة).",
+     "وتتعلق المعطيات الأثقل بالعبور نحو مضيق جبل طارق وسبتة، الجيب الإسباني على الساحل المغربي الذي يُعرف في المغرب باسم سبتة: 443 ضحية. ومن بين هؤلاء، توفي 145 شخصا في يومين فقط، 30 و31 يوليوز، خلال محاولات العبور الجماعي نحو المدينة. ووفقا للمنظمة، وقعت 82 حالة وفاة على الجانب الإسباني و63 على الجانب المغربي.",
+     "## الطريق الأطلسي يزداد خطورة",
+     "على الطريق الممتد من السواحل الواقعة بين أكادير والداخلة نحو جزر الكناري، بلغ عدد الوفيات 408، أي بزيادة 66% مقارنة بسنة 2025. وفي شهر أكتوبر وحده سُجلت 177 وفاة. وترى \"كاميناندو فرونتيراس\" أن تشديد المراقبة على السواحل الشمالية للمغرب دفع كثيرين إلى خوض الطريق الأطلسي، الأطول والأكثر خطورة، على متن قوارب خشبية صغيرة أو زوارق مطاطية يمكن أن تقل أكثر من 130 شخصا.",
+     "ومن بين الأسباب المذكورة سوء الأحوال الجوية، وطول مدة الرحلات، والأعطال في عرض البحر، وتأخر عمليات الإنقاذ أو غيابها. كما يشير التقرير إلى مشاكل في التنسيق وخلافات بين السلطات المغربية والإسبانية حول الجهة التي يتعين عليها تولي عمليات الإنقاذ.",
+     "أما على الطرق البرية فقد بلغ عدد الوفيات 68، جميعها خلال محاولات تجاوز سياج سبتة، بسبب السقوط والإصابات والظروف المناخية. وفي بحر البوران، ارتفع عدد الضحايا من خمسة في 2025 إلى 65 في 2026. كما تواصلت طوال السنة محاولات العبور سباحة نحو المضيق وسبتة، حتى في أثناء العواصف.",
+     "## الصورة على جميع الطرق الإفريقية",
+     "وبتوسيع النظر ليشمل جميع الطرق من إفريقيا نحو إسبانيا، يحصي التقرير 5.735 وفاة، من بينهم 418 امرأة و510 أطفال ومراهقين، إضافة إلى 79 قاربا اختفت بكل من كانوا على متنها. ويظل طريق الكناري الأكثر فتكا بـ3.893 ضحية، في حين سجلت الطرق المنطلقة من الجزائر في غرب البحر الأبيض المتوسط 1.266 ضحية في 127 حادث غرق.",
+     "وتندد المنظمة بتدخلات إنقاذ متأخرة أو سلبية حتى عندما كان موقع القوارب معروفا، وبالصعوبات التي تواجهها الأسر في التعرف على المفقودين: إذ ينتظر بعضها منذ سنتين نتائج تحاليل الحمض النووي. وهي قضية تمس عن قرب أيضا العديد من الأسر المغربية، داخل الوطن وفي أوروبا."
+    ]
+   }
+  },
+  "cover": "static/covers/migranti-quasi-mille-morti-nel-2026-sulle-rotte-tra-marocco-e-spagna.jpg",
+  "cover_credit": "Mario Sánchez Bueno (CC BY-SA 2.0) via Openverse"
+ },
+ {
   "titolo": "Casablanca, tram e busway più cari dal 1° gennaio: il biglietto sale a 9 dirham",
   "sommario": "Da venerdì 1° gennaio scattano le nuove tariffe su tram e busway di Casablanca. Aumentano biglietti e abbonamenti e arrivano le formule trimestrale e annuale.",
   "paragrafi": [
