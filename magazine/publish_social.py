@@ -144,7 +144,8 @@ def post_facebook_reel(article, reel_path):
     else:
         raise RuntimeError("caricamento reel non riuscito: " + " | ".join(errori))
     caption = article.get("social_didascalia", article["titolo"])
-    caption += f"\n\n🔗 Leggi l'articolo completo:\n{config.SITE_URL}/articoli/{article['slug']}.html"  # niente hashtag su Facebook
+    caption += f"\n\n🔗 Leggi l'articolo completo:\n{config.SITE_URL}/articoli/{article['slug']}.html"
+    caption += "\n\n" + " ".join(f"#{h}" for h in article.get("hashtag", []))  # nei Reel gli hashtag restano
     r = requests.post(f"{base}/{FB_PAGE_ID}/video_reels", timeout=120, data={
         "upload_phase": "finish", "video_id": vid, "video_state": "PUBLISHED",
         "description": caption, "access_token": tok}).json()
