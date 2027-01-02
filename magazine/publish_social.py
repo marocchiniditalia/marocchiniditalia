@@ -58,26 +58,91 @@ def fb_page_token():
     return _FB_PAGE_TOKEN_CACHE["t"]
 
 
+FB_POSTS = os.path.join(config.ROOT, "data", "fb_posts.json")
+FB_REELS = os.path.join(config.ROOT, "data", "fb_reels.json")
+
+
+def _segna(path, slug, post_id):
+    d = json.load(open(path, encoding="utf-8")) if os.path.exists(path) else {}
+    d[slug] = post_id
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(d, f, indent=0)
+
+
+def _gia(path, slug):
+    return slug in (json.load(open(path, encoding="utf-8")) if os.path.exists(path) else {})
+
+
 def post_facebook(article, published=True):
-    """Pubblica sulla Pagina Facebook la copertina con il testo. Torna l'id del post."""
+    """Post sulla Pagina Facebook con TUTTE le slide del carosello (come Instagram) + testo e link.
+    Le immagini si caricano come file (niente versioni vecchie in memoria). Una volta sola per notizia."""
+    if _gia(FB_POSTS, article["slug"]):
+        print("[facebook] post già pubblicato")
+        return None
     folder = os.path.join(config.SOCIAL_DIR, article["slug"])
-    if not os.path.exists(os.path.join(folder, "facebook.jpg")):
+    if not os.path.exists(os.path.join(folder, "carosello-1.jpg")):
         from .social import build_social
         build_social(article)
-    cover = f"social/{article['slug']}/facebook.jpg" if os.path.exists(os.path.join(folder, "facebook.jpg")) else article.get("cover")
+    slides = sorted((f for f in os.listdir(folder) if f.startswith("carosello-") and f.endswith(".jpg")),
+                    key=lambda f: int(f.split("-")[1].split(".")[0]))[:10]
     base = f"https://graph.facebook.com/{IG_VERSION}"
-    if cover:
-        r = requests.post(f"{base}/{FB_PAGE_ID}/photos", timeout=120, data={
-            "url": f"{config.SITE_URL}/{cover}", "message": facebook_text(article),
-            "published": "true" if published else "false", "access_token": fb_page_token()}).json()
-    else:
-        r = requests.post(f"{base}/{FB_PAGE_ID}/feed", timeout=120, data={
-            "message": facebook_text(article), "link": f"{config.SITE_URL}/articoli/{article['slug']}.html",
-            "published": "true" if published else "false", "access_token": fb_page_token()}).json()
+    tok = fb_page_token()
+    ids = []
+    for f in slides:
+        with open(os.path.join(folder, f), "rb") as fh:
+            r = requests.post(f"{base}/{FB_PAGE_ID}/photos", timeout=120, files={"source": (f, fh, "image/jpeg")},
+                              data={"published": "false", "access_token": tok}).json()
+        if "error" in r:
+            raise RuntimeError(r["error"].get("message"))
+        ids.append(r["id"])
+    data = {"message": facebook_text(article), "published": "true" if published else "false", "access_token": tok}
+    for k, pid in enumerate(ids):
+        data[f"attached_media[{k}]"] = json.dumps({"media_fbid": pid})
+    r = requests.post(f"{base}/{FB_PAGE_ID}/feed", timeout=120, data=data).json()
     if "error" in r:
         raise RuntimeError(r["error"].get("message"))
-    print(f"[facebook] pubblicato: {r.get('post_id') or r.get('id')}")
-    return r.get("post_id") or r.get("id")
+    _segna(FB_POSTS, article["slug"], r.get("id"))
+    print(f"[facebook] post con {len(ids)} slide pubblicato: {r.get('id')}")
+    return r.get("id")
+
+
+def post_facebook_reel(article, reel_path):
+    """Reel sulla Pagina Facebook (stesso video con la musica della redazione). Una volta sola per notizia."""
+    if _gia(FB_REELS, article["slug"]):
+        print("[facebook] reel già pubblicato")
+        return None
+    base = f"https://graph.facebook.com/{IG_VERSION}"
+    tok = fb_page_token()
+    size = os.path.getsize(reel_path)
+    data = open(reel_path, "rb").read()
+    errori = []
+    for tentativo in range(3):  # come su Instagram: a volte il primo caricamento viene rifiutato
+        s = requests.post(f"{base}/{FB_PAGE_ID}/video_reels", timeout=60,
+                          data={"upload_phase": "start", "access_token": tok}).json()
+        if "error" in s:
+            raise RuntimeError(s["error"].get("message"))
+        vid = s["video_id"]
+        up = requests.post(s.get("upload_url") or f"https://rupload.facebook.com/video-upload/{IG_VERSION}/{vid}",
+                           data=data, timeout=600, headers={"Authorization": f"OAuth {tok}", "offset": "0",
+                                                            "file_size": str(size), "Content-Type": "application/octet-stream"})
+        if up.ok:
+            break
+        errori.append(f"{up.status_code} {up.text[:160]}")
+        print(f"[facebook] reel, tentativo {tentativo + 1} non riuscito: {errori[-1]}")
+        time.sleep(20)
+    else:
+        raise RuntimeError("caricamento reel non riuscito: " + " | ".join(errori))
+    caption = article.get("social_didascalia", article["titolo"])
+    caption += f"\n\n👉 Leggi la notizia completa: {config.SITE_URL}/articoli/{article['slug']}.html"
+    caption += "\n\n" + " ".join(f"#{h}" for h in article.get("hashtag", []))
+    r = requests.post(f"{base}/{FB_PAGE_ID}/video_reels", timeout=120, data={
+        "upload_phase": "finish", "video_id": vid, "video_state": "PUBLISHED",
+        "description": caption, "access_token": tok}).json()
+    if "error" in r or not r.get("success", True):
+        raise RuntimeError((r.get("error") or {}).get("message") or str(r)[:200])
+    _segna(FB_REELS, article["slug"], vid)
+    print(f"[facebook] reel pubblicato: {vid}")
+    return vid
 
 
 # ---------------- Telegram ----------------
@@ -548,11 +613,21 @@ def tiktok_alert(article, reel=False):
     path = os.path.join(config.SOCIAL_DIR, article["slug"], "video.mp4")
     print(f"[tiktok] creo il video ({len(photos)} foto)...")
     build_video(article, photos, path)
-    if reel and IG_USER_ID and IG_ACCESS_TOKEN and config.social_accesi():
-        try:
-            post_reel(article, path)   # Instagram: stesso video con la musica, solo sezione Reels
-        except Exception as e:
-            print(f"[reel] non pubblicato: {e}")
+    if reel and config.social_accesi():
+        if IG_USER_ID and IG_ACCESS_TOKEN:
+            try:
+                post_reel(article, path)   # Instagram: stesso video con la musica, solo sezione Reels
+            except Exception as e:
+                print(f"[reel] non pubblicato: {e}")
+        if FB_PAGE_ID and FB_PAGE_TOKEN:
+            try:
+                from .video import add_music
+                rp = os.path.join(os.path.dirname(path), "reel.mp4")
+                if not os.path.exists(rp):
+                    add_music(path, rp)
+                post_facebook_reel(article, rp)   # Facebook: stesso Reel
+            except Exception as e:
+                print(f"[facebook] reel non pubblicato: {e}")
     with open(path, "rb") as f:
         r = requests.post(f"{api}/sendVideo", timeout=300,
                           data={"chat_id": TELEGRAM_ADMIN_CHAT, "supports_streaming": "true", "width": 1080, "height": 1920,

@@ -25,6 +25,8 @@ jobs:
       SITE_NAME: ${{ vars.SITE_NAME }}
       IG_USER_ID: ${{ secrets.IG_USER_ID }}
       IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+      FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+      FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
       IG_GRAPH_HOST: ${{ vars.IG_GRAPH_HOST }}
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
       TELEGRAM_ADMIN_CHAT: ${{ secrets.TELEGRAM_ADMIN_CHAT }}
@@ -49,7 +51,7 @@ jobs:
         run: |
           git config user.name "magazine-bot"
           git config user.email "magazine-bot@users.noreply.github.com"
-          git add data/ig_posts.json; git add data/ig_reels.json 2>/dev/null || true
+          git add data/*.json
           git diff --cached --quiet && exit 0
           git commit -m "Arretrati: id post Instagram"
           ok=0; for i in 1 2 3 4 5; do if git pull --rebase -X theirs && git push; then ok=1; break; fi; git rebase --abort 2>/dev/null; sleep $((i*15)); done; [ "$ok" = 1 ]

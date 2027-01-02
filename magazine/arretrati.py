@@ -9,7 +9,8 @@ import os
 import re
 
 from . import config
-from .publish_social import IG_USER_ID, IG_ACCESS_TOKEN, _ig, _ig_publish, tiktok_alert, post_telegram, whatsapp_alert
+from .publish_social import (IG_USER_ID, IG_ACCESS_TOKEN, FB_PAGE_ID, FB_PAGE_TOKEN, _ig, _ig_publish, tiktok_alert,
+                             post_telegram, whatsapp_alert, post_facebook)
 import time
 
 IG_POSTS = os.path.join(config.ROOT, "data", "ig_posts.json")
@@ -60,6 +61,11 @@ def main():
         post_telegram(item)   # canale Telegram
     except Exception as e:
         print(f"[telegram] non pubblicato: {e}")
+    if FB_PAGE_ID and FB_PAGE_TOKEN:
+        try:
+            post_facebook(a)      # Pagina Facebook: post con tutte le slide
+        except Exception as e:
+            print(f"[facebook] non pubblicato: {e}")
     try:
         whatsapp_alert(item)  # testo pronto per il canale WhatsApp, in privato sul bot
     except Exception as e:

@@ -87,6 +87,6 @@ jobs:
       - name: Salva gli id dei post Instagram (per il riepilogo della domenica)
         if: always()
         run: |
-          git add data/ig_posts.json data/ig_reels.json 2>/dev/null || git add data/ig_posts.json 2>/dev/null || exit 0
+          git add data/*.json 2>/dev/null || exit 0
           git diff --cached --quiet || git commit -m "Id post Instagram"
           ok=0; for i in 1 2 3 4 5; do if git pull --rebase -X theirs && git push; then ok=1; break; fi; git rebase --abort 2>/dev/null; sleep $((i*15)); done; [ "$ok" = 1 ]
