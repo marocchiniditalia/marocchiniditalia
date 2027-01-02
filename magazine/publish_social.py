@@ -39,30 +39,32 @@ TIKTOK_PRIVACY = (os.getenv("TIKTOK_PRIVACY") or "SELF_ONLY")
 
 # ---------------- Facebook ----------------
 
-def facebook_text(article, max_chars=900, con_link=True):
-    """Testo del post Facebook, stile pagine di notizie: il titolo è già nell'immagine, sotto
-    un racconto più ampio della notizia (i primi paragrafi dell'articolo, tagliati a fine frase),
-    poi il link all'articolo completo. Niente hashtag (su Facebook non servono)."""
-    import re
+def _grassetto(testo):
+    """Facebook non ha il grassetto nei post: si usano le lettere "grassetto" Unicode (come fanno le pagine).
+    Le lettere accentate diventano lettera in grassetto + accento."""
+    import unicodedata
+    out = []
+    for ch in unicodedata.normalize("NFD", testo):
+        o = ord(ch)
+        if 65 <= o <= 90:
+            out.append(chr(0x1D5D4 + o - 65))
+        elif 97 <= o <= 122:
+            out.append(chr(0x1D5EE + o - 97))
+        elif 48 <= o <= 57:
+            out.append(chr(0x1D7EC + o - 48))
+        else:
+            out.append(ch)
+    return "".join(out)
+
+
+def facebook_text(article, con_link=True):
+    """Testo del post Facebook: titolo a impatto in grassetto + didascalia breve (max ~5 righe)
+    che dice di cosa parla la notizia e invoglia ad aprire l'articolo. Niente hashtag."""
     url = f"{config.SITE_URL}/articoli/{article['slug']}.html"
-    corpo = ""
-    for par in article.get("paragrafi") or []:
-        par = re.sub(r"<[^>]+>", "", par).strip()
-        if not par or par.startswith(("#", "**")):
-            continue
-        if corpo and len(corpo) + len(par) > max_chars:
-            break
-        corpo = f"{corpo} {par}".strip()
-    if len(corpo) > max_chars:
-        frasi = re.split(r"(?<=[.!?»])\s+", corpo)
-        corpo = ""
-        for f in frasi:
-            if corpo and len(corpo) + len(f) > max_chars:
-                break
-            corpo = f"{corpo} {f}".strip()
-    if not corpo:
-        corpo = article.get("social_didascalia") or article.get("sommario", "")
-    return f"{corpo}\n\n🔗 Leggi l'articolo completo:\n{url}" if con_link else corpo
+    titolo = article.get("social_titolo") or article["titolo"]
+    descr = article.get("social_didascalia") or article.get("social_sommario") or article.get("sommario", "")
+    testo = f"{_grassetto(titolo)}\n\n{descr}"
+    return f"{testo}\n\n🔗 Leggi l'articolo completo:\n{url}" if con_link else testo
 
 
 _FB_PAGE_TOKEN_CACHE = {}
