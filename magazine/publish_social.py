@@ -39,7 +39,7 @@ TIKTOK_PRIVACY = (os.getenv("TIKTOK_PRIVACY") or "SELF_ONLY")
 
 # ---------------- Facebook ----------------
 
-def facebook_text(article, max_chars=900):
+def facebook_text(article, max_chars=900, con_link=True):
     """Testo del post Facebook, stile pagine di notizie: il titolo è già nell'immagine, sotto
     un racconto più ampio della notizia (i primi paragrafi dell'articolo, tagliati a fine frase),
     poi il link all'articolo completo. Niente hashtag (su Facebook non servono)."""
@@ -62,7 +62,7 @@ def facebook_text(article, max_chars=900):
             corpo = f"{corpo} {f}".strip()
     if not corpo:
         corpo = article.get("social_didascalia") or article.get("sommario", "")
-    return f"{corpo}\n\n🔗 Leggi l'articolo completo:\n{url}"
+    return f"{corpo}\n\n🔗 Leggi l'articolo completo:\n{url}" if con_link else corpo
 
 
 _FB_PAGE_TOKEN_CACHE = {}
@@ -93,27 +93,28 @@ def _gia(path, slug):
 
 
 def post_facebook(article, published=True):
-    """Post sulla Pagina Facebook: UNA sola immagine (la prima slide, il titolo a forte impatto)
-    + titolo, riepilogo e link all'articolo nel testo. Niente caroselli su Facebook (scelta della redazione, 2/1/2027).
-    L'immagine si carica come file (niente versioni vecchie in memoria). Una volta sola per notizia."""
+    """Post sulla Pagina Facebook con ANTEPRIMA DEL LINK (come le pagine dei quotidiani):
+    sopra il racconto della notizia, sotto la scheda cliccabile con foto, titolo e marocchiniditalia.it
+    (Facebook la crea dai dati della pagina dell'articolo). Niente caroselli, niente hashtag.
+    Una volta sola per notizia."""
     if _gia(FB_POSTS, article["slug"]):
         print("[facebook] post già pubblicato")
         return None
-    img = os.path.join(config.SOCIAL_DIR, article["slug"], "carosello-1.jpg")
-    if not os.path.exists(img):
-        from .social import build_social
-        build_social(article)
-    with open(img, "rb") as fh:
-        r = requests.post(f"https://graph.facebook.com/{IG_VERSION}/{FB_PAGE_ID}/photos", timeout=120,
-                          files={"source": ("post.jpg", fh, "image/jpeg")},
-                          data={"message": facebook_text(article), "published": "true" if published else "false",
-                                "access_token": fb_page_token()}).json()
+    url = f"{config.SITE_URL}/articoli/{article['slug']}.html"
+    tok = fb_page_token()
+    base = f"https://graph.facebook.com/{IG_VERSION}"
+    try:  # fa rileggere a Facebook la pagina, così l'anteprima è quella giusta e aggiornata
+        requests.post(base, timeout=60, data={"id": url, "scrape": "true", "access_token": tok})
+    except Exception:
+        pass
+    r = requests.post(f"{base}/{FB_PAGE_ID}/feed", timeout=120, data={
+        "message": facebook_text(article, con_link=False), "link": url,
+        "published": "true" if published else "false", "access_token": tok}).json()
     if "error" in r:
         raise RuntimeError(r["error"].get("message"))
-    pid = r.get("post_id") or r.get("id")
-    _segna(FB_POSTS, article["slug"], pid)
-    print(f"[facebook] post pubblicato: {pid}")
-    return pid
+    _segna(FB_POSTS, article["slug"], r.get("id"))
+    print(f"[facebook] post con anteprima del link pubblicato: {r.get('id')}")
+    return r.get("id")
 
 
 def post_facebook_reel(article, reel_path):
