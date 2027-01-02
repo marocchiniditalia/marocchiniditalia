@@ -93,13 +93,20 @@ def post_telegram(item):
     payload = {"chat_id": TELEGRAM_CHAT, "caption": text[:1024], "parse_mode": "HTML",
                "reply_markup": json.dumps({"inline_keyboard": [[{"text": "📰 Leggi l'articolo", "url": link}]]})}
     photo = (item.get("carousel") or [None])[0]
+    files = None
     if photo:
-        payload["photo"] = f"{config.SITE_URL}/{photo}"
+        # si manda il FILE, non il link: col link Telegram mostrava la versione vecchia che aveva in memoria
+        # quando una grafica veniva rifatta (e il sito poteva non essere ancora aggiornato)
+        local = os.path.join(config.ROOT, photo)
+        if os.path.exists(local):
+            files = {"photo": (os.path.basename(local), open(local, "rb"), "image/jpeg")}
+        else:
+            payload["photo"] = f"{config.SITE_URL}/{photo}"
         method = "sendPhoto"
     else:
         payload["text"] = payload.pop("caption")
         method = "sendMessage"
-    r = requests.post(f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/{method}", data=payload, timeout=60)
+    r = requests.post(f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/{method}", data=payload, files=files, timeout=120)
     data = r.json()
     if not data.get("ok"):
         raise RuntimeError(data.get("description", r.status_code))
