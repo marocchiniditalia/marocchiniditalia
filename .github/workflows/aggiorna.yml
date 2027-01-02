@@ -10,6 +10,11 @@ on:
     - cron: "35 10 * * *"  # obiettivo verso le 12:30
     - cron: "35 18 * * *"  # obiettivo verso le 20:30
   workflow_dispatch:        # avvio manuale dal tab Actions = pubblicazione
+    inputs:
+      urgente:
+        description: "1 = pubblica subito la reazione marocchina segnalata (Iran)"
+        required: false
+        default: ""
 
 permissions:
   actions: write   # per far ripartire una pubblicazione saltata
@@ -37,6 +42,11 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Raccogli notizie
         run: python -m magazine.run --collect
+      - name: Reazioni del Marocco sull'Iran (da pubblicare subito)
+        id: urgente
+        run: |
+          python -m magazine.urgente | tee urgente.log
+          if grep -q "URGENTE=1" urgente.log; then echo "go=1" >> "$GITHUB_OUTPUT"; fi
       - name: Foto inviate dalla redazione al bot Telegram
         id: foto
         env:
@@ -65,6 +75,13 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: gh workflow run sito.yml --ref main
+      - name: Pubblica subito la notizia urgente
+        if: steps.urgente.outputs.go == '1'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh workflow run aggiorna.yml --ref main -f urgente=1
+          echo "::notice::Reazione marocchina sull'Iran trovata: pubblicazione urgente avviata"
       - name: Fai partire la pubblicazione saltata
         if: steps.recupero.outputs.go == '1'
         env:
@@ -112,7 +129,7 @@ jobs:
           sudo apt-get install -y -qq fonts-noto-core fonts-dejavu-core > /dev/null
 
       - name: Scegli le notizie più importanti, scrivi articoli, genera sito ed estratti
-        run: python -m magazine.run
+        run: python -m magazine.run ${{ inputs.urgente == '1' && '--urgente' || '' }}
 
       - name: Salva l'archivio
         run: |

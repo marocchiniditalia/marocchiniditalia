@@ -29,7 +29,7 @@ def orari_pubblicazione():
 def main():
     adesso = datetime.now(timezone.utc)
     articoli = json.load(open(config.DATA_FILE, encoding="utf-8")) if os.path.exists(config.DATA_FILE) else []
-    creati = [datetime.fromisoformat(a["created"]) for a in articoli if a.get("created")]
+    creati = [datetime.fromisoformat(a["created"]) for a in articoli if a.get("created") and not a.get("urgente")]
     fatti = json.load(open(MARKER, encoding="utf-8")) if os.path.exists(MARKER) else []
     for ora, minuto in orari_pubblicazione():
         orario = adesso.replace(hour=ora, minute=minuto, second=0, microsecond=0)

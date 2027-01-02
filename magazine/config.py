@@ -19,6 +19,10 @@ FEEDS = [
     {"name": "Google News Italia",
      "url": "https://news.google.com/rss/search?q=marocchini+OR+marocchino+OR+marocchina+OR+Marocco+when:1d&hl=it&gl=IT&ceid=IT:it",
      "lang": "it", "kind": "headline"},
+    # Reazioni del Marocco all'attacco USA-Israele contro l'Iran (richiesta della redazione, 2/1/2027).
+    {"name": "Google News Marocco-Iran",
+     "url": "https://news.google.com/rss/search?q=(Maroc+OR+Morocco+OR+Bourita+OR+Rabat)+(Iran+OR+T%C3%A9h%C3%A9ran+OR+Tehran)+when:1d&hl=fr&gl=MA&ceid=MA:fr",
+     "lang": "fr", "kind": "headline"},
     # Musica: uscite e notizie dei cantanti marocchini e di origine marocchina più seguiti.
     {"name": "Google News Musica",
      "url": "https://news.google.com/rss/search?q=(Ghali+OR+%22rapper+Baby+Gang%22+OR+ElGrandeToto+OR+%22Saad+Lamjarred%22+OR+Dystinct+OR+Inkonnu+OR+Manal+OR+Morad+OR+%22French+Montana%22+OR+%22rapper+marocchino%22+OR+%22cantante+marocchina%22)+(album+OR+singolo+OR+concerto+OR+tour+OR+feat+OR+classifica)+when:2d&hl=it&gl=IT&ceid=IT:it",

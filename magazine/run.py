@@ -119,12 +119,14 @@ def from_link(url, archive, nota=""):
     return article
 
 
-def write_articles(archive, n=None, distinct=False):
+def write_articles(archive, n=None, distinct=False, only_urls=None):
     """n articoli (default ARTICLES_PER_RUN); distinct=True: ognuno di una sezione diversa."""
     n = n or config.ARTICLES_PER_RUN
     from .photos import search_photos, search_place
     from .rewrite import rewrite, select_important, slugify
     candidates = collect(archive)
+    if only_urls is not None:  # pubblicazione urgente: solo le notizie segnalate
+        candidates = [c for c in candidates if c["source_url"] in only_urls]
     if not candidates:
         return []
     used = _load(USED_FILE, [])
@@ -345,7 +347,14 @@ def main():
         return
 
     demo = "--demo" in sys.argv
-    if "--varie" in sys.argv:  # N articoli di sezioni diverse, per riempire il sito
+    if "--urgente" in sys.argv:  # reazione marocchina all'attacco contro l'Iran: subito
+        from .urgente import prendi_coda
+        urls = prendi_coda()
+        print(f"[urgente] notizie in coda: {len(urls)}")
+        new_articles = write_articles(archive, n=1, only_urls=urls) if urls else []
+        for a in new_articles:
+            a["urgente"] = True   # non conta come pubblicazione a orario (vedi recupero.py)
+    elif "--varie" in sys.argv:  # N articoli di sezioni diverse, per riempire il sito
         n = int(sys.argv[sys.argv.index("--varie") + 1])
         new_articles = write_articles(archive, n=n, distinct=True)
     else:

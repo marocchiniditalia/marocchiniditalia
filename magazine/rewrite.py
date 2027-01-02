@@ -74,6 +74,9 @@ Serve a mostrare una foto vera del posto.
 "foto_alternative": 3 ricerche IN INGLESE diverse da foto_query, sempre più generiche ma pertinenti
 (es. "Naples street night", "Italian carabinieri car", "hospital corridor"). Servono se le prime foto non vanno bene.
 
+Imposta "pubblicare" a false anche per le notizie sull'attacco USA-Israele contro l'Iran che non hanno un
+legame con il Marocco (reazione ufficiale marocchina, politici marocchini, marocchini coinvolti, effetti sul Marocco):
+se il legame c'è, l'articolo racconta quello, con il titolo centrato sul Marocco.
 Imposta "pubblicare" a false se la notizia non interessa al lettore descritto, oppure se tratta
 lo stesso fatto di uno dei titoli già pubblicati che ti vengono elencati (gli altri campi possono essere brevi)."""
 
@@ -121,6 +124,12 @@ ricorrenza, grandi eventi sportivi o politici in corso). Valgono solo in quei gi
 qui gli auguri e i messaggi ufficiali legati alla ricorrenza NON sono "dichiarazioni di rito" da escludere.
 Escludi: notizie che non riguardano il Marocco o i marocchini, doppioni (anche tra fonti diverse) e doppioni
 di articoli già pubblicati, rassegne stampa, annunci minori.
+ATTACCO USA-ISRAELE CONTRO L'IRAN (gennaio 2027), regola della redazione: la notizia dell'attacco, dei
+bombardamenti, delle esplosioni e delle dichiarazioni di Trump, Israele o Iran NON interessa il nostro lettore:
+escludila. Tienila invece, e mettila IN CIMA, se c'è un legame con il Marocco anche minimo: reazione, condanna
+o dichiarazione del governo marocchino, del Re, di un ministro o di un politico marocchino; marocchini coinvolti
+o da rimpatriare; effetti concreti sul Marocco (prezzi del carburante, voli, sicurezza). In quel caso l'articolo
+parla della reazione o dell'effetto sul Marocco, non dell'attacco in sé.
 Restituisci al massimo {{max_n}} numeri."""
 
 SELECT_SCHEMA = {
