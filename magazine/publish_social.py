@@ -24,8 +24,6 @@ IG_VERSION = (os.getenv("GRAPH_API_VERSION") or "v27.0")
 # Facebook: Pagina (secret FB_PAGE_ID) e chiave con permesso pages_manage_posts (secret FB_PAGE_TOKEN)
 FB_PAGE_ID = os.getenv("FB_PAGE_ID", "").strip()
 FB_PAGE_TOKEN = os.getenv("FB_PAGE_TOKEN", "").strip()
-# Facebook in pausa finché la redazione non decide come usarlo (2/1/2027): per riaccenderlo togliere queste 2 righe
-FB_PAGE_ID = FB_PAGE_TOKEN = ""
 
 TIKTOK_CLIENT_KEY = os.getenv("TIKTOK_CLIENT_KEY", "")
 TIKTOK_CLIENT_SECRET = os.getenv("TIKTOK_CLIENT_SECRET", "")
@@ -42,10 +40,13 @@ TIKTOK_PRIVACY = (os.getenv("TIKTOK_PRIVACY") or "SELF_ONLY")
 # ---------------- Facebook ----------------
 
 def facebook_text(article):
-    """Testo del post Facebook: breve descrizione di tutta la notizia e link (il titolo è già nell'immagine)."""
+    """Testo del post Facebook, come sul canale WhatsApp: titolo, breve riepilogo, link in fondo, hashtag."""
     url = f"{config.SITE_URL}/articoli/{article['slug']}.html"
+    titolo = article.get("social_titolo") or article["titolo"]
     descr = article.get("social_didascalia") or article.get("sommario", "")
-    return f"{descr}\n\n👉 Leggi la notizia completa: {url}"
+    testo = f"{titolo}\n\n{descr}\n\n👉 Leggi l'articolo completo: {url}"
+    tag = " ".join(f"#{h}" for h in article.get("hashtag", [])[:5])
+    return testo + (f"\n\n{tag}" if tag else "")
 
 
 _FB_PAGE_TOKEN_CACHE = {}
@@ -76,36 +77,27 @@ def _gia(path, slug):
 
 
 def post_facebook(article, published=True):
-    """Post sulla Pagina Facebook con TUTTE le slide del carosello (come Instagram) + testo e link.
-    Le immagini si caricano come file (niente versioni vecchie in memoria). Una volta sola per notizia."""
+    """Post sulla Pagina Facebook: UNA sola immagine (la prima slide, il titolo a forte impatto)
+    + titolo, riepilogo e link all'articolo nel testo. Niente caroselli su Facebook (scelta della redazione, 2/1/2027).
+    L'immagine si carica come file (niente versioni vecchie in memoria). Una volta sola per notizia."""
     if _gia(FB_POSTS, article["slug"]):
         print("[facebook] post già pubblicato")
         return None
-    folder = os.path.join(config.SOCIAL_DIR, article["slug"])
-    if not os.path.exists(os.path.join(folder, "carosello-1.jpg")):
+    img = os.path.join(config.SOCIAL_DIR, article["slug"], "carosello-1.jpg")
+    if not os.path.exists(img):
         from .social import build_social
         build_social(article)
-    slides = sorted((f for f in os.listdir(folder) if f.startswith("carosello-") and f.endswith(".jpg")),
-                    key=lambda f: int(f.split("-")[1].split(".")[0]))[:10]
-    base = f"https://graph.facebook.com/{IG_VERSION}"
-    tok = fb_page_token()
-    ids = []
-    for f in slides:
-        with open(os.path.join(folder, f), "rb") as fh:
-            r = requests.post(f"{base}/{FB_PAGE_ID}/photos", timeout=120, files={"source": (f, fh, "image/jpeg")},
-                              data={"published": "false", "access_token": tok}).json()
-        if "error" in r:
-            raise RuntimeError(r["error"].get("message"))
-        ids.append(r["id"])
-    data = {"message": facebook_text(article), "published": "true" if published else "false", "access_token": tok}
-    for k, pid in enumerate(ids):
-        data[f"attached_media[{k}]"] = json.dumps({"media_fbid": pid})
-    r = requests.post(f"{base}/{FB_PAGE_ID}/feed", timeout=120, data=data).json()
+    with open(img, "rb") as fh:
+        r = requests.post(f"https://graph.facebook.com/{IG_VERSION}/{FB_PAGE_ID}/photos", timeout=120,
+                          files={"source": ("post.jpg", fh, "image/jpeg")},
+                          data={"message": facebook_text(article), "published": "true" if published else "false",
+                                "access_token": fb_page_token()}).json()
     if "error" in r:
         raise RuntimeError(r["error"].get("message"))
-    _segna(FB_POSTS, article["slug"], r.get("id"))
-    print(f"[facebook] post con {len(ids)} slide pubblicato: {r.get('id')}")
-    return r.get("id")
+    pid = r.get("post_id") or r.get("id")
+    _segna(FB_POSTS, article["slug"], pid)
+    print(f"[facebook] post pubblicato: {pid}")
+    return pid
 
 
 def post_facebook_reel(article, reel_path):
