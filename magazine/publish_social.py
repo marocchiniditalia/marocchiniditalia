@@ -24,6 +24,8 @@ IG_VERSION = (os.getenv("GRAPH_API_VERSION") or "v27.0")
 # Facebook: Pagina (secret FB_PAGE_ID) e chiave con permesso pages_manage_posts (secret FB_PAGE_TOKEN)
 FB_PAGE_ID = os.getenv("FB_PAGE_ID", "").strip()
 FB_PAGE_TOKEN = os.getenv("FB_PAGE_TOKEN", "").strip()
+# Facebook in pausa finché la redazione non decide come usarlo (2/1/2027): per riaccenderlo togliere queste 2 righe
+FB_PAGE_ID = FB_PAGE_TOKEN = ""
 
 TIKTOK_CLIENT_KEY = os.getenv("TIKTOK_CLIENT_KEY", "")
 TIKTOK_CLIENT_SECRET = os.getenv("TIKTOK_CLIENT_SECRET", "")
